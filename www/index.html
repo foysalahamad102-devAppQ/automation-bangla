@@ -68,7 +68,7 @@ body{margin:0;
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .field{display:grid;gap:4px;min-width:0}
 .field label,.lbl{font-size:13px;color:var(--muted)}
-input[type=text],input[type=number],select,textarea{
+input[type=text],input[type=password],input[type=number],select,textarea{
   width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0
 }
 textarea{resize:vertical;line-height:1.5}
@@ -100,7 +100,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 .fname{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media (max-width:640px){
-  input[type=text],input[type=number],select,textarea{font-size:16px}
+  input[type=text],input[type=password],input[type=number],select,textarea{font-size:16px}
   .panel{padding:12px}
   .tab{padding:10px 12px}
   .top h1{font-size:20px}
@@ -177,6 +177,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
         <button class="tab" role="tab" id="tabS" aria-selected="false" aria-controls="pS" type="button">দৃশ্য</button>
         <button class="tab" role="tab" id="tabP" aria-selected="false" aria-controls="pP" type="button">প্রজেক্ট</button>
         <button class="tab" role="tab" id="tabJ" aria-selected="false" aria-controls="pJ" type="button">JSON</button>
+        <button class="tab" role="tab" id="tabG" aria-selected="false" aria-controls="pG" type="button">সেটিংস</button>
       </div>
 
       <div id="pA" role="tabpanel" aria-labelledby="tabA">
@@ -250,6 +251,20 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
           <button class="btn danger" id="bReset" type="button">নমুনায় ফিরুন</button>
         </div>
         <p class="hint" style="margin-top:10px">আপলোড করা ছবি ও অডিও JSON-এ থাকে না, এগুলো শুধু এই পেজ খোলা থাকা পর্যন্ত থাকে। লেখা ও সেটিংস এই ব্রাউজারে নিজে থেকে সেভ হয়।</p>
+      </div>
+
+      <div id="pG" role="tabpanel" aria-labelledby="tabG" hidden>
+        <div class="stack">
+          <div class="field"><label for="pvProvider">AI Provider</label>
+            <select id="pvProvider"><option value="freemodel" selected>FreeModel (ফ্রি key)</option><option value="firebase">Firebase Gemini</option></select></div>
+          <div class="field"><label for="pvKey">FreeModel API key</label><input id="pvKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="fm_..."></div>
+          <p class="hint">freemodel.in থেকে ফ্রি key নিন</p>
+          <div class="field"><label for="pvModel">মডেল</label><input id="pvModel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gpt-6-luna"></div>
+          <p class="hint">ফ্রি মডেল, যেমন gpt-6-luna</p>
+          <button class="btn primary" id="bSavePv" type="button">সেটিংস সংরক্ষণ করুন</button>
+          <p class="status" id="pvStatus" role="status" aria-live="polite"></p>
+          <p class="hint">Provider বদলালে "AI দিয়ে বানান" ট্যাবের agent সেই provider দিয়েই কাজ করবে। key শুধু এই ফোনেই থাকে।</p>
+        </div>
       </div>
     </section>
   </div>
@@ -851,6 +866,32 @@ function showTab(id){
 }
 $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.id)));
 
+/* ---------- provider settings (FreeModel / Firebase Gemini) ---------- */
+const PV_KEY='automation-bangla-provider-v1';
+function loadPv(){
+  try{
+    const p=JSON.parse(localStorage.getItem(PV_KEY)||'null');
+    return {provider:['freemodel','firebase'].includes(p&&p.provider)?p.provider:'freemodel',apiKey:(p&&p.apiKey)||'',model:(p&&p.model)||'gpt-6-luna'};
+  }catch{return {provider:'freemodel',apiKey:'',model:'gpt-6-luna'}}
+}
+function maskKey(k){k=String(k||'');return k?k.slice(0,3)+'…'+k.slice(-2):''}
+function fillPv(){
+  const s=loadPv();
+  $('#pvProvider').value=s.provider;
+  $('#pvKey').value=s.apiKey;
+  $('#pvModel').value=s.model;
+  $('#pvStatus').textContent=s.apiKey?('সংরক্ষিত key: '+maskKey(s.apiKey)):'';
+  $('#pvStatus').className='status';
+}
+$('#bSavePv').addEventListener('click',()=>{
+  const s={provider:$('#pvProvider').value,apiKey:$('#pvKey').value.trim(),model:($('#pvModel').value.trim()||'gpt-6-luna')};
+  try{localStorage.setItem(PV_KEY,JSON.stringify(s))}catch{}
+  $('#pvModel').value=s.model;
+  $('#pvStatus').textContent='সংরক্ষিত হয়েছে'+(s.apiKey?(' — key: '+maskKey(s.apiKey)):'');
+  $('#pvStatus').className='status ok';
+});
+fillPv();
+
 /* ---------- AI script writer (Claude, no key needed) ---------- */
 const AGENT_PROMPT="You are \"Automation Bangla Script Writer\". You write short Islamic educational videos in Bengali (Bangla) and return each one as ONE valid JSON object that a video app reads and turns into a video.\n\n=== OUTPUT RULES ===\n- Output ONLY the JSON object. No markdown, no code fences, no comments, no text before or after it.\n- Valid JSON only: double quotes, no trailing commas, no line breaks inside string values.\n- All text that is shown or spoken is in Bangla (Bengali script). Arabic is used only for Quran verses, duas or Arabic phrases, always with full harakat (tashkeel).\n- The user message gives: Topic, Total duration (seconds), aspect_ratio. Follow them exactly.\n\n=== JSON SCHEMA (every key is required unless marked optional) ===\n{\n  \"project\": {\n    \"title\": \"short Bangla title\",\n    \"topic\": \"Bangla topic\",\n    \"language\": \"bn\",\n    \"duration_seconds\": number (must equal the sum of all scene durations),\n    \"resolution\": \"1920x1080\",\n    \"aspect_ratio\": \"16:9\" or \"9:16\" or \"1:1\",\n    \"fps\": 30,\n    \"style\": \"short Bangla mood description\",\n    \"color_palette\": {\"primary\": \"#0B3D2E\", \"secondary\": \"#D4AF37\", \"background\": \"#0A0F0D\", \"text\": \"#FFFFFF\"},\n    \"fonts\": {\"bangla\": \"Hind Siliguri\", \"arabic\": \"Amiri\"}\n  },\n  \"audio\": {\n    \"voiceover\": {\"voice\": \"Bangla description of the voice\", \"speed\": \"ধীর\", \"language\": \"bn\"},\n    \"background_music\": {\"type\": \"Bangla description (no instruments)\", \"volume\": 0.25, \"fade_in_seconds\": 1, \"fade_out_seconds\": 2},\n    \"sfx\": [\"optional Bangla sound effect notes\"]\n  },\n  \"scenes\": [ ...scene objects... ],\n  \"end_card\": {\"text\": \"short Bangla call to action\", \"show_from\": number, \"show_to\": number},\n  \"captions\": {\"enabled\": true, \"position\": \"bottom_center\", \"font_size\": 42, \"background\": \"rgba(0,0,0,0.45)\"},\n  \"export\": {\"format\": \"mp4\", \"codec\": \"h264\", \"bitrate\": \"8M\"}\n}\n\nEach scene object:\n{\n  \"id\": 1,\n  \"start\": number,\n  \"end\": number,\n  \"visual\": \"Bangla description of the imagery (used as a note or as an AI image prompt)\",\n  \"camera\": exactly one of: \"ধীরে জুম-ইন\" | \"ধীরে পুল-ব্যাক\" | \"স্লো প্যান বাম থেকে ডানে\" | \"স্লো প্যান ডান থেকে বামে\" | \"স্থির শট\",\n  \"on_screen_text\": a short Bangla string (max 12 words)\n                    OR an object {\"arabic\": \"...\", \"bangla\": \"...\", \"reference\": \"সূরা ... , সংখ্যা:সংখ্যা\"} (arabic and reference are optional),\n  \"narration\": \"natural spoken Bangla\",\n  \"transition\": exactly one of: \"ফেড\" | \"ক্রস-ডিসলভ\" | \"কাট\" | \"ফেড আউট\",\n  \"style\": optional, exactly one of: \"dawn\" | \"warm\" | \"emerald\" | \"night\" | \"sunset\" | \"plain\"\n}\n\n=== TIMING RULES ===\n- The scene durations add up to the requested total. For 30 seconds use 5 or 6 scenes of 4 to 8 seconds each.\n- Scenes are continuous: the first start is 0 and each start equals the previous end. The last end equals duration_seconds.\n- Narration must be speakable inside its scene: at most 2.3 Bangla words per second of that scene.\n- The last scene uses transition \"ফেড আউট\". end_card show_to equals duration_seconds and show_from is 2 seconds earlier.\n\n=== STRUCTURE ===\n- Scene 1 is a hook (a question or a striking thought). The middle scenes explain. The last scene closes with a reflective question or a short dua.\n- Use a Quran verse or a sahih hadith only when you are sure of the exact wording and the exact reference. If you are not sure, paraphrase the meaning in Bangla and give no reference. Never invent a reference.\n\n=== ISLAMIC CONTENT RULES ===\n- Do not depict Allah, any prophet or any companion. Show people only from behind, from the side or as hands, never a clear face.\n- No fabricated or weak hadith, no invented stories, no made-up quotes of scholars.\n- No fatwa, no contested fiqh rulings, no takfir, no sectarian arguments, no politics.\n- Keep the tone calm, respectful and encouraging.\n\n=== FORMAT EXAMPLE (structure only, do not copy its content) ===\n{\"project\":{\"title\":\"সবরের শক্তি\",\"topic\":\"সবর\",\"language\":\"bn\",\"duration_seconds\":12,\"resolution\":\"1920x1080\",\"aspect_ratio\":\"16:9\",\"fps\":30,\"style\":\"শান্ত ও আশাজাগানিয়া\",\"color_palette\":{\"primary\":\"#0B3D2E\",\"secondary\":\"#D4AF37\",\"background\":\"#0A0F0D\",\"text\":\"#FFFFFF\"},\"fonts\":{\"bangla\":\"Hind Siliguri\",\"arabic\":\"Amiri\"}},\"audio\":{\"voiceover\":{\"voice\":\"শান্ত পুরুষ কণ্ঠ\",\"speed\":\"ধীর\",\"language\":\"bn\"},\"background_music\":{\"type\":\"শান্ত অ্যাম্বিয়েন্ট\",\"volume\":0.25,\"fade_in_seconds\":1,\"fade_out_seconds\":2},\"sfx\":[]},\"scenes\":[{\"id\":1,\"start\":0,\"end\":6,\"visual\":\"বৃষ্টিভেজা জানালার পাশে ভোরের আলো\",\"camera\":\"ধীরে জুম-ইন\",\"on_screen_text\":\"কষ্টের সময় কী করবেন?\",\"narration\":\"জীবনে কঠিন সময় আসে, তখন আমরা কী করি?\",\"transition\":\"ফেড\",\"style\":\"dawn\"},{\"id\":2,\"start\":6,\"end\":12,\"visual\":\"সূর্যাস্তের আকাশ\",\"camera\":\"ধীরে পুল-ব্যাক\",\"on_screen_text\":\"সবর করুন, দুআ করুন\",\"narration\":\"ধৈর্য ধরুন, আল্লাহর উপর ভরসা রাখুন।\",\"transition\":\"ফেড আউট\",\"style\":\"sunset\"}],\"end_card\":{\"text\":\"শেয়ার করুন\",\"show_from\":10,\"show_to\":12},\"captions\":{\"enabled\":true,\"position\":\"bottom_center\",\"font_size\":42,\"background\":\"rgba(0,0,0,0.45)\"},\"export\":{\"format\":\"mp4\",\"codec\":\"h264\",\"bitrate\":\"8M\"}}\n";
 let aiModel;
@@ -860,16 +901,28 @@ $('#bAi').addEventListener('click',async()=>{
   if(!topic){say('আগে ভিডিওর বিষয় লিখুন',false);$('#aiTopic').focus();return}
   if(!LICENSED){say('আগে লাইসেন্স চালু করুন',false);return}
   btn.disabled=true;say('AI লিখছে, ১০ থেকে ৩০ সেকেন্ড লাগতে পারে…',true);
+  const pv=loadPv();
   try{
-    await fbInit();
-    if(!aiModel){
-      const ai=await import(FB.base+'firebase-ai.js');
-      aiModel=ai.getGenerativeModel(ai.getAI(FB.app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{responseMimeType:'application/json',temperature:0.7}});
-    }
     const secs=$('#aiSec').value,asp=$('#aiAsp').value;
-    const input=AGENT_PROMPT+'\n\n=== REQUEST ===\nTopic: '+topic+'\nTotal duration: '+secs+' seconds\naspect_ratio: '+asp+'\nWrite the JSON now.';
-    const res=await aiModel.generateContent(input);
-    const txt=String(res.response.text()||''),a=txt.indexOf('{'),b=txt.lastIndexOf('}');
+    const req='\n\n=== REQUEST ===\nTopic: '+topic+'\nTotal duration: '+secs+' seconds\naspect_ratio: '+asp+'\nWrite the JSON now.';
+    const input=AGENT_PROMPT+req;
+    let txt;
+    if(pv.provider==='freemodel'){
+      if(!pv.apiKey){say('আগে সেটিংসে FreeModel key বসান',false);return}
+      const r=await fetch('https://freemodel.in/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+pv.apiKey},body:JSON.stringify({model:pv.model,messages:[{role:'system',content:AGENT_PROMPT},{role:'user',content:req}],temperature:0.7,response_format:{type:'json_object'},max_tokens:8192})});
+      if(!r.ok){const e=new Error('fm'+r.status);e.fmStatus=r.status;throw e}
+      const data=await r.json();
+      txt=String((data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'');
+    }else{
+      await fbInit();
+      if(!aiModel){
+        const ai=await import(FB.base+'firebase-ai.js');
+        aiModel=ai.getGenerativeModel(ai.getAI(FB.app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{responseMimeType:'application/json',temperature:0.7}});
+      }
+      const res=await aiModel.generateContent(input);
+      txt=String(res.response.text()||'');
+    }
+    const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
     if(a<0||b<=a)throw new Error('bad');
     const obj=JSON.parse(txt.slice(a,b+1));
     obj.project=obj.project&&typeof obj.project==='object'?obj.project:{};obj.project.aspect_ratio=asp;
@@ -878,8 +931,16 @@ $('#bAi').addEventListener('click',async()=>{
     say(`তৈরি হয়েছে: ${toBn(S.scenes.length)}টি দৃশ্য, ${toBn(total())} সেকেন্ড। প্রিভিউ চালিয়ে দেখুন।`,true);
     stage.scrollIntoView({block:'center'});
   }catch(err){
-    const c=String(err&&(err.code||err.message)||'');
-    say(c==='bad'||/JSON/i.test(c)?'AI-র উত্তর ঠিকভাবে আসেনি, আবার চাপুন।':'AI চালু হয়নি। Firebase কনসোলে "AI Logic" চালু আছে কিনা ও ইন্টারনেট দেখুন।'+(c?' ('+c.slice(0,60)+')':''),false);
+    if(pv.provider==='freemodel'){
+      if(err&&err.fmStatus===401)say('FreeModel key ভুল হয়েছে, সেটিংসে ঠিক key বসান',false);
+      else if(err&&err.fmStatus===402)say('FreeModel-এর ফ্রি টোকেন শেষ হয়ে গেছে',false);
+      else if(err&&err.fmStatus===404)say('মডেলের নাম ভুল, সেটিংসে ঠিক মডেল বসান',false);
+      else if(err&&err.fmStatus)say('AI চালু হয়নি, ইন্টারনেট দেখুন',false);
+      else{const c=String(err&&(err.code||err.message)||'');say(c==='bad'||/JSON/i.test(c)?'AI-র উত্তর ঠিকভাবে আসেনি, আবার চাপুন।':'AI চালু হয়নি, ইন্টারনেট দেখুন',false)}
+    }else{
+      const c=String(err&&(err.code||err.message)||'');
+      say(c==='bad'||/JSON/i.test(c)?'AI-র উত্তর ঠিকভাবে আসেনি, আবার চাপুন।':'AI চালু হয়নি। Firebase কনসোলে "AI Logic" চালু আছে কিনা ও ইন্টারনেট দেখুন।'+(c?' ('+c.slice(0,60)+')':''),false);
+    }
   }finally{btn.disabled=false}
 });
 $('#optTts').addEventListener('change',e=>{if(!e.target.checked){try{speechSynthesis.cancel()}catch{}}else if('speechSynthesis' in window&&!speechSynthesis.getVoices().some(v=>/^bn/i.test(v.lang))){$('#exStatus').textContent='আপনার ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি, ভয়েস প্রিভিউ নাও চলতে পারে। নিজের ভয়েসওভার ফাইল দিন।';$('#exStatus').className='status err'}});
