@@ -56,7 +56,36 @@ jobs:
             mkdir -p ~/.android
             echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
             echo "Fixed debug keystore installed."
+            echo "Keystore certificate fingerprint (must be F6:04:1D:56...):"
+            keytool -list -v -keystore android/app/debug.keystore -storepass android 2>&1 | grep -i "SHA256"
+            keytool -list -v -keystore android/app/debug.keystore -storepass android 2>&1 | grep -q "F6:04:1D:56" || { echo "::error::Keystore fingerprint is NOT the fixed key — the DEBUG_KEYSTORE_BASE64 secret value is wrong or mangled. Re-set the secret from the correct base64."; exit 1; }
           fi
+      - name: Pin debug signing to the fixed keystore
+        run: |
+          python3 - <<'PY'
+          p='android/app/build.gradle'
+          s=open(p).read()
+          assert 'signingConfigs' not in s, 'signingConfigs already present in build.gradle'
+          a1='android {\n'
+          assert a1 in s, 'android { anchor not found'
+          s=s.replace(a1, a1 + """    signingConfigs {
+              debug {
+                  storeFile file('debug.keystore')
+                  storePassword 'android'
+                  keyAlias 'androiddebugkey'
+                  keyPassword 'android'
+              }
+          }
+          """, 1)
+          a2='    buildTypes {\n'
+          assert a2 in s, 'buildTypes anchor not found'
+          s=s.replace(a2, a2 + """        debug {
+              signingConfig signingConfigs.debug
+          }
+          """, 1)
+          open(p,'w').write(s)
+          print('debug signing pinned to android/app/debug.keystore')
+          PY
       - name: Allow installing APK updates from inside the app
         run: |
           python3 - <<'PY'
