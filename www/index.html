@@ -185,7 +185,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
           <div id="progBox" hidden><progress id="prog" max="100" value="0"></progress><p class="hint" id="progTxt"></p></div>
           <div class="result" id="result" hidden>
             <video id="out" controls playsinline></video>
-            <div class="acts" style="margin-top:10px"><button class="btn primary" id="bSaveVideo" type="button">ভিডিও ডাউনলোড</button></div>
+            <div class="acts" style="margin-top:10px"><button class="btn primary" id="bSaveVideo" type="button">ভিডিও ডাউনলোড</button> <button class="btn" id="bShareVideo" type="button">শেয়ার করুন</button></div>
           </div>
           <p class="status" id="exStatus" role="status" aria-live="polite"></p>
         </div>
@@ -219,7 +219,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
       <div id="pS" role="tabpanel" aria-labelledby="tabS" hidden>
         <div id="scenes"></div>
         <button class="btn add" id="bAdd" type="button">+ নতুন দৃশ্য যোগ করুন</button>
-        <datalist id="camlist"><option value="ধীরে জুম-ইন"><option value="ধীরে পুল-ব্যাক"><option value="স্লো প্যান বাম থেকে ডানে"><option value="স্লো প্যান ডান থেকে বামে"><option value="স্থির শট"><option value="zoom_in"><option value="zoom_out"><option value="pan_left_to_right"><option value="pan_right_to_left"><option value="tilt_up"><option value="tilt_down"><option value="static"><option value="ken_burns"><option value="parallax"><option value="orbit_slow"><option value="push_in_fast"><option value="crash_zoom"><option value="drift"><option value="roll"><option value="handheld"><option value="rack_focus"><option value="dolly_zoom"><option value="tilt_shift"></datalist>
+        <datalist id="camlist"><option value="ধীরে জুম-ইন"><option value="ধীরে পুল-ব্যাক"><option value="স্লো প্যান বাম থেকে ডানে"><option value="স্লো প্যান ডান থেকে বামে"><option value="স্থির শট"><option value="zoom_in"><option value="zoom_out"><option value="pan_left_to_right"><option value="pan_right_to_left"><option value="tilt_up"><option value="tilt_down"><option value="static"><option value="ken_burns"><option value="parallax"><option value="orbit_slow"><option value="push_in_fast"><option value="crash_zoom"><option value="drift"><option value="roll"><option value="handheld"><option value="rack_focus"><option value="dolly_zoom"><option value="tilt_shift"><option value="speed_ramp"><option value="punch_in"><option value="jump_cut_zoom"><option value="whip_zoom"><option value="slow_mo_push"><option value="floating_3d"><option value="dutch_angle"><option value="stutter"><option value="bounce_zoom_beat"><option value="reverse_motion"></datalist>
       </div>
 
       <div id="pP" role="tabpanel" aria-labelledby="tabP" hidden>
@@ -420,23 +420,25 @@ function parseJsonLenient(text){
 }
 
 /* ---------- catalogs (§12: every addition goes here AND in the prompt catalog) ---------- */
-const FX_TYPES=['geometric','rays','stars','bokeh','dust','sparkles','rain','snow','fireflies','glow','grain','confetti','bubbles','lightning','shooting_stars','clouds','waves','lanterns','petals','mist','light_leak','ripples','embers','vignette_pulse','aurora','nebula','galaxy_spiral','starfield_warp','meteor_shower','fireworks','smoke','fog_ground','sand_wind','heat_haze','light_beams_window','sun_glints','water_caustics','birds_flying','moon_glow','candle_flames','fireflies_trail','snow_storm','falling_leaves','floating_geometry','arabesque_flow','muqarnas_pattern','halftone','paper_texture','film_flicker','scanlines','chromatic_aberration','lens_flare','color_pulse','gradient_shift','particles_burst','speed_lines','tilt_blur','god_rays'];
-const FX_LABEL={geometric:'জ্যামিতিক তারকা',rays:'আলোর রশ্মি',stars:'তারা',bokeh:'বোকেহ',dust:'ধুলিকণা',sparkles:'ঝিলিক',rain:'বৃষ্টি',snow:'তুষার',fireflies:'জোনাকি',glow:'আলোর আভা',grain:'ফিল্ম গ্রেইন',confetti:'কনফেত্তি',bubbles:'বুদবুদ',lightning:'বজ্রপাত',shooting_stars:'উল্কা',clouds:'মেঘ',waves:'ঢেউ',lanterns:'ফানুস',petals:'পাপড়ি',mist:'কুয়াশা',light_leak:'আলোর ছটা',ripples:'তরঙ্গ',embers:'অঙ্গার',vignette_pulse:'ভিনিয়েট পালস',aurora:'মেরুপ্রভা',nebula:'নীহারিকা',galaxy_spiral:'ছায়াপথ সর্পিল',starfield_warp:'তারা-ক্ষেত্র ওয়ার্প',meteor_shower:'উল্কাবৃষ্টি',fireworks:'আতশবাজি',smoke:'ধোঁয়া',fog_ground:'মাটির কুয়াশা',sand_wind:'বালুর ঝড়',heat_haze:'তাপ-কম্পন',light_beams_window:'জানালার আলো',sun_glints:'সূর্যের ঝলক',water_caustics:'পানির আলোর জাল',birds_flying:'উড়ন্ত পাখি',moon_glow:'চাঁদের আভা',candle_flames:'মোমের শিখা',fireflies_trail:'জোনাকির পথ',snow_storm:'তুষারঝড়',falling_leaves:'ঝরাপাতা',floating_geometry:'ভাসমান জ্যামিতি',arabesque_flow:'আরবি লতার প্রবাহ',muqarnas_pattern:'মুকরনাস নকশা',halftone:'হাফটোন',paper_texture:'কাগজের গঠন',film_flicker:'ফিল্ম ঝিলিক',scanlines:'স্ক্যানলাইন',chromatic_aberration:'বর্ণ-বিচ্যুতি',lens_flare:'লেন্স ফ্লেয়ার',color_pulse:'রঙের পালস',gradient_shift:'গ্রেডিয়েন্ট পরিবর্তন',particles_burst:'কণার বিস্ফোরণ',speed_lines:'গতির রেখা',tilt_blur:'টিল্ট ব্লার',god_rays:'ঐশ্বরিক রশ্মি'};
-const FX_ALIAS={'বৃষ্টি':'rain','rain':'rain','তারা':'stars','stars':'stars','মেঘ':'clouds','clouds':'clouds','তুষার':'snow','snow':'snow','জোনাকি':'fireflies','আলো':'rays','rays':'rays','কুয়াশা':'mist','mist':'mist','ঢেউ':'waves','waves':'waves','ফানুস':'lanterns','lanterns':'lanterns','বজ্র':'lightning','lightning':'lightning','উল্কা':'shooting_stars','পাপড়ি':'petals','petals':'petals','বুদবুদ':'bubbles','bubbles':'bubbles','ধুলা':'dust','dust':'dust','ঝিলিক':'sparkles','sparkles':'sparkles','বোকেহ':'bokeh','bokeh':'bokeh','অঙ্গার':'embers','embers':'embers','তরঙ্গ':'ripples','ripples':'ripples','কনফেত্তি':'confetti','confetti':'confetti','গ্রেইন':'grain','grain':'grain','আভা':'glow','glow':'glow','ছটা':'light_leak','light_leak':'light_leak','জ্যামিতিক':'geometric','geometric':'geometric','ভিনিয়েট':'vignette_pulse','vignette_pulse':'vignette_pulse','shooting_stars':'shooting_stars','shooting star':'shooting_stars','মেরুপ্রভা':'aurora','aurora':'aurora','নীহারিকা':'nebula','nebula':'nebula','ছায়াপথ সর্পিল':'galaxy_spiral','galaxy_spiral':'galaxy_spiral','তারা-ক্ষেত্র ওয়ার্প':'starfield_warp','starfield_warp':'starfield_warp','উল্কাবৃষ্টি':'meteor_shower','meteor_shower':'meteor_shower','আতশবাজি':'fireworks','fireworks':'fireworks','ধোঁয়া':'smoke','smoke':'smoke','মাটির কুয়াশা':'fog_ground','fog_ground':'fog_ground','বালুর ঝড়':'sand_wind','sand_wind':'sand_wind','তাপ-কম্পন':'heat_haze','heat_haze':'heat_haze','জানালার আলো':'light_beams_window','light_beams_window':'light_beams_window','সূর্যের ঝলক':'sun_glints','sun_glints':'sun_glints','পানির আলোর জাল':'water_caustics','water_caustics':'water_caustics','উড়ন্ত পাখি':'birds_flying','birds_flying':'birds_flying','চাঁদের আভা':'moon_glow','moon_glow':'moon_glow','মোমের শিখা':'candle_flames','candle_flames':'candle_flames','জোনাকির পথ':'fireflies_trail','fireflies_trail':'fireflies_trail','তুষারঝড়':'snow_storm','snow_storm':'snow_storm','ঝরাপাতা':'falling_leaves','falling_leaves':'falling_leaves','ভাসমান জ্যামিতি':'floating_geometry','floating_geometry':'floating_geometry','আরবি লতার প্রবাহ':'arabesque_flow','arabesque_flow':'arabesque_flow','মুকরনাস নকশা':'muqarnas_pattern','muqarnas_pattern':'muqarnas_pattern','হাফটোন':'halftone','halftone':'halftone','কাগজের গঠন':'paper_texture','paper_texture':'paper_texture','ফিল্ম ঝিলিক':'film_flicker','film_flicker':'film_flicker','স্ক্যানলাইন':'scanlines','scanlines':'scanlines','বর্ণ-বিচ্যুতি':'chromatic_aberration','chromatic_aberration':'chromatic_aberration','লেন্স ফ্লেয়ার':'lens_flare','lens_flare':'lens_flare','রঙের পালস':'color_pulse','color_pulse':'color_pulse','গ্রেডিয়েন্ট পরিবর্তন':'gradient_shift','gradient_shift':'gradient_shift','কণার বিস্ফোরণ':'particles_burst','particles_burst':'particles_burst','গতির রেখা':'speed_lines','speed_lines':'speed_lines','টিল্ট ব্লার':'tilt_blur','tilt_blur':'tilt_blur','ঐশ্বরিক রশ্মি':'god_rays','god_rays':'god_rays'};
-const EL_TYPES=['circle','ring','rect','line','star','crescent','text','counter','progress_bar','heart','star5','cloud','sun','mosque','lantern','arrow','check','banner','burst','ripple','speech_bubble','book','moon_full','dome','minaret','mihrab_arch','arch_window','kaaba_silhouette','madinah_dome_silhouette','tasbih','rehal','candle','hands_dua','prayer_beads_counter','ornament_divider','arabesque_border','ayah_frame','rub_el_hizb','qibla_compass','hilal_phase','prayer_clock','tree','palm_tree','mountain','bird','butterfly','flower','lightbulb','key','lock','hourglass','clock','compass','globe','path_road','bridge','door','ladder','scale','puzzle','gear','shield','target','quote_mark','underline_highlight','bracket','number_badge','subscribe_button','bell_icon','pie_chart','bar_chart','line_chart','timeline','checklist','vs_split','icon_grid','step_circles','comparison_table','percentage_ring'];
-const EL_LABEL={circle:'বৃত্ত',ring:'বলয়',rect:'আয়তক্ষেত্র',line:'রেখা',star:'আট-কোণা তারা',crescent:'চাঁদ',text:'লেখা',counter:'কাউন্টার',progress_bar:'প্রগ্রেস বার',heart:'হৃদয়',star5:'পাঁচ-কোণা তারা',cloud:'মেঘ',sun:'সূর্য',mosque:'মসজিদ',lantern:'ফানুস',arrow:'তীর',check:'টিক চিহ্ন',banner:'ব্যানার',burst:'বিস্ফোরণ তারা',ripple:'তরঙ্গ',speech_bubble:'কথার বুদবুদ',book:'বই',moon_full:'পূর্ণ চাঁদ',dome:'গম্বুজ',minaret:'মিনার',mihrab_arch:'মিহরাব খিলান',arch_window:'খিলান জানালা',kaaba_silhouette:'কাবার ছায়া',madinah_dome_silhouette:'মদিনার গম্বুজের ছায়া',tasbih:'তসবিহ',rehal:'রেহাল',candle:'মোমবাতি',hands_dua:'দুআর হাত',prayer_beads_counter:'তসবিহ কাউন্টার',ornament_divider:'অলংকরণ বিভাজক',arabesque_border:'আরবি লতার বর্ডার',ayah_frame:'আয়াতের ফ্রেম',rub_el_hizb:'রুব এল হিজব',qibla_compass:'কিবলা কম্পাস',hilal_phase:'চাঁদের পর্যায়',prayer_clock:'নামাজের ঘড়ি',tree:'গাছ',palm_tree:'খেজুর গাছ',mountain:'পাহাড়',bird:'পাখি',butterfly:'প্রজাপতি',flower:'ফুল',lightbulb:'বাল্ব',key:'চাবি',lock:'তালা',hourglass:'বালুঘড়ি',clock:'ঘড়ি',compass:'কম্পাস',globe:'গ্লোব',path_road:'পথ',bridge:'সেতু',door:'দরজা',ladder:'মই',scale:'দাঁড়িপাল্লা',puzzle:'ধাঁধা',gear:'গিয়ার',shield:'ঢাল',target:'লক্ষ্য',quote_mark:'উদ্ধৃতি চিহ্ন',underline_highlight:'আন্ডারলাইন হাইলাইট',bracket:'বন্ধনী',number_badge:'সংখ্যা ব্যাজ',subscribe_button:'সাবস্ক্রাইব বোতাম',bell_icon:'ঘণ্টা আইকন',pie_chart:'পাই চার্ট',bar_chart:'বার চার্ট',line_chart:'লাইন চার্ট',timeline:'সময়রেখা',checklist:'চেকলিস্ট',vs_split:'বনাম বিভাজন',icon_grid:'আইকন গ্রিড',step_circles:'ধাপের বৃত্ত',comparison_table:'তুলনা তালিকা',percentage_ring:'শতাংশের বৃত্ত'};
-const EL_ANIMS=['fade','pop','pulse','rotate','float','draw','slide_up','slide_down','slide_left','slide_right','bounce','shake','swing','blink','grow','none','elastic','spring','flip','spin_in','zoom_out_fade','glow_pulse','wobble','typewriter_reveal','wipe_left','wipe_right','stroke_draw','trace_outline','orbit','breathe','jelly','drop_in','scatter_in','assemble'];
-const EL_ANIM_LABEL={fade:'ফেড',pop:'পপ',pulse:'পালস',rotate:'ঘূর্ণন',float:'ভাসা',draw:'আঁকা',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',bounce:'বাউন্স',shake:'কাঁপা',swing:'দোলা',blink:'ঝাপসা',grow:'বড় হওয়া',none:'কিছু না',elastic:'স্থিতিস্থাপক',spring:'স্প্রিং',flip:'উল্টানো',spin_in:'ঘুরে আসা',zoom_out_fade:'জুম-আউট ফেড',glow_pulse:'আভার পালস',wobble:'দোলা',typewriter_reveal:'টাইপরাইটার প্রকাশ',wipe_left:'বামে ওয়াইপ',wipe_right:'ডানে ওয়াইপ',stroke_draw:'স্ট্রোক আঁকা',trace_outline:'আউটলাইন ট্রেস',orbit:'কক্ষপথ',breathe:'শ্বাস',jelly:'জেলি',drop_in:'পড়ে আসা',scatter_in:'ছড়িয়ে আসা',assemble:'জোড়া লাগা'};
-const TEXT_ANIMS=['fade_up','fade','slide_up','slide_down','pop','bounce','zoom_in','blur_in','pulse','typewriter','word_by_word','rise_letters','wave','stagger_lines','none','glow_text','gradient_text','outline_draw','split_reveal','mask_reveal','calligraphy_reveal','flip','shake_text','glitch_text','highlight_sweep','underline_draw','karaoke','letter_spacing_expand','blur_out','fade_scale','curve_text','count_up_text','shine_sweep'];
-const TEXT_ANIM_LABEL={fade_up:'উপরে উঠে আসা',fade:'ফেড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',pop:'পপ',bounce:'বাউন্স',zoom_in:'জুম-ইন',blur_in:'ঝাপসা থেকে পরিষ্কার',pulse:'পালস',typewriter:'টাইপরাইটার',word_by_word:'শব্দে শব্দে',rise_letters:'অক্ষরে অক্ষরে ওঠা',wave:'তরঙ্গ',stagger_lines:'লাইনে লাইনে',none:'কিছু না',glow_text:'জ্বলজ্বলে লেখা',gradient_text:'গ্রেডিয়েন্ট লেখা',outline_draw:'আউটলাইন আঁকা',split_reveal:'দুভাগে প্রকাশ',mask_reveal:'মাস্ক প্রকাশ',calligraphy_reveal:'ক্যালিগ্রাফি প্রকাশ',flip:'উল্টানো',shake_text:'কাঁপা লেখা',glitch_text:'গ্লিচ লেখা',highlight_sweep:'হাইলাইট সোয়াইপ',underline_draw:'আন্ডারলাইন আঁকা',karaoke:'কারাওকে',letter_spacing_expand:'অক্ষর ব্যবধান',blur_out:'ঝাপসা হয়ে মিলিয়ে যাওয়া',fade_scale:'ফেড স্কেল',curve_text:'বাঁকা লেখা',count_up_text:'গুনতি লেখা',shine_sweep:'চকচকে সোয়াইপ'};
-const TRANSITIONS=['fade','dissolve','slide_left','slide_right','slide_up','slide_down','zoom','wipe','iris','flash','blinds','spin','glitch','cut','page_turn','curtain','ink_drop','light_sweep','circle_wipe_out','zoom_blur','shutter','pixelate','ripple_distort','push','radial_wipe','split_horizontal','split_vertical','smoke_reveal','whip_pan','star_iris','arch_reveal','cube_turn','luma_fade'];
-const TR_LABEL={fade:'ফেড',dissolve:'ক্রস-ডিসলভ',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',zoom:'জুম',wipe:'ওয়াইপ',iris:'আইরিস',flash:'ফ্ল্যাশ',blinds:'ব্লাইন্ডস',spin:'ঘূর্ণন',glitch:'গ্লিচ',cut:'কাট',page_turn:'পাতা ওল্টানো',curtain:'পর্দা',ink_drop:'কালির ফোঁটা',light_sweep:'আলোর সোয়াইপ',circle_wipe_out:'বৃত্ত মুছে যাওয়া',zoom_blur:'জুম ব্লার',shutter:'শাটার',pixelate:'পিক্সেল',ripple_distort:'তরঙ্গ বিকৃতি',push:'ঠেলা',radial_wipe:'রেডিয়াল ওয়াইপ',split_horizontal:'আড়াআড়ি বিভাজন',split_vertical:'খাড়া বিভাজন',smoke_reveal:'ধোঁয়া প্রকাশ',whip_pan:'দ্রুত প্যান',star_iris:'তারকা আইরিস',arch_reveal:'খিলান প্রকাশ',cube_turn:'ঘনক ঘূর্ণন',luma_fade:'লুমা ফেড'};
-const CAMERAS=['zoom_in','zoom_out','pan_left_to_right','pan_right_to_left','tilt_up','tilt_down','static','ken_burns','parallax','orbit_slow','push_in_fast','crash_zoom','drift','roll','handheld','rack_focus','dolly_zoom','tilt_shift'];
-const CAM_LABEL={zoom_in:'ধীরে জুম-ইন',zoom_out:'ধীরে পুল-ব্যাক',pan_left_to_right:'স্লো প্যান বাম থেকে ডানে',pan_right_to_left:'স্লো প্যান ডান থেকে বামে',tilt_up:'উপরে টিল্ট',tilt_down:'নিচে টিল্ট',static:'স্থির শট',ken_burns:'কেন বার্নস',parallax:'প্যারালাক্স',orbit_slow:'ধীর কক্ষপথ',push_in_fast:'দ্রুত পুশ-ইন',crash_zoom:'ক্র্যাশ জুম',drift:'ভেসে যাওয়া',roll:'রোল',handheld:'হাতে ধরা',rack_focus:'র‍্যাক ফোকাস',dolly_zoom:'ডলি জুম',tilt_shift:'টিল্ট শিফট'};
-const SFX_TYPES=['whoosh','whoosh_soft','ding','chime','bell','drop','water','wind','birds','rain','thunder','heartbeat','tick','pop','impact','riser','sparkle','page_flip','splash','fire','success','glitch','zap','bubble','magic','swoosh_up','swoosh_down','camera_shutter','click','key_type','paper_rustle','clock_tick','clock_chime','door_open','footsteps','crowd_murmur','water_drip','stream','ocean_waves','crickets','owl','wind_chime','singing_bowl','gong','reverse_swell','stinger','notification','coin','error_buzz','applause','heartbeat_fast','breath','rumble','sparkle_long','whoosh_fast'];
-const SFX_LABEL={whoosh:'হুশ',whoosh_soft:'নরম হুশ',ding:'ডিং',chime:'চাইম',bell:'ঘণ্টা',drop:'ফোঁটা',water:'পানি',wind:'বাতাস',birds:'পাখির ডাক',rain:'বৃষ্টি',thunder:'বজ্র',heartbeat:'হৃদস্পন্দন',tick:'টিক',pop:'পপ',impact:'আঘাত',riser:'রাইজার',sparkle:'ঝিলিক',page_flip:'পাতা ওল্টানো',splash:'ছলাৎ',fire:'আগুন',success:'সাফল্য',glitch:'গ্লিচ',zap:'জ্যাপ',bubble:'বুদবুদ',magic:'জাদু',swoosh_up:'উপরে সোয়াশ',swoosh_down:'নিচে সোয়াশ',camera_shutter:'ক্যামেরা শাটার',click:'ক্লিক',key_type:'কি টাইপ',paper_rustle:'কাগজের খসখস',clock_tick:'ঘড়ির টিক',clock_chime:'ঘড়ির ঘণ্টা',door_open:'দরজা খোলা',footsteps:'পায়ের শব্দ',crowd_murmur:'ভিড়ের গুঞ্জন',water_drip:'পানির ফোঁটা',stream:'স্রোত',ocean_waves:'সমুদ্রের ঢেউ',crickets:'ঝিঁঝিঁ পোকা',owl:'পেঁচা',wind_chime:'বাতাসের ঘণ্টা',singing_bowl:'গানের বাটি',gong:'গং',reverse_swell:'উল্টো স্ফীতি',stinger:'স্টিংগার',notification:'নোটিফিকেশন',coin:'মুদ্রা',error_buzz:'ভুলের বাজ',applause:'হাততালি',heartbeat_fast:'দ্রুত হৃদস্পন্দন',breath:'শ্বাস',rumble:'গর্জন',sparkle_long:'দীর্ঘ ঝিলিক',whoosh_fast:'দ্রুত হুশ'};
-const SFX_ALIAS={'পাখির ডাক':'birds','পাখি':'birds','birds':'birds','বৃষ্টি':'rain','বাতাস':'wind','wind':'wind','ঘণ্টা':'bell','bell':'bell','হুশ':'whoosh','whoosh':'whoosh','বজ্র':'thunder','thunder':'thunder','পানি':'water','water':'water','আগুন':'fire','fire':'fire','টিক':'tick','tick':'tick','ডিং':'ding','ding':'ding','চাইম':'chime','chime':'chime','ফোঁটা':'drop','drop':'drop','হৃদস্পন্দন':'heartbeat','heartbeat':'heartbeat','পপ':'pop','pop':'pop','আঘাত':'impact','impact':'impact','রাইজার':'riser','riser':'riser','ঝিলিক':'sparkle','sparkle':'sparkle','পাতা':'page_flip','page_flip':'page_flip','ছলাৎ':'splash','splash':'splash','সাফল্য':'success','success':'success','গ্লিচ':'glitch','glitch':'glitch','জ্যাপ':'zap','zap':'zap','বুদবুদ':'bubble','bubble':'bubble','জাদু':'magic','magic':'magic','whoosh_soft':'whoosh_soft','নরম হুশ':'whoosh_soft','উপরে সোয়াশ':'swoosh_up','swoosh_up':'swoosh_up','নিচে সোয়াশ':'swoosh_down','swoosh_down':'swoosh_down','ক্যামেরা শাটার':'camera_shutter','camera_shutter':'camera_shutter','ক্লিক':'click','click':'click','কি টাইপ':'key_type','key_type':'key_type','কাগজের খসখস':'paper_rustle','paper_rustle':'paper_rustle','ঘড়ির টিক':'clock_tick','clock_tick':'clock_tick','ঘড়ির ঘণ্টা':'clock_chime','clock_chime':'clock_chime','দরজা খোলা':'door_open','door_open':'door_open','পায়ের শব্দ':'footsteps','footsteps':'footsteps','ভিড়ের গুঞ্জন':'crowd_murmur','crowd_murmur':'crowd_murmur','পানির ফোঁটা':'water_drip','water_drip':'water_drip','স্রোত':'stream','stream':'stream','সমুদ্রের ঢেউ':'ocean_waves','ocean_waves':'ocean_waves','ঝিঁঝিঁ পোকা':'crickets','crickets':'crickets','পেঁচা':'owl','owl':'owl','বাতাসের ঘণ্টা':'wind_chime','wind_chime':'wind_chime','গানের বাটি':'singing_bowl','singing_bowl':'singing_bowl','গং':'gong','gong':'gong','উল্টো স্ফীতি':'reverse_swell','reverse_swell':'reverse_swell','স্টিংগার':'stinger','stinger':'stinger','নোটিফিকেশন':'notification','notification':'notification','মুদ্রা':'coin','coin':'coin','ভুলের বাজ':'error_buzz','error_buzz':'error_buzz','হাততালি':'applause','applause':'applause','দ্রুত হৃদস্পন্দন':'heartbeat_fast','heartbeat_fast':'heartbeat_fast','শ্বাস':'breath','breath':'breath','গর্জন':'rumble','rumble':'rumble','দীর্ঘ ঝিলিক':'sparkle_long','sparkle_long':'sparkle_long','দ্রুত হুশ':'whoosh_fast','whoosh_fast':'whoosh_fast'};
+const FX_TYPES=['geometric','rays','stars','bokeh','dust','sparkles','rain','snow','fireflies','glow','grain','confetti','bubbles','lightning','shooting_stars','clouds','waves','lanterns','petals','mist','light_leak','ripples','embers','vignette_pulse','aurora','nebula','galaxy_spiral','starfield_warp','meteor_shower','fireworks','smoke','fog_ground','sand_wind','heat_haze','light_beams_window','sun_glints','water_caustics','birds_flying','moon_glow','candle_flames','fireflies_trail','snow_storm','falling_leaves','floating_geometry','arabesque_flow','muqarnas_pattern','halftone','paper_texture','film_flicker','scanlines','chromatic_aberration','lens_flare','color_pulse','gradient_shift','particles_burst','speed_lines','tilt_blur','god_rays','gradient_mesh','liquid_blobs','flowing_lines','wave_lines','glass_panels','neon_grid','retro_sun_grid','anamorphic_streaks','lens_dirt','bloom_pulse','rgb_split_pulse','vhs_noise','crt_curve','film_burn','dust_scratches','strobe','double_exposure','kaleidoscope','mirror_tile','digital_rain','hud_overlay','spotlight_sweep','focus_spotlight','reflection_floor','comic_halftone_pop','ink_splatter','paper_cut_layers','torn_paper_edge','tape_strips','orbit_dots','confetti_cannon','zoom_punch','screen_shake_hit','freeze_flash','time_ramp'];
+const FX_LABEL={geometric:'জ্যামিতিক তারকা',rays:'আলোর রশ্মি',stars:'তারা',bokeh:'বোকেহ',dust:'ধুলিকণা',sparkles:'ঝিলিক',rain:'বৃষ্টি',snow:'তুষার',fireflies:'জোনাকি',glow:'আলোর আভা',grain:'ফিল্ম গ্রেইন',confetti:'কনফেত্তি',bubbles:'বুদবুদ',lightning:'বজ্রপাত',shooting_stars:'উল্কা',clouds:'মেঘ',waves:'ঢেউ',lanterns:'ফানুস',petals:'পাপড়ি',mist:'কুয়াশা',light_leak:'আলোর ছটা',ripples:'তরঙ্গ',embers:'অঙ্গার',vignette_pulse:'ভিনিয়েট পালস',aurora:'মেরুপ্রভা',nebula:'নীহারিকা',galaxy_spiral:'ছায়াপথ সর্পিল',starfield_warp:'তারা-ক্ষেত্র ওয়ার্প',meteor_shower:'উল্কাবৃষ্টি',fireworks:'আতশবাজি',smoke:'ধোঁয়া',fog_ground:'মাটির কুয়াশা',sand_wind:'বালুর ঝড়',heat_haze:'তাপ-কম্পন',light_beams_window:'জানালার আলো',sun_glints:'সূর্যের ঝলক',water_caustics:'পানির আলোর জাল',birds_flying:'উড়ন্ত পাখি',moon_glow:'চাঁদের আভা',candle_flames:'মোমের শিখা',fireflies_trail:'জোনাকির পথ',snow_storm:'তুষারঝড়',falling_leaves:'ঝরাপাতা',floating_geometry:'ভাসমান জ্যামিতি',arabesque_flow:'আরবি লতার প্রবাহ',muqarnas_pattern:'মুকরনাস নকশা',halftone:'হাফটোন',paper_texture:'কাগজের গঠন',film_flicker:'ফিল্ম ঝিলিক',scanlines:'স্ক্যানলাইন',chromatic_aberration:'বর্ণ-বিচ্যুতি',lens_flare:'লেন্স ফ্লেয়ার',color_pulse:'রঙের পালস',gradient_shift:'গ্রেডিয়েন্ট পরিবর্তন',particles_burst:'কণার বিস্ফোরণ',speed_lines:'গতির রেখা',tilt_blur:'টিল্ট ব্লার',god_rays:'ঐশ্বরিক রশ্মি','gradient_mesh':'গ্রেডিয়েন্ট মেশ','liquid_blobs':'তরল ব্লব','flowing_lines':'প্রবাহী রেখা','wave_lines':'ঢেউয়ের রেখা','glass_panels':'কাচের প্যানেল','neon_grid':'নিয়ন গ্রিড','retro_sun_grid':'রেট্রো সূর্য গ্রিড','anamorphic_streaks':'অ্যানামরফিক আলোর দাগ','lens_dirt':'লেন্সের ময়লা','bloom_pulse':'ব্লুম পালস','rgb_split_pulse':'আরজিবি বিভাজন পালস','vhs_noise':'ভিএইচএস নয়েজ','crt_curve':'সিআরটি বক্রতা','film_burn':'ফিল্ম পোড়া','dust_scratches':'ধুলো ও আঁচড়','strobe':'স্ট্রোব','double_exposure':'ডাবল এক্সপোজার','kaleidoscope':'ক্যালিডোস্কোপ','mirror_tile':'আয়না টাইল','digital_rain':'ডিজিটাল বৃষ্টি','hud_overlay':'হাড ওভারলে','spotlight_sweep':'স্পটলাইট সুইপ','focus_spotlight':'ফোকাস স্পটলাইট','reflection_floor':'প্রতিফলন মেঝে','comic_halftone_pop':'কমিক হাফটোন পপ','ink_splatter':'কালির ছিটা','paper_cut_layers':'কাগজের স্তর','torn_paper_edge':'ছেঁড়া কাগজের কিনারা','tape_strips':'টেপের টুকরো','orbit_dots':'কক্ষপথের বিন্দু','confetti_cannon':'কনফেত্তি কামান','zoom_punch':'জুম পাঞ্চ','screen_shake_hit':'পর্দা কাঁপানো আঘাত','freeze_flash':'ফ্রিজ ফ্ল্যাশ','time_ramp':'সময়ের গতি বদল'};
+const FX_ALIAS={'বৃষ্টি':'rain','rain':'rain','তারা':'stars','stars':'stars','মেঘ':'clouds','clouds':'clouds','তুষার':'snow','snow':'snow','জোনাকি':'fireflies','আলো':'rays','rays':'rays','কুয়াশা':'mist','mist':'mist','ঢেউ':'waves','waves':'waves','ফানুস':'lanterns','lanterns':'lanterns','বজ্র':'lightning','lightning':'lightning','উল্কা':'shooting_stars','পাপড়ি':'petals','petals':'petals','বুদবুদ':'bubbles','bubbles':'bubbles','ধুলা':'dust','dust':'dust','ঝিলিক':'sparkles','sparkles':'sparkles','বোকেহ':'bokeh','bokeh':'bokeh','অঙ্গার':'embers','embers':'embers','তরঙ্গ':'ripples','ripples':'ripples','কনফেত্তি':'confetti','confetti':'confetti','গ্রেইন':'grain','grain':'grain','আভা':'glow','glow':'glow','ছটা':'light_leak','light_leak':'light_leak','জ্যামিতিক':'geometric','geometric':'geometric','ভিনিয়েট':'vignette_pulse','vignette_pulse':'vignette_pulse','shooting_stars':'shooting_stars','shooting star':'shooting_stars','মেরুপ্রভা':'aurora','aurora':'aurora','নীহারিকা':'nebula','nebula':'nebula','ছায়াপথ সর্পিল':'galaxy_spiral','galaxy_spiral':'galaxy_spiral','তারা-ক্ষেত্র ওয়ার্প':'starfield_warp','starfield_warp':'starfield_warp','উল্কাবৃষ্টি':'meteor_shower','meteor_shower':'meteor_shower','আতশবাজি':'fireworks','fireworks':'fireworks','ধোঁয়া':'smoke','smoke':'smoke','মাটির কুয়াশা':'fog_ground','fog_ground':'fog_ground','বালুর ঝড়':'sand_wind','sand_wind':'sand_wind','তাপ-কম্পন':'heat_haze','heat_haze':'heat_haze','জানালার আলো':'light_beams_window','light_beams_window':'light_beams_window','সূর্যের ঝলক':'sun_glints','sun_glints':'sun_glints','পানির আলোর জাল':'water_caustics','water_caustics':'water_caustics','উড়ন্ত পাখি':'birds_flying','birds_flying':'birds_flying','চাঁদের আভা':'moon_glow','moon_glow':'moon_glow','মোমের শিখা':'candle_flames','candle_flames':'candle_flames','জোনাকির পথ':'fireflies_trail','fireflies_trail':'fireflies_trail','তুষারঝড়':'snow_storm','snow_storm':'snow_storm','ঝরাপাতা':'falling_leaves','falling_leaves':'falling_leaves','ভাসমান জ্যামিতি':'floating_geometry','floating_geometry':'floating_geometry','আরবি লতার প্রবাহ':'arabesque_flow','arabesque_flow':'arabesque_flow','মুকরনাস নকশা':'muqarnas_pattern','muqarnas_pattern':'muqarnas_pattern','হাফটোন':'halftone','halftone':'halftone','কাগজের গঠন':'paper_texture','paper_texture':'paper_texture','ফিল্ম ঝিলিক':'film_flicker','film_flicker':'film_flicker','স্ক্যানলাইন':'scanlines','scanlines':'scanlines','বর্ণ-বিচ্যুতি':'chromatic_aberration','chromatic_aberration':'chromatic_aberration','লেন্স ফ্লেয়ার':'lens_flare','lens_flare':'lens_flare','রঙের পালস':'color_pulse','color_pulse':'color_pulse','গ্রেডিয়েন্ট পরিবর্তন':'gradient_shift','gradient_shift':'gradient_shift','কণার বিস্ফোরণ':'particles_burst','particles_burst':'particles_burst','গতির রেখা':'speed_lines','speed_lines':'speed_lines','টিল্ট ব্লার':'tilt_blur','tilt_blur':'tilt_blur','ঐশ্বরিক রশ্মি':'god_rays','god_rays':'god_rays','গ্রেডিয়েন্ট মেশ':'gradient_mesh','gradient_mesh':'gradient_mesh','তরল ব্লব':'liquid_blobs','liquid_blobs':'liquid_blobs','প্রবাহী রেখা':'flowing_lines','flowing_lines':'flowing_lines','ঢেউয়ের রেখা':'wave_lines','wave_lines':'wave_lines','কাচের প্যানেল':'glass_panels','glass_panels':'glass_panels','নিয়ন গ্রিড':'neon_grid','neon_grid':'neon_grid','রেট্রো সূর্য গ্রিড':'retro_sun_grid','retro_sun_grid':'retro_sun_grid','অ্যানামরফিক আলোর দাগ':'anamorphic_streaks','anamorphic_streaks':'anamorphic_streaks','লেন্সের ময়লা':'lens_dirt','lens_dirt':'lens_dirt','ব্লুম পালস':'bloom_pulse','bloom_pulse':'bloom_pulse','আরজিবি বিভাজন পালস':'rgb_split_pulse','rgb_split_pulse':'rgb_split_pulse','ভিএইচএস নয়েজ':'vhs_noise','vhs_noise':'vhs_noise','সিআরটি বক্রতা':'crt_curve','crt_curve':'crt_curve','ফিল্ম পোড়া':'film_burn','film_burn':'film_burn','ধুলো ও আঁচড়':'dust_scratches','dust_scratches':'dust_scratches','স্ট্রোব':'strobe','strobe':'strobe','ডাবল এক্সপোজার':'double_exposure','double_exposure':'double_exposure','ক্যালিডোস্কোপ':'kaleidoscope','kaleidoscope':'kaleidoscope','আয়না টাইল':'mirror_tile','mirror_tile':'mirror_tile','ডিজিটাল বৃষ্টি':'digital_rain','digital_rain':'digital_rain','হাড ওভারলে':'hud_overlay','hud_overlay':'hud_overlay','স্পটলাইট সুইপ':'spotlight_sweep','spotlight_sweep':'spotlight_sweep','ফোকাস স্পটলাইট':'focus_spotlight','focus_spotlight':'focus_spotlight','প্রতিফলন মেঝে':'reflection_floor','reflection_floor':'reflection_floor','কমিক হাফটোন পপ':'comic_halftone_pop','comic_halftone_pop':'comic_halftone_pop','কালির ছিটা':'ink_splatter','ink_splatter':'ink_splatter','কাগজের স্তর':'paper_cut_layers','paper_cut_layers':'paper_cut_layers','ছেঁড়া কাগজের কিনারা':'torn_paper_edge','torn_paper_edge':'torn_paper_edge','টেপের টুকরো':'tape_strips','tape_strips':'tape_strips','কক্ষপথের বিন্দু':'orbit_dots','orbit_dots':'orbit_dots','কনফেত্তি কামান':'confetti_cannon','confetti_cannon':'confetti_cannon','জুম পাঞ্চ':'zoom_punch','zoom_punch':'zoom_punch','পর্দা কাঁপানো আঘাত':'screen_shake_hit','screen_shake_hit':'screen_shake_hit','ফ্রিজ ফ্ল্যাশ':'freeze_flash','freeze_flash':'freeze_flash','সময়ের গতি বদল':'time_ramp','time_ramp':'time_ramp'};
+const EL_TYPES=['circle','ring','rect','line','star','crescent','text','counter','progress_bar','heart','star5','cloud','sun','mosque','lantern','arrow','check','banner','burst','ripple','speech_bubble','book','moon_full','dome','minaret','mihrab_arch','arch_window','kaaba_silhouette','madinah_dome_silhouette','tasbih','rehal','candle','hands_dua','prayer_beads_counter','ornament_divider','arabesque_border','ayah_frame','rub_el_hizb','qibla_compass','hilal_phase','prayer_clock','tree','palm_tree','mountain','bird','butterfly','flower','lightbulb','key','lock','hourglass','clock','compass','globe','path_road','bridge','door','ladder','scale','puzzle','gear','shield','target','quote_mark','underline_highlight','bracket','number_badge','subscribe_button','bell_icon','pie_chart','bar_chart','line_chart','timeline','checklist','vs_split','icon_grid','step_circles','comparison_table','percentage_ring','callout_circle','scribble_underline','curvy_arrow','sticker_label','lower_third_modern','news_ticker','big_number_reveal','rank_card','countdown_ring','stamp','thought_bubble','spark_cross','zoom_lens','dotted_path_trace','arrow_loop','question_mark','exclamation_mark','red_x','green_tick_badge','warning_triangle','loading_spinner','play_button','typing_dots','thumbs_up','trophy','medal','crown','rocket','fire_icon','lightning_bolt','magnifier','coin_stack','map_pin','world_dots_map','chat_messages','notification_popup','phone_frame','browser_window','laptop_frame','polaroid_frame','film_strip','split_screen_frame','stick_figure','face_smile','face_shock','face_think','face_cry'];
+const EL_LABEL={circle:'বৃত্ত',ring:'বলয়',rect:'আয়তক্ষেত্র',line:'রেখা',star:'আট-কোণা তারা',crescent:'চাঁদ',text:'লেখা',counter:'কাউন্টার',progress_bar:'প্রগ্রেস বার',heart:'হৃদয়',star5:'পাঁচ-কোণা তারা',cloud:'মেঘ',sun:'সূর্য',mosque:'মসজিদ',lantern:'ফানুস',arrow:'তীর',check:'টিক চিহ্ন',banner:'ব্যানার',burst:'বিস্ফোরণ তারা',ripple:'তরঙ্গ',speech_bubble:'কথার বুদবুদ',book:'বই',moon_full:'পূর্ণ চাঁদ',dome:'গম্বুজ',minaret:'মিনার',mihrab_arch:'মিহরাব খিলান',arch_window:'খিলান জানালা',kaaba_silhouette:'কাবার ছায়া',madinah_dome_silhouette:'মদিনার গম্বুজের ছায়া',tasbih:'তসবিহ',rehal:'রেহাল',candle:'মোমবাতি',hands_dua:'দুআর হাত',prayer_beads_counter:'তসবিহ কাউন্টার',ornament_divider:'অলংকরণ বিভাজক',arabesque_border:'আরবি লতার বর্ডার',ayah_frame:'আয়াতের ফ্রেম',rub_el_hizb:'রুব এল হিজব',qibla_compass:'কিবলা কম্পাস',hilal_phase:'চাঁদের পর্যায়',prayer_clock:'নামাজের ঘড়ি',tree:'গাছ',palm_tree:'খেজুর গাছ',mountain:'পাহাড়',bird:'পাখি',butterfly:'প্রজাপতি',flower:'ফুল',lightbulb:'বাল্ব',key:'চাবি',lock:'তালা',hourglass:'বালুঘড়ি',clock:'ঘড়ি',compass:'কম্পাস',globe:'গ্লোব',path_road:'পথ',bridge:'সেতু',door:'দরজা',ladder:'মই',scale:'দাঁড়িপাল্লা',puzzle:'ধাঁধা',gear:'গিয়ার',shield:'ঢাল',target:'লক্ষ্য',quote_mark:'উদ্ধৃতি চিহ্ন',underline_highlight:'আন্ডারলাইন হাইলাইট',bracket:'বন্ধনী',number_badge:'সংখ্যা ব্যাজ',subscribe_button:'সাবস্ক্রাইব বোতাম',bell_icon:'ঘণ্টা আইকন',pie_chart:'পাই চার্ট',bar_chart:'বার চার্ট',line_chart:'লাইন চার্ট',timeline:'সময়রেখা',checklist:'চেকলিস্ট',vs_split:'বনাম বিভাজন',icon_grid:'আইকন গ্রিড',step_circles:'ধাপের বৃত্ত',comparison_table:'তুলনা তালিকা',percentage_ring:'শতাংশের বৃত্ত','callout_circle':'কলআউট বৃত্ত','scribble_underline':'আঁকাবাঁকা আন্ডারলাইন','curvy_arrow':'বাঁকা তীর','sticker_label':'স্টিকার লেবেল','lower_third_modern':'আধুনিক লোয়ার থার্ড','news_ticker':'খবরের টিকার','big_number_reveal':'বড় সংখ্যা প্রকাশ','rank_card':'র‍্যাঙ্ক কার্ড','countdown_ring':'কাউন্টডাউন বলয়','stamp':'স্ট্যাম্প','thought_bubble':'চিন্তার বুদবুদ','spark_cross':'ঝিলিক ক্রস','zoom_lens':'জুম লেন্স','dotted_path_trace':'বিন্দু পথ','arrow_loop':'তীরের লুপ','question_mark':'প্রশ্নবোধক চিহ্ন','exclamation_mark':'বিস্ময় চিহ্ন','red_x':'লাল ক্রস','green_tick_badge':'সবুজ টিক ব্যাজ','warning_triangle':'সতর্কতা ত্রিভুজ','loading_spinner':'লোডিং স্পিনার','play_button':'প্লে বোতাম','typing_dots':'টাইপিং বিন্দু','thumbs_up':'থাম্বস আপ','trophy':'ট্রফি','medal':'পদক','crown':'মুকুট','rocket':'রকেট','fire_icon':'আগুনের আইকন','lightning_bolt':'বজ্রপাতের আইকন','magnifier':'ম্যাগনিফায়ার','coin_stack':'মুদ্রার স্তূপ','map_pin':'মানচিত্রের পিন','world_dots_map':'বিশ্বের বিন্দু মানচিত্র','chat_messages':'চ্যাট বার্তা','notification_popup':'নোটিফিকেশন পপআপ','phone_frame':'ফোনের ফ্রেম','browser_window':'ব্রাউজার উইন্ডো','laptop_frame':'ল্যাপটপ ফ্রেম','polaroid_frame':'পোলারয়েড ফ্রেম','film_strip':'ফিল্ম স্ট্রিপ','split_screen_frame':'বিভক্ত পর্দার ফ্রেম','stick_figure':'স্টিক ফিগার','face_smile':'হাসি মুখ','face_shock':'অবাক মুখ','face_think':'ভাবনা মুখ','face_cry':'কান্নার মুখ'};
+const EL_ANIMS=['fade','pop','pulse','rotate','float','draw','slide_up','slide_down','slide_left','slide_right','bounce','shake','swing','blink','grow','none','elastic','spring','flip','spin_in','zoom_out_fade','glow_pulse','wobble','typewriter_reveal','wipe_left','wipe_right','stroke_draw','trace_outline','orbit','breathe','jelly','drop_in','scatter_in','assemble','overshoot_pop','squash_stretch','rubber_band','pendulum','stomp_in','slam_down','peel_in','tear_in','stack_in','cascade_in','morph_in','magnetic_snap','tilt_pop','zip_in','hand_drawn_boil','glow_trail','ping_pong_float'];
+const EL_ANIM_LABEL={fade:'ফেড',pop:'পপ',pulse:'পালস',rotate:'ঘূর্ণন',float:'ভাসা',draw:'আঁকা',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',bounce:'বাউন্স',shake:'কাঁপা',swing:'দোলা',blink:'ঝাপসা',grow:'বড় হওয়া',none:'কিছু না',elastic:'স্থিতিস্থাপক',spring:'স্প্রিং',flip:'উল্টানো',spin_in:'ঘুরে আসা',zoom_out_fade:'জুম-আউট ফেড',glow_pulse:'আভার পালস',wobble:'দোলা',typewriter_reveal:'টাইপরাইটার প্রকাশ',wipe_left:'বামে ওয়াইপ',wipe_right:'ডানে ওয়াইপ',stroke_draw:'স্ট্রোক আঁকা',trace_outline:'আউটলাইন ট্রেস',orbit:'কক্ষপথ',breathe:'শ্বাস',jelly:'জেলি',drop_in:'পড়ে আসা',scatter_in:'ছড়িয়ে আসা',assemble:'জোড়া লাগা','overshoot_pop':'ওভারশুট পপ','squash_stretch':'চাপা-টানা','rubber_band':'রাবার ব্যান্ড','pendulum':'দোলক','stomp_in':'পা ফেলে আসা','slam_down':'ধাক্কা দিয়ে নামা','peel_in':'খোসা ছাড়িয়ে আসা','tear_in':'ছিঁড়ে আসা','stack_in':'স্তূপ হয়ে আসা','cascade_in':'ঝরনার মতো আসা','morph_in':'রূপ বদলে আসা','magnetic_snap':'চুম্বকের মতো লাগা','tilt_pop':'হেলে পপ','zip_in':'জিপ করে আসা','hand_drawn_boil':'হাতে আঁকা কাঁপুনি','glow_trail':'আভার লেজ','ping_pong_float':'পিং-পং ভাসা'};
+const TEXT_ANIMS=['fade_up','fade','slide_up','slide_down','pop','bounce','zoom_in','blur_in','pulse','typewriter','word_by_word','rise_letters','wave','stagger_lines','none','glow_text','gradient_text','outline_draw','split_reveal','mask_reveal','calligraphy_reveal','flip','shake_text','glitch_text','highlight_sweep','underline_draw','karaoke','letter_spacing_expand','blur_out','fade_scale','curve_text','count_up_text','shine_sweep','hormozi_pop','caption_bounce','text_slam','stamp_text','sticker_text','neon_flicker','text_scramble','odometer_roll','split_flap','redact_reveal','highlighter_marker','caret_type','elastic_stretch','text_slices','marquee_loop','liquid_morph_text','extrude_3d_text','spotlight_text','word_slam_stack'];
+const TEXT_ANIM_LABEL={fade_up:'উপরে উঠে আসা',fade:'ফেড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',pop:'পপ',bounce:'বাউন্স',zoom_in:'জুম-ইন',blur_in:'ঝাপসা থেকে পরিষ্কার',pulse:'পালস',typewriter:'টাইপরাইটার',word_by_word:'শব্দে শব্দে',rise_letters:'অক্ষরে অক্ষরে ওঠা',wave:'তরঙ্গ',stagger_lines:'লাইনে লাইনে',none:'কিছু না',glow_text:'জ্বলজ্বলে লেখা',gradient_text:'গ্রেডিয়েন্ট লেখা',outline_draw:'আউটলাইন আঁকা',split_reveal:'দুভাগে প্রকাশ',mask_reveal:'মাস্ক প্রকাশ',calligraphy_reveal:'ক্যালিগ্রাফি প্রকাশ',flip:'উল্টানো',shake_text:'কাঁপা লেখা',glitch_text:'গ্লিচ লেখা',highlight_sweep:'হাইলাইট সোয়াইপ',underline_draw:'আন্ডারলাইন আঁকা',karaoke:'কারাওকে',letter_spacing_expand:'অক্ষর ব্যবধান',blur_out:'ঝাপসা হয়ে মিলিয়ে যাওয়া',fade_scale:'ফেড স্কেল',curve_text:'বাঁকা লেখা',count_up_text:'গুনতি লেখা',shine_sweep:'চকচকে সোয়াইপ','hormozi_pop':'হরমোজি পপ','caption_bounce':'ক্যাপশন বাউন্স','text_slam':'লেখা ধাক্কা','stamp_text':'স্ট্যাম্প লেখা','sticker_text':'স্টিকার লেখা','neon_flicker':'নিয়ন ঝিলিক','text_scramble':'লেখা এলোমেলো','odometer_roll':'ওডোমিটার রোল','split_flap':'স্প্লিট ফ্ল্যাপ','redact_reveal':'ঢাকা খুলে প্রকাশ','highlighter_marker':'হাইলাইটার মার্কার','caret_type':'কারেট টাইপ','elastic_stretch':'স্থিতিস্থাপক টান','text_slices':'লেখার টুকরো','marquee_loop':'মার্কি লুপ','liquid_morph_text':'তরল রূপ লেখা','extrude_3d_text':'3D এক্সট্রুড লেখা','spotlight_text':'স্পটলাইট লেখা','word_slam_stack':'শব্দ ধাক্কা স্তূপ'};
+const TRANSITIONS=['fade','dissolve','slide_left','slide_right','slide_up','slide_down','zoom','wipe','iris','flash','blinds','spin','glitch','cut','page_turn','curtain','ink_drop','light_sweep','circle_wipe_out','zoom_blur','shutter','pixelate','ripple_distort','push','radial_wipe','split_horizontal','split_vertical','smoke_reveal','whip_pan','star_iris','arch_reveal','cube_turn','luma_fade','liquid_morph','shape_morph_wipe','zoom_through','match_cut_circle','swipe_blur','speed_ramp_cut','strobe_flash','rgb_split_cut','film_burn_wipe','paper_tear','sticker_peel','fold_over','flip_3d','glass_shatter','doodle_wipe','brush_stroke_wipe','shape_stack','elastic_push','element_zoom_fill','big_word_wipe','countdown_cut','cartoon_pop_burst','camera_flash','vhs_rewind','tv_static_change','page_peel','hyperlapse_zoom'];
+const TR_LABEL={fade:'ফেড',dissolve:'ক্রস-ডিসলভ',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',zoom:'জুম',wipe:'ওয়াইপ',iris:'আইরিস',flash:'ফ্ল্যাশ',blinds:'ব্লাইন্ডস',spin:'ঘূর্ণন',glitch:'গ্লিচ',cut:'কাট',page_turn:'পাতা ওল্টানো',curtain:'পর্দা',ink_drop:'কালির ফোঁটা',light_sweep:'আলোর সোয়াইপ',circle_wipe_out:'বৃত্ত মুছে যাওয়া',zoom_blur:'জুম ব্লার',shutter:'শাটার',pixelate:'পিক্সেল',ripple_distort:'তরঙ্গ বিকৃতি',push:'ঠেলা',radial_wipe:'রেডিয়াল ওয়াইপ',split_horizontal:'আড়াআড়ি বিভাজন',split_vertical:'খাড়া বিভাজন',smoke_reveal:'ধোঁয়া প্রকাশ',whip_pan:'দ্রুত প্যান',star_iris:'তারকা আইরিস',arch_reveal:'খিলান প্রকাশ',cube_turn:'ঘনক ঘূর্ণন',luma_fade:'লুমা ফেড','liquid_morph':'তরল রূপান্তর','shape_morph_wipe':'আকৃতি রূপান্তর ওয়াইপ','zoom_through':'জুম-থ্রু','match_cut_circle':'ম্যাচ কাট বৃত্ত','swipe_blur':'সোয়াইপ ব্লার','speed_ramp_cut':'স্পিড র‍্যাম্প কাট','strobe_flash':'স্ট্রোব ফ্ল্যাশ','rgb_split_cut':'আরজিবি বিভাজন কাট','film_burn_wipe':'ফিল্ম পোড়া ওয়াইপ','paper_tear':'কাগজ ছেঁড়া','sticker_peel':'স্টিকার খোসা','fold_over':'ভাঁজ','flip_3d':'3D ফ্লিপ','glass_shatter':'কাচ ভাঙা','doodle_wipe':'ডুডল ওয়াইপ','brush_stroke_wipe':'ব্রাশ স্ট্রোক ওয়াইপ','shape_stack':'আকৃতি স্তূপ','elastic_push':'ইলাস্টিক ঠেলা','element_zoom_fill':'এলিমেন্ট জুম ভরাট','big_word_wipe':'বড় শব্দ ওয়াইপ','countdown_cut':'কাউন্টডাউন কাট','cartoon_pop_burst':'কার্টুন পপ বিস্ফোরণ','camera_flash':'ক্যামেরা ফ্ল্যাশ','vhs_rewind':'ভিএইচএস রিওয়াইন্ড','tv_static_change':'টিভি স্ট্যাটিক বদল','page_peel':'পাতা খোসা','hyperlapse_zoom':'হাইপারল্যাপস জুম'};
+const CAMERAS=['zoom_in','zoom_out','pan_left_to_right','pan_right_to_left','tilt_up','tilt_down','static','ken_burns','parallax','orbit_slow','push_in_fast','crash_zoom','drift','roll','handheld','rack_focus','dolly_zoom','tilt_shift','speed_ramp','punch_in','jump_cut_zoom','whip_zoom','slow_mo_push','floating_3d','dutch_angle','stutter','bounce_zoom_beat','reverse_motion'];
+const CAM_LABEL={zoom_in:'ধীরে জুম-ইন',zoom_out:'ধীরে পুল-ব্যাক',pan_left_to_right:'স্লো প্যান বাম থেকে ডানে',pan_right_to_left:'স্লো প্যান ডান থেকে বামে',tilt_up:'উপরে টিল্ট',tilt_down:'নিচে টিল্ট',static:'স্থির শট',ken_burns:'কেন বার্নস',parallax:'প্যারালাক্স',orbit_slow:'ধীর কক্ষপথ',push_in_fast:'দ্রুত পুশ-ইন',crash_zoom:'ক্র্যাশ জুম',drift:'ভেসে যাওয়া',roll:'রোল',handheld:'হাতে ধরা',rack_focus:'র‍্যাক ফোকাস',dolly_zoom:'ডলি জুম',tilt_shift:'টিল্ট শিফট','speed_ramp':'স্পিড র‍্যাম্প','punch_in':'পাঞ্চ-ইন','jump_cut_zoom':'জাম্প-কাট জুম','whip_zoom':'হুইপ জুম','slow_mo_push':'স্লো-মো পুশ','floating_3d':'ভাসমান 3D','dutch_angle':'ডাচ অ্যাঙ্গেল','stutter':'স্টাটার','bounce_zoom_beat':'বাউন্স জুম বিট','reverse_motion':'রিভার্স মোশন'};
+const SFX_TYPES=['whoosh','whoosh_soft','ding','chime','bell','drop','water','wind','birds','rain','thunder','heartbeat','tick','pop','impact','riser','sparkle','page_flip','splash','fire','success','glitch','zap','bubble','magic','swoosh_up','swoosh_down','camera_shutter','click','key_type','paper_rustle','clock_tick','clock_chime','door_open','footsteps','crowd_murmur','water_drip','stream','ocean_waves','crickets','owl','wind_chime','singing_bowl','gong','reverse_swell','stinger','notification','coin','error_buzz','applause','heartbeat_fast','breath','rumble','sparkle_long','whoosh_fast','vine_boom','bruh_tone','record_scratch','airhorn','boing','spring_boing','slide_whistle_up','slide_whistle_down','cartoon_slip','cartoon_bonk','cartoon_run','squeak_toy','clown_horn','fail_womp','sad_trombone','dun_dun_dun','rimshot','censor_beep','tape_stop','record_rewind','balloon_pop','cork_pop','glass_break','slap_whack','punch_hit','ufo_wobble','laser_pew','level_up','power_up','game_over','ka_ching','awkward_crickets','orchestral_hit','braam','sub_drop','bass_drop','pitch_dive','suspense_sting','dramatic_hit','zip_zoom','sword_swish','camera_flash_click','ui_pop','ui_swipe','toggle_switch','typing_burst','custom'];
+const SFX_LABEL={whoosh:'হুশ',whoosh_soft:'নরম হুশ',ding:'ডিং',chime:'চাইম',bell:'ঘণ্টা',drop:'ফোঁটা',water:'পানি',wind:'বাতাস',birds:'পাখির ডাক',rain:'বৃষ্টি',thunder:'বজ্র',heartbeat:'হৃদস্পন্দন',tick:'টিক',pop:'পপ',impact:'আঘাত',riser:'রাইজার',sparkle:'ঝিলিক',page_flip:'পাতা ওল্টানো',splash:'ছলাৎ',fire:'আগুন',success:'সাফল্য',glitch:'গ্লিচ',zap:'জ্যাপ',bubble:'বুদবুদ',magic:'জাদু',swoosh_up:'উপরে সোয়াশ',swoosh_down:'নিচে সোয়াশ',camera_shutter:'ক্যামেরা শাটার',click:'ক্লিক',key_type:'কি টাইপ',paper_rustle:'কাগজের খসখস',clock_tick:'ঘড়ির টিক',clock_chime:'ঘড়ির ঘণ্টা',door_open:'দরজা খোলা',footsteps:'পায়ের শব্দ',crowd_murmur:'ভিড়ের গুঞ্জন',water_drip:'পানির ফোঁটা',stream:'স্রোত',ocean_waves:'সমুদ্রের ঢেউ',crickets:'ঝিঁঝিঁ পোকা',owl:'পেঁচা',wind_chime:'বাতাসের ঘণ্টা',singing_bowl:'গানের বাটি',gong:'গং',reverse_swell:'উল্টো স্ফীতি',stinger:'স্টিংগার',notification:'নোটিফিকেশন',coin:'মুদ্রা',error_buzz:'ভুলের বাজ',applause:'হাততালি',heartbeat_fast:'দ্রুত হৃদস্পন্দন',breath:'শ্বাস',rumble:'গর্জন',sparkle_long:'দীর্ঘ ঝিলিক',whoosh_fast:'দ্রুত হুশ','vine_boom':'ভাইন বুম','bruh_tone':'ব্রাহ টোন','record_scratch':'রেকর্ড স্ক্র্যাচ','airhorn':'এয়ারহর্ন','boing':'বোইং','spring_boing':'স্প্রিং বোইং','slide_whistle_up':'স্লাইড হুইসেল ওপরে','slide_whistle_down':'স্লাইড হুইসেল নিচে','cartoon_slip':'কার্টুন পিছলে যাওয়া','cartoon_bonk':'কার্টুন বঙ্ক','cartoon_run':'কার্টুন দৌড়','squeak_toy':'চিঁচিঁ খেলনা','clown_horn':'ক্লাউন হর্ন','fail_womp':'ব্যর্থতার সুর','sad_trombone':'দুঃখের ট্রম্বোন','dun_dun_dun':'ডান ডান ডান','rimshot':'রিমশট','censor_beep':'সেন্সর বিপ','tape_stop':'টেপ থামা','record_rewind':'রেকর্ড রিওয়াইন্ড','balloon_pop':'বেলুন ফাটা','cork_pop':'কর্ক খোলা','glass_break':'কাচ ভাঙা','slap_whack':'চড়','punch_hit':'ঘুষি','ufo_wobble':'ইউএফও দোলা','laser_pew':'লেজার পিউ','level_up':'লেভেল আপ','power_up':'পাওয়ার আপ','game_over':'গেম ওভার','ka_ching':'ক্যাশের শব্দ','awkward_crickets':'অস্বস্তির ঝিঁঝিঁ','orchestral_hit':'অর্কেস্ট্রা আঘাত','braam':'ব্রাম','sub_drop':'সাব ড্রপ','bass_drop':'বেস ড্রপ','pitch_dive':'পিচ ডাইভ','suspense_sting':'সাসপেন্স স্টিং','dramatic_hit':'নাটকীয় আঘাত','zip_zoom':'জিপ জুম','sword_swish':'তলোয়ার সোয়াশ','camera_flash_click':'ক্যামেরা ফ্ল্যাশ ক্লিক','ui_pop':'ইউআই পপ','ui_swipe':'ইউআই সোয়াইপ','toggle_switch':'টগল সুইচ','typing_burst':'টাইপিং ঝটকা','custom':'কাস্টম সাউন্ড (এখনো নয়)'};
+const SFX_ALIAS={'পাখির ডাক':'birds','পাখি':'birds','birds':'birds','বৃষ্টি':'rain','বাতাস':'wind','wind':'wind','ঘণ্টা':'bell','bell':'bell','হুশ':'whoosh','whoosh':'whoosh','বজ্র':'thunder','thunder':'thunder','পানি':'water','water':'water','আগুন':'fire','fire':'fire','টিক':'tick','tick':'tick','ডিং':'ding','ding':'ding','চাইম':'chime','chime':'chime','ফোঁটা':'drop','drop':'drop','হৃদস্পন্দন':'heartbeat','heartbeat':'heartbeat','পপ':'pop','pop':'pop','আঘাত':'impact','impact':'impact','রাইজার':'riser','riser':'riser','ঝিলিক':'sparkle','sparkle':'sparkle','পাতা':'page_flip','page_flip':'page_flip','ছলাৎ':'splash','splash':'splash','সাফল্য':'success','success':'success','গ্লিচ':'glitch','glitch':'glitch','জ্যাপ':'zap','zap':'zap','বুদবুদ':'bubble','bubble':'bubble','জাদু':'magic','magic':'magic','whoosh_soft':'whoosh_soft','নরম হুশ':'whoosh_soft','উপরে সোয়াশ':'swoosh_up','swoosh_up':'swoosh_up','নিচে সোয়াশ':'swoosh_down','swoosh_down':'swoosh_down','ক্যামেরা শাটার':'camera_shutter','camera_shutter':'camera_shutter','ক্লিক':'click','click':'click','কি টাইপ':'key_type','key_type':'key_type','কাগজের খসখস':'paper_rustle','paper_rustle':'paper_rustle','ঘড়ির টিক':'clock_tick','clock_tick':'clock_tick','ঘড়ির ঘণ্টা':'clock_chime','clock_chime':'clock_chime','দরজা খোলা':'door_open','door_open':'door_open','পায়ের শব্দ':'footsteps','footsteps':'footsteps','ভিড়ের গুঞ্জন':'crowd_murmur','crowd_murmur':'crowd_murmur','পানির ফোঁটা':'water_drip','water_drip':'water_drip','স্রোত':'stream','stream':'stream','সমুদ্রের ঢেউ':'ocean_waves','ocean_waves':'ocean_waves','ঝিঁঝিঁ পোকা':'crickets','crickets':'crickets','পেঁচা':'owl','owl':'owl','বাতাসের ঘণ্টা':'wind_chime','wind_chime':'wind_chime','গানের বাটি':'singing_bowl','singing_bowl':'singing_bowl','গং':'gong','gong':'gong','উল্টো স্ফীতি':'reverse_swell','reverse_swell':'reverse_swell','স্টিংগার':'stinger','stinger':'stinger','নোটিফিকেশন':'notification','notification':'notification','মুদ্রা':'coin','coin':'coin','ভুলের বাজ':'error_buzz','error_buzz':'error_buzz','হাততালি':'applause','applause':'applause','দ্রুত হৃদস্পন্দন':'heartbeat_fast','heartbeat_fast':'heartbeat_fast','শ্বাস':'breath','breath':'breath','গর্জন':'rumble','rumble':'rumble','দীর্ঘ ঝিলিক':'sparkle_long','sparkle_long':'sparkle_long','দ্রুত হুশ':'whoosh_fast','whoosh_fast':'whoosh_fast','ভাইন বুম':'vine_boom','vine_boom':'vine_boom','ব্রাহ টোন':'bruh_tone','bruh_tone':'bruh_tone','রেকর্ড স্ক্র্যাচ':'record_scratch','record_scratch':'record_scratch','এয়ারহর্ন':'airhorn','airhorn':'airhorn','বোইং':'boing','boing':'boing','স্প্রিং বোইং':'spring_boing','spring_boing':'spring_boing','স্লাইড হুইসেল ওপরে':'slide_whistle_up','slide_whistle_up':'slide_whistle_up','স্লাইড হুইসেল নিচে':'slide_whistle_down','slide_whistle_down':'slide_whistle_down','কার্টুন পিছলে যাওয়া':'cartoon_slip','cartoon_slip':'cartoon_slip','কার্টুন বঙ্ক':'cartoon_bonk','cartoon_bonk':'cartoon_bonk','কার্টুন দৌড়':'cartoon_run','cartoon_run':'cartoon_run','চিঁচিঁ খেলনা':'squeak_toy','squeak_toy':'squeak_toy','ক্লাউন হর্ন':'clown_horn','clown_horn':'clown_horn','ব্যর্থতার সুর':'fail_womp','fail_womp':'fail_womp','দুঃখের ট্রম্বোন':'sad_trombone','sad_trombone':'sad_trombone','ডান ডান ডান':'dun_dun_dun','dun_dun_dun':'dun_dun_dun','রিমশট':'rimshot','rimshot':'rimshot','সেন্সর বিপ':'censor_beep','censor_beep':'censor_beep','টেপ থামা':'tape_stop','tape_stop':'tape_stop','রেকর্ড রিওয়াইন্ড':'record_rewind','record_rewind':'record_rewind','বেলুন ফাটা':'balloon_pop','balloon_pop':'balloon_pop','কর্ক খোলা':'cork_pop','cork_pop':'cork_pop','কাচ ভাঙা':'glass_break','glass_break':'glass_break','চড়':'slap_whack','slap_whack':'slap_whack','ঘুষি':'punch_hit','punch_hit':'punch_hit','ইউএফও দোলা':'ufo_wobble','ufo_wobble':'ufo_wobble','লেজার পিউ':'laser_pew','laser_pew':'laser_pew','লেভেল আপ':'level_up','level_up':'level_up','পাওয়ার আপ':'power_up','power_up':'power_up','গেম ওভার':'game_over','game_over':'game_over','ক্যাশের শব্দ':'ka_ching','ka_ching':'ka_ching','অস্বস্তির ঝিঁঝিঁ':'awkward_crickets','awkward_crickets':'awkward_crickets','অর্কেস্ট্রা আঘাত':'orchestral_hit','orchestral_hit':'orchestral_hit','ব্রাম':'braam','braam':'braam','সাব ড্রপ':'sub_drop','sub_drop':'sub_drop','বেস ড্রপ':'bass_drop','bass_drop':'bass_drop','পিচ ডাইভ':'pitch_dive','pitch_dive':'pitch_dive','সাসপেন্স স্টিং':'suspense_sting','suspense_sting':'suspense_sting','নাটকীয় আঘাত':'dramatic_hit','dramatic_hit':'dramatic_hit','জিপ জুম':'zip_zoom','zip_zoom':'zip_zoom','তলোয়ার সোয়াশ':'sword_swish','sword_swish':'sword_swish','ক্যামেরা ফ্ল্যাশ ক্লিক':'camera_flash_click','camera_flash_click':'camera_flash_click','ইউআই পপ':'ui_pop','ui_pop':'ui_pop','ইউআই সোয়াইপ':'ui_swipe','ui_swipe':'ui_swipe','টগল সুইচ':'toggle_switch','toggle_switch':'toggle_switch','টাইপিং ঝটকা':'typing_burst','typing_burst':'typing_burst','কাস্টম সাউন্ড (এখনো নয়)':'custom','custom':'custom'};
 const SFX_BEDS=new Set(['water','wind','birds','rain','heartbeat','fire','stream','ocean_waves','crickets','crowd_murmur','wind_chime','heartbeat_fast','rumble']);
+/* v4: funny / loud sounds — NOT for Islamic videos (§15.5). Labelled in the AI catalog; no ensure() warning (the app cannot tell if a video is Islamic). */
+const SFX_NOT_ISLAMIC=new Set(['vine_boom','bruh_tone','record_scratch','airhorn','boing','spring_boing','slide_whistle_up','slide_whistle_down','cartoon_slip','cartoon_bonk','cartoon_run','squeak_toy','clown_horn','fail_womp','sad_trombone','dun_dun_dun','rimshot','censor_beep','tape_stop','record_rewind','balloon_pop','cork_pop','glass_break','slap_whack','punch_hit','ufo_wobble','laser_pew','level_up','power_up','game_over','ka_ching','awkward_crickets','orchestral_hit','braam','sub_drop','bass_drop','pitch_dive','suspense_sting','dramatic_hit']);
 const MUSIC_STYLES=['none','nature','ambient_pad','cinematic_drone','rain_ambience','night_crickets','ocean','forest','soft_hum','deep_space','calm_strings_pad'];
 const MUSIC_LABEL={none:'কিছু না',nature:'প্রকৃতি',ambient_pad:'অ্যাম্বিয়েন্ট প্যাড',cinematic_drone:'সিনেমাটিক ড্রোন',rain_ambience:'বৃষ্টির আবহ',night_crickets:'রাতের ঝিঁঝিঁ',ocean:'সমুদ্র',forest:'বন',soft_hum:'নরম গুঞ্জন',deep_space:'গভীর মহাকাশ',calm_strings_pad:'শান্ত স্ট্রিং প্যাড'};
 /* v3: scene looks — 'warm' is NOT listed here (it already exists as a background style in STYLES); ensure() still accepts it as a look */
@@ -449,11 +451,11 @@ function lightningTimes(dur){const out=[];for(let x=3.2;x<dur;x+=3.2)out.push(r2
 function trKnown(x){
   x=String(x||'');
   if(TRANSITIONS.some(n=>new RegExp(n.replace('_','[\\s_-]?'),'i').test(x)))return true;
-  return /ফেড|ক্রস|ডিসলভ|কাট|আউট|স্লাইড|জুম|ওয়াইপ|আইরিস|ফ্ল্যাশ|ব্লাইন্ড|ঘূর্ণন|গ্লিচ|পাতা|পর্দা|কালি|আলোর|বৃত্ত|শাটার|পিক্সেল|তরঙ্গ|ঠেলা|রেডিয়াল|বিভাজন|ধোঁয়া|তারকা|খিলান|ঘনক|লুমা/i.test(x);
+  return /ফেড|ক্রস|ডিসলভ|কাট|আউট|স্লাইড|জুম|ওয়াইপ|আইরিস|ফ্ল্যাশ|ব্লাইন্ড|ঘূর্ণন|গ্লিচ|পাতা|পর্দা|কালি|আলোর|বৃত্ত|শাটার|পিক্সেল|তরঙ্গ|ঠেলা|রেডিয়াল|বিভাজন|ধোঁয়া|তারকা|খিলান|ঘনক|লুমা|তরল|আকৃতি|ম্যাচ|সোয়াইপ|স্ট্রোব|ফিল্ম|কাগজ|স্টিকার|ভাঁজ|কাচ|ডুডল|ব্রাশ|স্ট্যাক|ইলাস্টিক|কাউন্টডাউন|কার্টুন|ভিএইচএস|রিওয়াইন্ড|টিভি|স্ট্যাটিক|হাইপারল্যাপস/i.test(x);
 }
 function camKnown(x){
   x=String(x||'');
-  return /zoom|pan|tilt|static|shake|rotate|জুম|পুল|প্যান|স্থির|ken_burns|parallax|orbit|push_in_fast|crash_zoom|drift|roll|handheld|rack_focus|dolly_zoom|tilt_shift|কেন|প্যারালাক্স|কক্ষপথ|ক্র্যাশ|ভেসে|রোল|হাতে|র‍্যাক|ডলি|শিফট/i.test(x);
+  return /zoom|pan|tilt|static|shake|rotate|জুম|পুল|প্যান|স্থির|ken_burns|parallax|orbit|push_in_fast|crash_zoom|drift|roll|handheld|rack_focus|dolly_zoom|tilt_shift|speed_ramp|punch_in|jump_cut_zoom|whip_zoom|slow_mo_push|floating_3d|dutch_angle|stutter|bounce_zoom_beat|reverse_motion|কেন|প্যারালাক্স|কক্ষপথ|ক্র্যাশ|ভেসে|রোল|হাতে|র‍্যাক|ডলি|শিফট|স্পিড|পাঞ্চ|জাম্প|হুইপ|স্লো|ভাসমান|ডাচ|স্টাটার|বাউন্স|রিভার্স/i.test(x);
 }
 
 /* ================= v2: effect registry FX (§3) =================
@@ -463,6 +465,8 @@ function camKnown(x){
    FX_SEED is set by drawScene() per scene+effect before each call. */
 const _FXC={}; /* v3: cache for FX offscreen canvases (paper texture, frame copies) */
 let FX_SEED=1;
+let FX_DETAIL=1,_ftAvg=0; /* v4: perf fallback — FX particle counts halve while avg frame time > 20 ms (§15) */
+const fxN=n=>Math.max(1,Math.round(n*FX_DETAIL));
 const FX={
   geometric(ctx,W,H,t,color,intensity){
     const u=Math.min(W,H)/1080;
@@ -1132,6 +1136,389 @@ const FX={
     }
     ctx.restore();
   },
+
+  /* v4: effects (§15.1) — 35 new, pure functions of t, seeded randomness.
+     zoom_punch / screen_shake_hit / freeze_flash / time_ramp are scene-level:
+     they need bg + elements + text together, so drawScene() applies them and
+     their FX entries below are no-ops (kept so ensure()/FX dispatch accept them). */
+  gradient_mesh(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+701);
+    const cols=[P().primary,P().secondary,P().accent||'#FFD27A','#7FB5FF','#FF9DB0'];
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let k=0;k<5;k++){
+      const cx=W*(.5+.38*Math.sin(t*.11+k*2.1+rnd()*6)),cy=H*(.5+.34*Math.sin(t*.13+k*1.7+rnd()*6)),r=Math.min(W,H)*(.42+rnd()*.2);
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0,rgba(cols[k%cols.length],.5*intensity));g.addColorStop(1,rgba(cols[k%cols.length],0));
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+    }
+    ctx.restore();
+  },
+  liquid_blobs(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+713);
+    const cols=[P().primary,P().secondary,'#FF9DB0','#7FB5FF'];
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let k=0;k<6;k++){
+      const cx=W*(.5+.32*Math.sin(t*.23+k*1.9)),cy=H*(.5+.3*Math.cos(t*.19+k*2.3)),r=(90+rnd()*90)*u;
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0,rgba(cols[k%4],.55*intensity));g.addColorStop(1,rgba(cols[k%4],0));
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+    }
+    ctx.restore();
+  },
+  flowing_lines(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+727);
+    ctx.save();ctx.strokeStyle=rgba(color||P().secondary,.25*intensity);ctx.lineWidth=2*u;ctx.beginPath();
+    for(let k=0;k<14;k++){
+      const y0=H*(k+.5)/14,ph=rnd()*6.28,amp=(14+rnd()*22)*u;
+      for(let x=0;x<=W;x+=W/24){const y=y0+Math.sin(x*.008+ph+t*.7)*amp;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    }
+    ctx.stroke();ctx.restore();
+  },
+  wave_lines(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080;
+    ctx.save();ctx.strokeStyle=rgba(color||P().secondary,.3*intensity);ctx.lineWidth=2*u;ctx.beginPath();
+    for(let k=0;k<10;k++){
+      const y0=H*(k+.5)/10;
+      for(let x=0;x<=W;x+=W/24){const y=y0+Math.sin(x*.01+k*.8+t*1.1)*16*u;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    }
+    ctx.stroke();ctx.restore();
+  },
+  glass_panels(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+739);
+    ctx.save();
+    for(let k=0;k<3;k++){
+      const w=W*(.34+rnd()*.14),h=H*(.12+rnd()*.08);
+      const x=W*(.12+rnd()*.5)+Math.sin(t*.18+k*2.2)*14*u,y=H*(.16+k*.26)+Math.cos(t*.15+k*1.9)*10*u;
+      ctx.fillStyle='rgba(255,255,255,'+(.1*intensity)+')';
+      rr(x-w/2,y-h/2,w,h,18*u);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,'+(.5*intensity)+')';ctx.lineWidth=1*u;rr(x-w/2,y-h/2,w,h,18*u);ctx.stroke();
+      const g=ctx.createLinearGradient(x-w/2,y-h/2,x+w/2,y+h/2);
+      g.addColorStop(0,'rgba(255,255,255,'+(.14*intensity)+')');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,'+(.06*intensity)+')');
+      ctx.fillStyle=g;rr(x-w/2,y-h/2,w,h,18*u);ctx.fill();
+    }
+    ctx.restore();
+  },
+  neon_grid(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,hy=H*.62;
+    ctx.save();ctx.strokeStyle=rgba(color||P().secondary,.55*intensity);ctx.lineWidth=2*u;
+    ctx.shadowColor=color||P().secondary;ctx.shadowBlur=12*u;
+    ctx.beginPath();
+    for(let k=0;k<9;k++){const p=((k/8+((t*.12)%(1/8))*(8/9))%1);const y=hy+(H-hy)*p*p;ctx.moveTo(0,y);ctx.lineTo(W,y)}
+    for(let k=-6;k<=6;k++){ctx.moveTo(W/2+k*W*.09,hy);ctx.lineTo(W/2+k*W*.55,H)}
+    ctx.stroke();ctx.restore();
+  },
+  retro_sun_grid(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,cx=W/2,cy=H*.42,r=Math.min(W,H)*.26;
+    const g=ctx.createLinearGradient(0,cy-r,0,cy+r);
+    g.addColorStop(0,'#FFD319');g.addColorStop(.6,'#FF7B54');g.addColorStop(1,'#FF2975');
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,2*r,2*r);
+    ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';
+    for(let k=0;k<6;k++){const y=cy+r*.05+k*r*.16;ctx.fillRect(cx-r,y,2*r,(5+k*2)*u)}
+    ctx.restore();
+  },
+  anamorphic_streaks(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+751);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let k=0;k<3;k++){
+      const y=H*(.25+rnd()*.5)+Math.sin(t*.2+k*2)*8*u;
+      const c=k%2?'#7FB5FF':'#FFD27A';
+      const g=ctx.createLinearGradient(0,0,W,0);
+      g.addColorStop(0,rgba(c,0));g.addColorStop(.5,rgba(c,.4*intensity));g.addColorStop(1,rgba(c,0));
+      ctx.fillStyle=g;ctx.fillRect(0,y-2*u,W,4*u);
+    }
+    ctx.restore();
+  },
+  lens_dirt(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080;
+    let c=_FXC.lensdirt;
+    if(!c){
+      c=_FXC.lensdirt=document.createElement('canvas');c.width=270;c.height=480;
+      const cc=c.getContext('2d'),rnd=mulberry32(FX_SEED+763);
+      for(let k=0;k<26;k++){
+        const x=rnd()*270,y=rnd()*480,r=4+rnd()*22;
+        const g=cc.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(1,'rgba(255,255,255,0)');
+        cc.fillStyle=g;cc.beginPath();cc.arc(x,y,r,0,7);cc.fill();
+      }
+    }
+    ctx.save();ctx.globalAlpha=(.6+.4*Math.sin(t*.8))*intensity;ctx.drawImage(c,0,0,W,H);ctx.restore();
+  },
+  bloom_pulse(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,[gx,gy]=glowPos||[W/2,H*.4];
+    const a=(.25+.2*Math.sin(t*2.2))*intensity;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(gx,gy,0,gx,gy,Math.min(W,H)*.5);
+    g.addColorStop(0,rgba(color||'#FFE9A8',a));g.addColorStop(1,rgba(color||'#FFE9A8',0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,Math.min(W,H)*.5,0,7);ctx.fill();
+    ctx.restore();
+  },
+  rgb_split_pulse(ctx,W,H,t,color,intensity){
+    if((t%2)>=.15)return;
+    const u=Math.min(W,H)/1080,a=.14*intensity;
+    ctx.save();
+    ctx.fillStyle=`rgba(255,0,60,${a})`;ctx.fillRect(0,0,26*u,H);
+    ctx.fillStyle=`rgba(0,200,255,${a})`;ctx.fillRect(W-26*u,0,26*u,H);
+    ctx.restore();
+  },
+  vhs_noise(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+777+Math.floor(t*12));
+    ctx.save();
+    for(let k=0;k<fxN(8);k++){
+      const y=((rnd()*H+t*260)%H);
+      ctx.fillStyle=`rgba(255,255,255,${(.05+rnd()*.08)*intensity})`;
+      ctx.fillRect(0,y,W,(2+rnd()*5)*u);
+    }
+    if(Math.floor(t/3)!==Math.floor((t-.05)/3)){
+      ctx.fillStyle=`rgba(255,255,255,${.22*intensity})`;ctx.fillRect(0,(t*97%H),W,10*u);
+    }
+    ctx.restore();
+  },
+  crt_curve(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080;
+    ctx.save();
+    ctx.fillStyle=`rgba(0,0,0,${.28*intensity})`;
+    ctx.beginPath();ctx.rect(0,0,W,H);rr(26*u,26*u,W-52*u,H-52*u,60*u);ctx.fill('evenodd');
+    ctx.strokeStyle=`rgba(0,0,0,${.35*intensity})`;ctx.lineWidth=26*u;
+    rr(13*u,13*u,W-26*u,H-26*u,60*u);ctx.stroke();
+    ctx.fillStyle=`rgba(0,0,0,${.10*intensity})`;
+    for(let y=0;y<H;y+=6*u)ctx.fillRect(0,y,W,2*u);
+    const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)/2);
+    v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${.35*intensity})`);
+    ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+    ctx.restore();
+  },
+  film_burn(ctx,W,H,t,color,intensity){
+    const cyc=t%4;
+    if(cyc>.4)return;
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+791+Math.floor(t/4));
+    const p=cyc/.4,x0=-W*.2+p*W*1.4;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let k=0;k<3;k++){
+      const cx=x0+(rnd()-.5)*W*.2,cy=H*(.2+rnd()*.6),r=(120+rnd()*160)*u;
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0,rgba(k%2?'#FF7B2F':'#FF2D2D',.5*(1-p)*intensity));g.addColorStop(1,rgba('#FF7B2F',0));
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+    }
+    ctx.restore();
+  },
+  dust_scratches(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+803+Math.floor(t*12));
+    ctx.save();ctx.strokeStyle=`rgba(255,255,255,${.4*intensity})`;ctx.lineWidth=1.4*u;
+    for(let k=0;k<fxN(4);k++){
+      const x=rnd()*W,y0=rnd()*H*.7;
+      ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x+(rnd()-.5)*10*u,y0+(40+rnd()*90)*u);ctx.stroke();
+    }
+    ctx.fillStyle=`rgba(255,255,255,${.5*intensity})`;
+    for(let k=0;k<fxN(6);k++){ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,(1+rnd()*1.6)*u,0,7);ctx.fill()}
+    ctx.restore();
+  },
+  strobe(ctx,W,H,t,color,intensity){
+    /* photosensitivity: only when intensity > 1; 6 Hz in export, capped at 3 Hz in preview; ensure() warns */
+    if(intensity<=1)return;
+    const hz=(typeof exporting!=='undefined'&&exporting)?6:3;
+    if((t*hz)%1>=.12)return;
+    ctx.save();ctx.fillStyle=`rgba(255,255,255,${.25*intensity})`;ctx.fillRect(0,0,W,H);ctx.restore();
+  },
+  double_exposure(ctx,W,H,t,color,intensity){
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.28*intensity;
+    ctx.translate(W/2,H/2);ctx.scale(1.15,1.15);ctx.translate(-W/2+30,-H/2-20);
+    const g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,rgba(color||P().primary,.8));g.addColorStop(1,rgba(P().secondary,.8));
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+  },
+  kaleidoscope(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,cx=W/2,cy=H/2,R=Math.hypot(W,H)/2;
+    ctx.save();
+    for(let k=0;k<6;k++){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/3+t*.12);
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,-Math.PI/6,Math.PI/6);ctx.closePath();ctx.clip();
+      const g=ctx.createLinearGradient(0,0,R,0);
+      g.addColorStop(0,rgba(color||P().primary,.5*intensity));g.addColorStop(.5,rgba(P().secondary,.4*intensity));g.addColorStop(1,rgba(color||P().primary,.5*intensity));
+      ctx.fillStyle=g;ctx.fillRect(0,-R,R,2*R);
+      ctx.restore();
+    }
+    ctx.restore();
+  },
+  mirror_tile(ctx,W,H,t,color,intensity){
+    ctx.save();ctx.globalAlpha=.35*intensity;
+    const g=ctx.createLinearGradient(0,0,W/2,H/2);
+    g.addColorStop(0,rgba(color||P().primary,.8));g.addColorStop(1,rgba(P().secondary,.8));
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,W/2,H/2);
+    ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.fillRect(0,0,W/2,H/2);ctx.restore();
+    ctx.save();ctx.translate(0,H);ctx.scale(1,-1);ctx.fillRect(0,0,W/2,H/2);ctx.restore();
+    ctx.save();ctx.translate(W,H);ctx.scale(-1,-1);ctx.fillRect(0,0,W/2,H/2);ctx.restore();
+    ctx.restore();
+  },
+  digital_rain(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+817);
+    const chars='0123456789<>/\\|#$%&*+=';
+    const col=resolveColor(color||P().secondary,'#7FB5FF');
+    ctx.save();ctx.font=`600 ${26*u}px monospace`;ctx.textAlign='center';ctx.textBaseline='top';
+    const n=fxN(16);
+    for(let k=0;k<n;k++){
+      const x=(k+.5)*W/n,sp=140+rnd()*260,len=6+Math.floor(rnd()*8);
+      const head=((rnd()*H+t*sp)%(H+300))-150;
+      for(let j=0;j<len;j++){
+        const y=head-j*26*u;
+        if(y<-30||y>H)continue;
+        const ch=chars[Math.floor(rnd()*chars.length)];
+        ctx.fillStyle=rgba(col,j===0?.95*intensity:(.55-j/len*.5)*intensity);
+        ctx.fillText(ch,x,y);
+      }
+    }
+    ctx.restore();
+  },
+  hud_overlay(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,m=44*u,L=54*u;
+    ctx.save();ctx.strokeStyle=rgba(color||'#FFFFFF',.7*intensity);ctx.lineWidth=2.5*u;
+    ctx.fillStyle=rgba(color||'#FFFFFF',.7*intensity);
+    [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(c=>{
+      ctx.beginPath();
+      ctx.moveTo(c[0]+c[2]*L,c[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0],c[1]+c[3]*L);ctx.stroke();
+    });
+    ctx.beginPath();ctx.arc(W-m-70*u,H-m-70*u,34*u,-Math.PI/2,-Math.PI/2+t*1.4);ctx.stroke();
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4+t*.4;
+      ctx.beginPath();ctx.arc(W-m-70*u+Math.cos(a)*52*u,H-m-70*u+Math.sin(a)*52*u,2.5*u,0,7);ctx.fill();
+    }
+    if(Math.floor(t*2)%2===0){ctx.beginPath();ctx.arc(m+90*u,m+10*u,4*u,0,7);ctx.fill()}
+    ctx.restore();
+  },
+  spotlight_sweep(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080;
+    const ang=Math.sin(t*.5)*.5;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.translate(W/2,0);ctx.rotate(ang);
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,rgba(color||'#FFF2B0',.28*intensity));g.addColorStop(1,rgba(color||'#FFF2B0',0));
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(-40*u,0);ctx.lineTo(40*u,0);ctx.lineTo(320*u,H);ctx.lineTo(-320*u,H);ctx.closePath();ctx.fill();
+    ctx.restore();
+  },
+  focus_spotlight(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,[gx,gy]=glowPos||[W/2,H*.4];
+    ctx.save();ctx.fillStyle=`rgba(0,0,0,${.55*intensity})`;
+    ctx.beginPath();ctx.rect(0,0,W,H);
+    ctx.arc(gx,gy,150*u,0,7,true);ctx.fill();
+    const g=ctx.createRadialGradient(gx,gy,120*u,gx,gy,190*u);
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.55*intensity})`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,190*u,0,7);ctx.fill();
+    ctx.restore();
+  },
+  reflection_floor(ctx,W,H,t,color,intensity){
+    const y0=H*.75;
+    ctx.save();ctx.globalAlpha=.3*intensity;
+    const g=ctx.createLinearGradient(0,y0,0,H);
+    g.addColorStop(0,rgba(color||P().primary,.7));g.addColorStop(1,rgba(color||P().primary,0));
+    ctx.fillStyle=g;ctx.fillRect(0,y0,W,H-y0);
+    ctx.fillStyle=`rgba(255,255,255,${.12*intensity})`;ctx.fillRect(0,y0,W,2);
+    ctx.restore();
+  },
+  comic_halftone_pop(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,p=clamp((t-.2)/1,0,1);
+    const cols=[color||P().secondary,'#FF5A7A'];
+    ctx.save();
+    for(let gy=0;gy<12;gy++)for(let gx=0;gx<8;gx++){
+      const d=Math.hypot(gx-7,gy-11)/14,rr=Math.max(0,(p-d))*10*u;
+      if(rr<=0)continue;
+      ctx.fillStyle=rgba(cols[(gx+gy)%2],.75*intensity);
+      ctx.beginPath();ctx.arc(W*.08+gx*W*.11,H*.06+gy*H*.075,rr,0,7);ctx.fill();
+    }
+    ctx.strokeStyle=rgba(cols[1],.8*intensity);ctx.lineWidth=4*u;
+    ctx.beginPath();ctx.arc(W*.92,H*.06,20*u+70*u*p,0,7);ctx.stroke();
+    ctx.restore();
+  },
+  ink_splatter(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+829),p=ease(clamp((t-.2)/.5,0,1));
+    ctx.save();ctx.fillStyle=rgba(color||'#1A1A1A',.85*intensity);
+    for(let k=0;k<8;k++){
+      const cx=W*(.15+rnd()*.7),cy=H*(.15+rnd()*.6),base=(18+rnd()*34)*u*p;
+      for(let j=0;j<4;j++){
+        const ox=(rnd()-.5)*base*2.4,oy=(rnd()-.5)*base*2.4;
+        ctx.beginPath();ctx.arc(cx+ox,cy+oy,base*(.5+rnd()*.6),0,7);ctx.fill();
+      }
+    }
+    ctx.restore();
+  },
+  paper_cut_layers(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080;
+    const cols=['#F5EFE0','#E8DCC3','#D9C9A8','#C9B48A'];
+    ctx.save();
+    for(let k=0;k<4;k++){
+      const y0=H*(.72+k*.07)+Math.sin(t*.3+k)*6*u;
+      ctx.fillStyle=cols[k];
+      ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=8*u;ctx.shadowOffsetY=3*u;
+      ctx.beginPath();ctx.moveTo(0,H);
+      ctx.lineTo(0,y0);
+      for(let x=0;x<=W;x+=W/8)ctx.quadraticCurveTo(x+W/16,y0-18*u+Math.sin(x*.01+k)*8*u,x+W/8,y0);
+      ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+  },
+  torn_paper_edge(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+841);
+    ctx.save();ctx.fillStyle=resolveColor(color||'#F5EFE0','#F5EFE0');
+    ctx.beginPath();ctx.moveTo(0,H*.12);
+    for(let x=0;x<=W;x+=W/16)ctx.lineTo(x,H*.12+(rnd()-.5)*36*u);
+    ctx.lineTo(W,0);ctx.lineTo(0,0);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,H*.88);
+    for(let x=0;x<=W;x+=W/16)ctx.lineTo(x,H*.88+(rnd()-.5)*36*u);
+    ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+    ctx.restore();
+  },
+  tape_strips(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080;
+    ctx.save();
+    [[W*.14,H*.12,-.5],[W*.86,H*.1,.45],[W*.82,H*.88,-.35]].forEach(c=>{
+      ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(c[2]);
+      ctx.fillStyle=`rgba(255,255,220,${.45*intensity})`;
+      ctx.fillRect(-90*u,-22*u,180*u,44*u);
+      ctx.fillStyle=`rgba(255,255,255,${.18*intensity})`;
+      ctx.fillRect(-90*u,-22*u,180*u,10*u);
+      ctx.restore();
+    });
+    ctx.restore();
+  },
+  orbit_dots(ctx,W,H,t,color,intensity){
+    const u=Math.min(W,H)/1080,cx=W/2,cy=H/2;
+    const cols=[P().secondary,'#FF9DB0','#7FB5FF'];
+    ctx.save();
+    for(let k=0;k<3;k++){
+      const a=t*(.9+k*.35)+k*2.1,rx=W*.3,ry=H*.16;
+      const x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;
+      for(let j=4;j>=1;j--){
+        const aj=a-j*.12;
+        ctx.fillStyle=rgba(cols[k],(.5-j*.1)*intensity);
+        ctx.beginPath();ctx.arc(cx+Math.cos(aj)*rx,cy+Math.sin(aj)*ry,(10-j*1.5)*u,0,7);ctx.fill();
+      }
+      ctx.fillStyle=rgba(cols[k],.95*intensity);
+      ctx.beginPath();ctx.arc(x,y,11*u,0,7);ctx.fill();
+    }
+    ctx.restore();
+  },
+  confetti_cannon(ctx,W,H,t,color,intensity){
+    if(t<.3||t>2.3)return;
+    const u=Math.min(W,H)/1080,rnd=mulberry32(FX_SEED+853),p=(t-.3)/2;
+    const cols=[P().primary,P().secondary,'#FF5A7A','#7FB5FF','#FFD27A','#8FE388'];
+    ctx.save();
+    for(let k=0;k<fxN(70);k++){
+      const fromLeft=k%2===0;
+      const x0=fromLeft?0:W,y0=H;
+      const vx=(fromLeft?1:-1)*(120+rnd()*420)*u,vy=-(500+rnd()*500)*u;
+      const x=x0+vx*p,y=y0+vy*p+900*u*p*p;
+      if(y>H+20)continue;
+      ctx.fillStyle=rgba(cols[k%6],(1-p)*intensity);
+      ctx.save();ctx.translate(x,y);ctx.rotate(rnd()*6.28+t*3);
+      ctx.fillRect(-7*u,-4*u,14*u,8*u);ctx.restore();
+    }
+    ctx.restore();
+  },
+  zoom_punch(){/* v4: scene-level — see drawScene() (§15.1) */},
+  screen_shake_hit(){/* v4: scene-level — see drawScene() (§15.1) */},
+  freeze_flash(){/* v4: scene-level — see drawScene() (§15.1) */},
+  time_ramp(){/* v4: scene-level — see drawScene() (§15.1) */},
 };
 
 /* ================= v2: element registry (§4) ================= */
@@ -1191,6 +1578,26 @@ function elAnim(el,e,u){
   else if(a==='drop_in'){const pp=ease(e/.5);o.dy=-(1-pp)*(1-pp)*140*u+Math.abs(Math.sin(Math.max(0,e-.5)*8))*14*u*Math.max(0,1-(e-.5)/.7);o.al=ease(e/.3)}
   else if(a==='scatter_in'){o.sc=.4+.6*easeOutBack(e/.5);o.rot=.2*Math.sin(e*5)*(1-ease(e/.6));o.al=ease(e/.3)}
   else if(a==='assemble'){o.sc=.4+.6*easeOutBack(e/.5);o.rot=.2*Math.sin(e*5)*(1-ease(e/.6));o.al=ease(e/.3)}
+  /* v4: element animations (§15.3) — first 10 are in the source §15.3 list;
+     the remaining 7 (morph_in … ping_pong_float) come from the complete catalog
+     list (the middle of §15.3 was cut off in chat, see V4-EXTENSION-SOURCE.md) */
+  else if(a==='overshoot_pop'){o.sc=easeOutBack(e/.5);o.al=ease(e/.3)}
+  else if(a==='squash_stretch'){o.sx=1+.15*Math.sin(e*4);o.sy=1-.15*Math.sin(e*4)}
+  else if(a==='rubber_band'){const w=Math.sin(e*8)*Math.exp(-e*2.5);o.sx=1+.3*w;o.sy=1-.2*w;o.al=ease(e/.3)}
+  else if(a==='pendulum'){o.rot=.44*Math.sin(e*1.8)}
+  else if(a==='stomp_in'){const pp=ease(e/.4);o.dy=-(1-pp)*(1-pp)*160*u;o.sy=e>.4?1-.22*Math.sin(Math.min(1,(e-.4)/.3)*Math.PI):1;o.dx=Math.sin(e*40)*4*u*Math.max(0,1-e/.8);o.al=ease(e/.3)}
+  else if(a==='slam_down'){o.sc=2-ease(e/.25);o.al=ease(e/.2)}
+  else if(a==='peel_in'){const pp=ease(e/.7);o.clip={x0:-1,y0:-1,w:2*pp,h:2*pp}}
+  else if(a==='tear_in'){const pp=clamp(e/.8,0,1);o.clip={x0:-1,y0:-1,w:2*pp,h:2}}
+  else if(a==='stack_in'){o.dy=-(1-ease(e/.5))*40*u;o.al=ease(e/.3)}
+  else if(a==='cascade_in'){o.dy=-(1-ease(e/.6))*60*u;o.al=ease(e/.4)}
+  else if(a==='morph_in'){o.sc=.6+.4*ease(e/.6);o.sx=1+.2*Math.sin(e*6)*Math.exp(-e*3);o.al=ease(e/.3)}
+  else if(a==='magnetic_snap'){o.dx=(1-easeOutBack(e/.4))*80*u;o.al=ease(e/.3)}
+  else if(a==='tilt_pop'){o.rot=.2*(1-ease(e/.5));o.sc=.5+.5*easeOutBack(e/.5);o.al=ease(e/.3)}
+  else if(a==='zip_in'){o.dx=-(1-ease(e/.25))*200*u;o.al=ease(e/.2)}
+  else if(a==='hand_drawn_boil'){o.rot=.02*Math.sin(e*9);o.sx=1+.02*Math.sin(e*7)}
+  else if(a==='glow_trail'){o.sb=1+1.2*Math.abs(Math.sin(e*3))}
+  else if(a==='ping_pong_float'){o.dy=-14*u*Math.abs(Math.sin(e*1.5))}
   return o;
 }
 /* v3: typewriter_reveal slices graphemes for text elements */
@@ -1935,6 +2342,391 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.font=`700 ${s*.34}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(toBn(Math.round(v*100))+'%',0,s*.02);
   }
+
+  /* v4: elements (§15.2) — 47 new */
+  else if(ty==='callout_circle'){
+    ctx.shadowBlur=6*u;ctx.lineWidth=s*.06;
+    const wob=mulberry32(hashStr('cc'+(el.text||''))+Math.floor(lt*8));
+    ctx.beginPath();
+    for(let k=0;k<=24;k++){const a=k/24*Math.PI*2,rr2=1+.06*Math.sin(a*3+wob()*6);const px=Math.cos(a)*r*1.15*rr2,py=Math.sin(a)*r*.8*rr2;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+    ctx.closePath();ctx.stroke();
+  }
+  else if(ty==='scribble_underline'){
+    ctx.shadowBlur=0;ctx.lineWidth=s*.08;
+    ctx.beginPath();
+    for(let k=0;k<=10;k++){const x=-r+k*2*r/10,y=r*.7+((k%2)?-1:1)*s*.05*(k<=Math.max(1,an.draw*10)?1:0);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.stroke();
+  }
+  else if(ty==='curvy_arrow'){
+    ctx.shadowBlur=6*u;ctx.lineWidth=s*.07;
+    const p0=[-r*.8,r*.5],p1=[0,-r*.9],p2=[r*.8,r*.2],n=16,m=Math.max(2,Math.floor(n*an.draw));
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);
+    for(let k=1;k<=m;k++){const q=k/n,mt=1-q;ctx.lineTo(mt*mt*p0[0]+2*mt*q*p1[0]+q*q*p2[0],mt*mt*p0[1]+2*mt*q*p1[1]+q*q*p2[1])}
+    ctx.stroke();
+    if(an.draw>=.95){const a=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);ctx.save();ctx.translate(p2[0],p2[1]);ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-s*.22,-s*.12);ctx.lineTo(-s*.22,s*.12);ctx.closePath();ctx.fill();ctx.restore()}
+  }
+  else if(ty==='sticker_label'){
+    ctx.save();ctx.rotate(-.07);ctx.shadowBlur=10*u;
+    ctx.font=`700 ${s*.26}px "Hind Siliguri",sans-serif`;
+    const tw=ctx.measureText(String(el.text||'স্টিকার')).width;
+    const bw=Math.max(2*r*.7,tw+s*.5);
+    ctx.fillStyle=col;rr(-bw/2,-s*.3,bw,s*.6,s*.14);ctx.fill();
+    ctx.strokeStyle='#FFFFFF';ctx.lineWidth=s*.09;rr(-bw/2,-s*.3,bw,s*.6,s*.14);ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`700 ${s*.26}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(el.text||'স্টিকার'),0,s*.02);
+    ctx.restore();
+  }
+  else if(ty==='lower_third_modern'){
+    const sl=1-ease(e/.6);
+    ctx.shadowBlur=8*u;
+    ctx.save();ctx.translate(-sl*2*r,0);
+    ctx.fillStyle=col;ctx.fillRect(-r,-s*.32,r*2,s*.34);
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-r,s*.06,r*1.5,s*.26);
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.2}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.name||el.text||''),-r+s*.12,-s*.15);
+    ctx.font=`500 ${s*.14}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.subtitle||el.label||''),-r+s*.12,s*.19);
+    ctx.restore();
+  }
+  else if(ty==='news_ticker'){
+    ctx.shadowBlur=6*u;ctx.fillStyle='rgba(0,0,0,.5)';rr(-r,-s*.16,r*2,s*.32,s*.08);ctx.fill();
+    ctx.fillStyle=col;ctx.fillRect(-r,-s*.16,s*.3,s*.32);
+    ctx.save();ctx.beginPath();ctx.rect(-r+s*.3,-s*.16,r*1.7,s*.32);ctx.clip();
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`500 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+    const msg=String(el.text||'খবর');const mw=ctx.measureText(msg).width;
+    const ox=r*1.7-((e*90*u)%(mw+r*1.7));
+    ctx.fillText(msg,-r+s*.3+ox,0);
+    ctx.restore();
+  }
+  else if(ty==='big_number_reveal'){
+    const from=+el.from||0,to=+el.to||100,p=ease(Math.min(1,e/2.5));
+    const v=Math.round(from+(to-from)*p);
+    ctx.shadowBlur=14*u;ctx.font=`800 ${s*.8}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=s*.05;ctx.strokeStyle=col;ctx.strokeText(toBn(v),0,0);
+    ctx.fillStyle='#fff';ctx.fillText(toBn(v),0,0);
+  }
+  else if(ty==='rank_card'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='rgba(0,0,0,.4)';rr(-r,-r*.7,r*2,r*1.4,r*.16);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=s*.05;rr(-r,-r*.7,r*2,r*1.4,r*.16);ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle=col;ctx.font=`800 ${s*.55}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('#'+toBn(+el.rank||1),0,-r*.25);
+    ctx.fillStyle='#fff';ctx.font=`600 ${s*.2}px "Hind Siliguri",sans-serif`;
+    ctx.fillText(String(el.title||el.text||''),0,r*.35);
+  }
+  else if(ty==='countdown_ring'){
+    const dur=Math.max(.1,(el.end-el.start)),p=clamp(e/dur,0,1),n=Math.max(0,Math.ceil(dur-e));
+    ctx.shadowBlur=0;ctx.lineWidth=s*.09;ctx.strokeStyle='rgba(255,255,255,.25)';
+    ctx.beginPath();ctx.arc(0,0,r*.7,0,7);ctx.stroke();
+    ctx.strokeStyle=col;ctx.beginPath();ctx.arc(0,0,r*.7,-Math.PI/2,-Math.PI/2+(1-p)*Math.PI*2);ctx.stroke();
+    ctx.shadowBlur=8*u;ctx.fillStyle='#fff';ctx.font=`700 ${s*.4}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(toBn(n),0,0);
+  }
+  else if(ty==='stamp'){
+    ctx.save();ctx.rotate(-.12);ctx.lineWidth=s*.07;
+    const tw=ctx.measureText(String(el.text||'স্ট্যাম্প')).width;
+    ctx.strokeStyle=col;ctx.strokeRect(-tw/2-s*.2,-s*.3,tw+s*.4,s*.6);
+    ctx.fillStyle=col;ctx.font=`800 ${s*.26}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(el.text||'স্ট্যাম্প'),0,0);
+    ctx.restore();
+  }
+  else if(ty==='thought_bubble'){
+    ctx.shadowBlur=8*u;
+    ctx.beginPath();
+    ctx.arc(-r*.45,0,r*.4,0,7);ctx.arc(0,-r*.32,r*.52,0,7);ctx.arc(r*.45,0,r*.4,0,7);
+    ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,r*.16,r*.92,r*.48,0,0,7);ctx.fill();
+    ctx.shadowBlur=0;
+    [[-.5,.62,.13],[-.28,.82,.09],[-.08,.98,.06]].forEach(d=>{ctx.beginPath();ctx.arc(d[0]*r,d[1]*r,d[2]*r,0,7);ctx.fill()});
+  }
+  else if(ty==='spark_cross'){
+    const a=.4+.6*Math.abs(Math.sin(e*4));
+    ctx.save();ctx.globalAlpha=al*a;ctx.shadowBlur=16*u;
+    ctx.beginPath();
+    ctx.moveTo(0,-r);ctx.quadraticCurveTo(0,0,r,0);ctx.quadraticCurveTo(0,0,0,r);ctx.quadraticCurveTo(0,0,-r,0);ctx.quadraticCurveTo(0,0,0,-r);
+    ctx.fill();ctx.restore();
+  }
+  else if(ty==='zoom_lens'){
+    try{
+      const kk=cv.width/W,R=r*.78,sw=2*R/1.6*kk,sh=2*R/1.6*kk;
+      const sx=(cx-R/1.6)*kk,sy=(cy-R/1.6)*kk;
+      ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.clip();
+      ctx.drawImage(cv,sx,sy,sw,sh,-R,-R,2*R,2*R);ctx.restore();
+    }catch(err){}
+    ctx.lineWidth=s*.07;ctx.beginPath();ctx.arc(0,0,r*.8,0,7);ctx.stroke();
+    ctx.lineWidth=s*.09;ctx.beginPath();ctx.moveTo(r*.55,r*.55);ctx.lineTo(r*1.05,r*1.05);ctx.stroke();
+  }
+  else if(ty==='dotted_path_trace'){
+    const p0=[-r*.8,r*.5],p1=[0,-r*.8],p2=[r*.8,r*.5];
+    ctx.shadowBlur=0;ctx.fillStyle=col;
+    for(let k=0;k<=14;k++){const q=k/14,mt=1-q;const x=mt*mt*p0[0]+2*mt*q*p1[0]+q*q*p2[0],y=mt*mt*p0[1]+2*mt*q*p1[1]+q*q*p2[1];ctx.beginPath();ctx.arc(x,y,s*.045,0,7);ctx.fill()}
+    const q=(e%2)/2,mt=1-q;
+    ctx.beginPath();ctx.arc(mt*mt*p0[0]+2*mt*q*p1[0]+q*q*p2[0],mt*mt*p0[1]+2*mt*q*p1[1]+q*q*p2[1],s*.1,0,7);ctx.fillStyle='#fff';ctx.fill();
+  }
+  else if(ty==='arrow_loop'){
+    ctx.shadowBlur=6*u;ctx.lineWidth=s*.08;
+    const a0=lt*.8;
+    ctx.beginPath();ctx.arc(0,0,r*.7,a0,a0+5.4);ctx.stroke();
+    const ex=Math.cos(a0+5.4)*r*.7,ey=Math.sin(a0+5.4)*r*.7;
+    ctx.save();ctx.translate(ex,ey);ctx.rotate(a0+5.4+Math.PI/2);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-s*.2,-s*.1);ctx.lineTo(-s*.2,s*.1);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  else if(ty==='question_mark'){
+    ctx.shadowBlur=10*u;ctx.font=`800 ${s*1.15}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',0,0);
+  }
+  else if(ty==='exclamation_mark'){
+    ctx.shadowBlur=10*u;ctx.font=`800 ${s*1.15}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,0);
+  }
+  else if(ty==='red_x'){
+    ctx.shadowBlur=8*u;ctx.strokeStyle='#FF5252';ctx.lineWidth=s*.13;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-r*.6,-r*.6);ctx.lineTo(r*.6,r*.6);ctx.moveTo(r*.6,-r*.6);ctx.lineTo(-r*.6,r*.6);ctx.stroke();
+  }
+  else if(ty==='green_tick_badge'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='#2ECC71';
+    ctx.beginPath();ctx.arc(0,0,r*.85,0,7);ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=s*.11;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-r*.45,0);ctx.lineTo(-r*.1,r*.35);ctx.lineTo(r*.5,-r*.35);ctx.stroke();
+  }
+  else if(ty==='warning_triangle'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='#FFC107';
+    ctx.beginPath();ctx.moveTo(0,-r*.9);ctx.lineTo(r*.9,r*.7);ctx.lineTo(-r*.9,r*.7);ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#1A1A1A';ctx.font=`800 ${s*.55}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*.25);
+  }
+  else if(ty==='loading_spinner'){
+    ctx.shadowBlur=0;ctx.lineWidth=s*.1;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(0,0,r*.7,lt*4,lt*4+4.5);ctx.stroke();
+  }
+  else if(ty==='play_button'){
+    ctx.shadowBlur=10*u;ctx.fillStyle=col;
+    ctx.beginPath();ctx.arc(0,0,r*.85,0,7);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.moveTo(-r*.3,-r*.5);ctx.lineTo(-r*.3,r*.5);ctx.lineTo(r*.55,0);ctx.closePath();ctx.fill();
+  }
+  else if(ty==='typing_dots'){
+    ctx.shadowBlur=6*u;
+    for(let k=0;k<3;k++){
+      const yy=-Math.abs(Math.sin(e*6+k*2))*r*.22;
+      ctx.beginPath();ctx.arc((k-1)*r*.55,yy,r*.2,0,7);ctx.fill();
+    }
+  }
+  else if(ty==='thumbs_up'){
+    ctx.shadowBlur=8*u;
+    rr(-r*.7,-r*.1,r*1.1,r*.85,r*.2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(r*.15,-r*.55,r*.28,r*.55,-.4,0,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-r*.7,r*.25,r*1.1,r*.12);
+  }
+  else if(ty==='trophy'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='#FFD54A';
+    ctx.beginPath();ctx.moveTo(-r*.6,-r*.8);ctx.lineTo(r*.6,-r*.8);
+    ctx.quadraticCurveTo(r*.6,-r*.1,0,r*.15);ctx.quadraticCurveTo(-r*.6,-r*.1,-r*.6,-r*.8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#FFD54A';ctx.lineWidth=s*.07;
+    ctx.beginPath();ctx.arc(-r*.72,-r*.5,r*.28,Math.PI*.4,Math.PI*1.4);ctx.stroke();
+    ctx.beginPath();ctx.arc(r*.72,-r*.5,r*.28,-Math.PI*.4,Math.PI*.6);ctx.stroke();
+    ctx.fillRect(-r*.08,r*.15,r*.16,r*.45);
+    ctx.fillRect(-r*.45,r*.6,r*.9,r*.16);
+  }
+  else if(ty==='medal'){
+    ctx.shadowBlur=8*u;ctx.fillStyle='#E74C3C';
+    ctx.beginPath();ctx.moveTo(-r*.35,-r*.9);ctx.lineTo(-r*.05,-r*.1);ctx.lineTo(-r*.35,-r*.1);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#3498DB';
+    ctx.beginPath();ctx.moveTo(r*.35,-r*.9);ctx.lineTo(r*.05,-r*.1);ctx.lineTo(r*.35,-r*.1);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#FFD54A';ctx.beginPath();ctx.arc(0,r*.25,r*.5,0,7);ctx.fill();
+    ctx.fillStyle='#B8860B';star5Path(0,r*.25,r*.3);ctx.fill();
+  }
+  else if(ty==='crown'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='#FFD54A';
+    ctx.beginPath();
+    ctx.moveTo(-r*.8,r*.5);ctx.lineTo(-r*.8,-r*.3);ctx.lineTo(-r*.4,r*.05);ctx.lineTo(0,-r*.7);ctx.lineTo(r*.4,r*.05);ctx.lineTo(r*.8,-r*.3);ctx.lineTo(r*.8,r*.5);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle='#E74C3C';ctx.beginPath();ctx.arc(0,-r*.05,r*.12,0,7);ctx.fill();
+  }
+  else if(ty==='rocket'){
+    ctx.shadowBlur=10*u;
+    const fl=1+Math.sin(e*22)*.3;
+    ctx.fillStyle='#FF7B2F';
+    ctx.beginPath();ctx.moveTo(0,r*.95);ctx.quadraticCurveTo(r*.3,r*.6,0,r*.3*fl);ctx.quadraticCurveTo(-r*.3,r*.6,0,r*.95);ctx.fill();
+    ctx.fillStyle=col;
+    ctx.beginPath();ctx.moveTo(0,-r*.95);ctx.quadraticCurveTo(r*.5,-r*.2,r*.35,r*.45);ctx.lineTo(-r*.35,r*.45);ctx.quadraticCurveTo(-r*.5,-r*.2,0,-r*.95);ctx.fill();
+    ctx.fillStyle='#7FB5FF';ctx.beginPath();ctx.arc(0,-r*.3,r*.24,0,7);ctx.fill();
+    ctx.fillStyle='#FF5252';
+    ctx.beginPath();ctx.moveTo(-r*.35,r*.1);ctx.lineTo(-r*.7,r*.6);ctx.lineTo(-r*.35,r*.45);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(r*.35,r*.1);ctx.lineTo(r*.7,r*.6);ctx.lineTo(r*.35,r*.45);ctx.closePath();ctx.fill();
+  }
+  else if(ty==='fire_icon'){
+    ctx.shadowBlur=14*u;ctx.fillStyle='#FF7B2F';
+    ctx.beginPath();
+    ctx.moveTo(0,r*.85);
+    ctx.bezierCurveTo(-r*.85,r*.2,-r*.6,-r*.55,0,-r*.95);
+    ctx.bezierCurveTo(r*.25,-r*.5,r*.15,-r*.2,r*.35,-r*.05);
+    ctx.bezierCurveTo(r*.7,r*.25,r*.55,r*.85,0,r*.85);
+    ctx.fill();
+    ctx.fillStyle='#FFD54A';
+    ctx.beginPath();ctx.ellipse(0,r*.35,r*.32,r*.45,0,0,7);ctx.fill();
+  }
+  else if(ty==='lightning_bolt'){
+    ctx.shadowBlur=14*u;ctx.fillStyle='#FFD54A';
+    ctx.beginPath();
+    ctx.moveTo(r*.15,-r);ctx.lineTo(-r*.55,r*.15);ctx.lineTo(-r*.05,r*.15);ctx.lineTo(-r*.15,r);ctx.lineTo(r*.55,-r*.15);ctx.lineTo(r*.05,-r*.15);
+    ctx.closePath();ctx.fill();
+  }
+  else if(ty==='magnifier'){
+    ctx.shadowBlur=8*u;ctx.lineWidth=s*.11;
+    ctx.beginPath();ctx.arc(-r*.15,-r*.15,r*.55,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(r*.28,r*.28);ctx.lineTo(r*.85,r*.85);ctx.stroke();
+  }
+  else if(ty==='coin_stack'){
+    ctx.shadowBlur=8*u;
+    for(let k=0;k<3;k++){
+      ctx.fillStyle=k===2?'#FFE082':(k===1?'#FFC107':'#FFD54A');
+      ctx.beginPath();ctx.ellipse(0,r*.5-k*r*.32,r*.62,r*.2,0,0,7);ctx.fill();
+    }
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,r*.5-2*r*.32,r*.62,r*.2,0,0,7);ctx.fill();
+  }
+  else if(ty==='map_pin'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='#E74C3C';
+    ctx.beginPath();ctx.arc(0,-r*.3,r*.62,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-r*.55,-r*.05);ctx.lineTo(0,r*.95);ctx.lineTo(r*.55,-r*.05);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-r*.3,r*.24,0,7);ctx.fill();
+  }
+  else if(ty==='world_dots_map'){
+    ctx.shadowBlur=0;
+    const rnd=mulberry32(FX_SEED+877);
+    const conts=[[.2,.3,.13,.1,16],[.28,.62,.1,.14,10],[.52,.3,.06,.08,6],[.55,.48,.1,.12,14],[.74,.36,.16,.13,22],[.86,.72,.07,.06,6]];
+    ctx.fillStyle=col;
+    conts.forEach(c=>{
+      for(let k=0;k<c[4];k++){
+        const a=rnd()*Math.PI*2,rr2=Math.sqrt(rnd());
+        const x=(c[0]+Math.cos(a)*rr2*c[2])*2*r-r,y=(c[1]+Math.sin(a)*rr2*c[3])*2*r-r;
+        ctx.beginPath();ctx.arc(x,y,s*.045,0,7);ctx.fill();
+      }
+    });
+    const pins=Array.isArray(el.items)?el.items:[];
+    ctx.fillStyle='#E74C3C';
+    pins.slice(0,3).forEach((p,i)=>{ctx.beginPath();ctx.arc(-r*.5+i*r*.5,-r*.6,s*.07,0,7);ctx.fill()});
+  }
+  else if(ty==='chat_messages'){
+    const items=Array.isArray(el.items)&&el.items.length?el.items.map(String):['you:আসসালামু আলাইকুম','me:ওয়া আলাইকুমুস সালাম'];
+    const bh=s*.34,gap=s*.1;
+    ctx.shadowBlur=6*u;ctx.textAlign='left';ctx.textBaseline='middle';
+    items.slice(0,4).forEach((it,i)=>{
+      const showAt=i*.6;
+      /* typing dots in the .6 s before this bubble appears (not before the first) */
+      if(i>0&&e>=showAt-.6&&e<showAt){
+        const by=-r*.8+i*(bh+gap);
+        ctx.save();ctx.fillStyle='rgba(255,255,255,.7)';
+        for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(-r+(k+.6)*s*.22,by+bh/2-Math.abs(Math.sin(e*6+k*2))*s*.05,s*.05,0,7);ctx.fill()}
+        ctx.restore();
+        return;
+      }
+      if(e<showAt)return;
+      const me=/^me:/i.test(it),txt=it.replace(/^(me|you):/i,'').trim();
+      const appear=ease(Math.min(1,(e-showAt)/.3));
+      ctx.save();ctx.globalAlpha=al*appear;
+      ctx.font=`500 ${s*.15}px "Hind Siliguri",sans-serif`;
+      const tw=Math.min(r*1.7,ctx.measureText(txt).width+s*.3);
+      const bx=me?r-tw:-r,by=-r*.8+i*(bh+gap);
+      ctx.fillStyle=me?col:'rgba(255,255,255,.22)';
+      rr(bx,by,tw,bh,s*.12);ctx.fill();
+      ctx.fillStyle=me?'#fff':'#fff';ctx.fillText(txt,bx+s*.14,by+bh/2);
+      ctx.restore();
+    });
+  }
+  else if(ty==='notification_popup'){
+    const sl=1-ease(e/.5);
+    ctx.save();ctx.translate(0,-sl*2*r);ctx.shadowBlur=10*u;
+    ctx.fillStyle='rgba(20,20,20,.92)';rr(-r,-r*.4,r*2,r*.8,r*.14);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2*u;rr(-r,-r*.4,r*2,r*.8,r*.14);ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle=col;ctx.beginPath();ctx.arc(-r+s*.3,0,s*.13,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.title||'নোটিফিকেশন'),-r+s*.55,-s*.14);
+    ctx.font=`500 ${s*.13}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.text||''),-r+s*.55,s*.16);
+    ctx.restore();
+  }
+  else if(ty==='phone_frame'){
+    ctx.shadowBlur=10*u;ctx.strokeStyle=col;ctx.lineWidth=s*.06;
+    rr(-r*.62,-r,r*1.24,r*2,r*.18);ctx.stroke();
+    ctx.fillStyle=col;rr(-r*.2,-r+s*.06,r*.4,s*.08,s*.04);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`500 ${s*.15}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    wrap(String(el.text||''),`500 ${s*.15}px "Hind Siliguri",sans-serif`,r*1.05).slice(0,3).forEach((ln,i)=>ctx.fillText(ln,0,-r*.3+i*s*.2));
+  }
+  else if(ty==='browser_window'){
+    ctx.shadowBlur=10*u;ctx.fillStyle='rgba(0,0,0,.4)';rr(-r,-r*.7,r*2,r*1.4,r*.1);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2*u;rr(-r,-r*.7,r*2,r*1.4,r*.1);ctx.stroke();
+    ctx.shadowBlur=0;
+    ['#FF5F57','#FEBC2E','#28C840'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(-r+s*.22+i*s*.24,-r*.7+s*.2,s*.07,0,7);ctx.fill()});
+    ctx.fillStyle='rgba(255,255,255,.25)';rr(-r+s*.9,-r*.7+s*.08,r*1.05,s*.24,s*.08);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`500 ${s*.11}px "Hind Siliguri",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(String(el.url||el.text||'automation-bangla'),-r+s*.98,-r*.7+s*.2);
+    ctx.fillStyle=col;ctx.font=`600 ${s*.17}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';
+    ctx.fillText(String(el.text||''),0,r*.1);
+  }
+  else if(ty==='laptop_frame'){
+    ctx.shadowBlur=10*u;ctx.strokeStyle=col;ctx.lineWidth=s*.06;
+    rr(-r*.95,-r*.75,r*1.9,r*1.3,r*.08);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.08)';rr(-r*.95,-r*.75,r*1.9,r*1.3,r*.08);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle=col;
+    ctx.beginPath();ctx.moveTo(-r*1.15,r*.55);ctx.lineTo(r*1.15,r*.55);ctx.lineTo(r*.95,r*.85);ctx.lineTo(-r*.95,r*.85);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`500 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(String(el.text||''),0,-r*.1);
+  }
+  else if(ty==='polaroid_frame'){
+    ctx.save();ctx.rotate(-.04);ctx.shadowBlur=12*u;
+    ctx.fillStyle='#fff';ctx.fillRect(-r*.75,-r*.85,r*1.5,r*1.7);
+    const g=ctx.createLinearGradient(-r*.6,-r*.7,r*.6,r*.5);
+    g.addColorStop(0,P().primary);g.addColorStop(1,P().secondary);
+    ctx.shadowBlur=0;ctx.fillStyle=g;ctx.fillRect(-r*.6,-r*.7,r*1.2,r*1.05);
+    ctx.fillStyle='#333';ctx.font=`500 ${s*.14}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(String(el.text||''),0,r*.62);
+    ctx.restore();
+  }
+  else if(ty==='film_strip'){
+    const off=(e*60*u)%(r*.8);
+    ctx.shadowBlur=8*u;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-r,-r*.45,r*2,r*.9);
+    ctx.fillStyle='rgba(255,255,255,.8)';
+    for(let k=0;k<8;k++){ctx.fillRect(-r+s*.06,-r*.45+s*.06+k*(r*.9-2*s*.06)/7,s*.08,s*.08)}
+    for(let k=0;k<8;k++){ctx.fillRect(r-s*.14,-r*.45+s*.06+k*(r*.9-2*s*.06)/7,s*.08,s*.08)}
+    for(let k=-1;k<3;k++){
+      const x=-r+s*.2+k*r*.8+off;
+      ctx.fillStyle=resolveColor(P().secondary,'#D4AF37');ctx.fillRect(x,-r*.3,r*.6,r*.6);
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x,-r*.3,r*.6,r*.12);
+    }
+  }
+  else if(ty==='split_screen_frame'){
+    ctx.shadowBlur=8*u;
+    ctx.fillStyle=col;ctx.fillRect(-r,-r*.7,r,r*1.4);
+    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(0,-r*.7,r,r*1.4);
+    ctx.fillStyle='#fff';ctx.fillRect(-s*.03,-r*.7,s*.06,r*1.4);
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`600 ${s*.15}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(String(el.label||'আগে'),-r/2,0);
+    ctx.fillText(String(el.label2||'পরে'),r/2,0);
+  }
+  else if(ty==='stick_figure'){
+    const pose=el.pose||'standing',walk=pose==='walking'?Math.sin(e*4)*r*.3:0;
+    ctx.shadowBlur=6*u;ctx.lineWidth=s*.07;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(0,-r*.7,r*.22,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-r*.48);ctx.lineTo(0,r*.1);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,r*.1);ctx.lineTo(-r*.35+walk,r*.85);ctx.moveTo(0,r*.1);ctx.lineTo(r*.35-walk,r*.85);ctx.stroke();
+    ctx.beginPath();
+    if(pose==='pointing'){ctx.moveTo(0,-r*.35);ctx.lineTo(r*.85,-r*.55);ctx.moveTo(0,-r*.35);ctx.lineTo(-r*.3,r*.05)}
+    else{ctx.moveTo(0,-r*.35);ctx.lineTo(-r*.45+walk*.5,r*.05);ctx.moveTo(0,-r*.35);ctx.lineTo(r*.45-walk*.5,r*.05)}
+    ctx.stroke();
+  }
+  else if(ty==='face_smile'||ty==='face_shock'||ty==='face_think'||ty==='face_cry'){
+    ctx.shadowBlur=8*u;ctx.fillStyle='#FFD93D';
+    ctx.beginPath();ctx.arc(0,0,r*.85,0,7);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#1A1A1A';
+    ctx.beginPath();ctx.arc(-r*.3,-r*.25,r*.09,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(r*.3,-r*.25,r*.09,0,7);ctx.fill();
+    ctx.strokeStyle='#1A1A1A';ctx.lineWidth=s*.06;ctx.lineCap='round';
+    if(ty==='face_smile'){ctx.beginPath();ctx.arc(0,r*.1,r*.4,.15*Math.PI,.85*Math.PI);ctx.stroke()}
+    else if(ty==='face_shock'){ctx.beginPath();ctx.arc(0,r*.35,r*.2,0,7);ctx.fill()}
+    else if(ty==='face_think'){ctx.beginPath();ctx.arc(0,r*.35,r*.28,1.15*Math.PI,1.85*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(r*.55,-r*.55);ctx.lineTo(r*.8,-r*.8);ctx.stroke()}
+    else{ctx.beginPath();ctx.arc(0,r*.55,r*.4,1.15*Math.PI,1.85*Math.PI);ctx.stroke();ctx.fillStyle='rgba(120,180,255,.9)';ctx.beginPath();ctx.arc(-r*.3,-r*.05,r*.08,0,7);ctx.fill();ctx.beginPath();ctx.arc(r*.3,-r*.05,r*.08,0,7);ctx.fill()}
+  }
   if(_fill)ctx.fill=_fill;
   ctx.restore();
 }
@@ -2001,6 +2793,26 @@ function lineAnim(anim,lt,u){
   if(anim==='blur_out'){const q=ease((lt-.2)/1.2);return{alpha:1-q*.85,dy:0,scale:1,blur:q*10*u}}
   if(anim==='fade_scale')return{alpha:p,dy:0,scale:.8+.2*p,blur:0};
   if(anim==='shine_sweep')return{alpha:1,dy:0,scale:1,blur:0,custom:'shine_sweep',p:ease((lt-.2)/1.4)};
+  /* v4: text animations (§15.4) — custom ones render in drawTextCustom; hormozi_pop is word-by-word (see drawTextHormozi) */
+  if(anim==='hormozi_pop')return{alpha:1,dy:0,scale:1,blur:0};
+  if(anim==='caption_bounce')return{alpha:ease((lt-.2)/.3),dy:-40*u*(1-p)*(1+.4*Math.sin(p*3*Math.PI)),scale:1,blur:0};
+  if(anim==='text_slam'){const q=easeOutBack((lt-.2)/.35);return{alpha:1,dy:0,scale:1+1.2*(1-q),blur:0}}
+  if(anim==='stamp_text')return{alpha:1,dy:0,scale:1,blur:0,custom:'stamp_text',p:ease((lt-.2)/.3)};
+  if(anim==='sticker_text')return{alpha:1,dy:0,scale:1,blur:0,custom:'sticker_text'};
+  if(anim==='neon_flicker')return{alpha:1,dy:0,scale:1,blur:0,custom:'neon_flicker'};
+  if(anim==='text_scramble')return{alpha:1,dy:0,scale:1,blur:0,custom:'text_scramble',p:ease((lt-.2)/1.2)};
+  if(anim==='odometer_roll')return{alpha:1,dy:0,scale:1,blur:0,custom:'odometer_roll',p:ease((lt-.2)/1.5)};
+  if(anim==='split_flap')return{alpha:1,dy:0,scale:1,blur:0,custom:'split_flap',p:ease((lt-.2)/1)};
+  if(anim==='redact_reveal')return{alpha:1,dy:0,scale:1,blur:0,custom:'redact_reveal',p:ease((lt-.2)/.9)};
+  if(anim==='highlighter_marker')return{alpha:1,dy:0,scale:1,blur:0,custom:'highlighter_marker',p:ease((lt-.2)/.9)};
+  if(anim==='caret_type')return{alpha:1,dy:0,scale:1,blur:0,custom:'caret_type'};
+  if(anim==='elastic_stretch')return{alpha:1,dy:0,scale:1+.08*Math.sin(lt*6)*Math.exp(-lt*1.5),blur:0};
+  if(anim==='text_slices')return{alpha:1,dy:0,scale:1,blur:0,custom:'text_slices',p:ease((lt-.2)/.8)};
+  if(anim==='marquee_loop')return{alpha:1,dy:0,scale:1,blur:0,custom:'marquee_loop'};
+  if(anim==='liquid_morph_text')return{alpha:1,dy:0,scale:1,blur:0,custom:'liquid_morph_text'};
+  if(anim==='extrude_3d_text')return{alpha:1,dy:0,scale:1,blur:0,custom:'extrude_3d_text'};
+  if(anim==='spotlight_text')return{alpha:1,dy:0,scale:1,blur:0,custom:'spotlight_text'};
+  if(anim==='word_slam_stack')return{alpha:1,dy:0,scale:1,blur:0,custom:'word_slam_stack'}
   return{alpha:p,dy:0,scale:1,blur:0}; /* typewriter/word_by_word/rise_letters/wave handled per-grapheme */
 }
 const LETTER_ANIMS=new Set(['typewriter','word_by_word','rise_letters','wave','karaoke','letter_spacing_expand','curve_text','count_up_text']);
@@ -2234,6 +3046,57 @@ const SFX_SYNTH={
     for(let k=0;k<12;k++)sTone(snd,t0+rnd()*2,3000+rnd()*5000,0,.18,v*.4);
   },
   whoosh_fast(snd,t0,v){sNoise(snd,t0,.5,v*.8,'bandpass',500,5000,1.2)},
+/* v4: sounds (§15.5) — 46 new + custom. Funny/meme + loud cinematic sounds are in
+   SFX_NOT_ISLAMIC: ensure() warns when they are used (Islamic videos: soft sounds only).
+   custom {"type":"custom","name":"..."} has no per-sound upload in the app yet, so it
+   warns once and stays silent instead of failing. */
+  vine_boom(snd,t0,v){sTone(snd,t0,70,28,.9,v);sNoise(snd,t0,.5,v*.7,'lowpass',200,0,1)},
+  bruh_tone(snd,t0,v){sTone(snd,t0,180,90,.6,v*.8,'sawtooth')},
+  record_scratch(snd,t0,v){sNoise(snd,t0,.4,v*.8,'bandpass',2500,300,2)},
+  airhorn(snd,t0,v){[440,554,659].forEach(f=>sTone(snd,t0,f,0,.7,v*.5,'sawtooth'))},
+  boing(snd,t0,v){sTone(snd,t0,150,900,.18,v);sTone(snd,t0+.18,900,150,.25,v*.8)},
+  spring_boing(snd,t0,v){sTone(snd,t0,200,1200,.15,v);sTone(snd,t0+.15,1200,300,.3,v*.8)},
+  slide_whistle_up(snd,t0,v){sTone(snd,t0,600,1800,.6,v*.7)},
+  slide_whistle_down(snd,t0,v){sTone(snd,t0,1800,600,.6,v*.7)},
+  cartoon_slip(snd,t0,v){sTone(snd,t0,800,200,.4,v*.7);sNoise(snd,t0+.4,.15,v*.6,'lowpass',800,0,1)},
+  cartoon_bonk(snd,t0,v){sTone(snd,t0,300,120,.15,v);sTone(snd,t0+.12,200,90,.2,v*.8)},
+  cartoon_run(snd,t0,v){for(let k=0;k<6;k++)sTone(snd,t0+k*.09,500+k*80,0,.05,v*.5)},
+  squeak_toy(snd,t0,v){sTone(snd,t0,1400,2200,.12,v*.8);sTone(snd,t0+.14,1400,2200,.12,v*.6)},
+  clown_horn(snd,t0,v){sTone(snd,t0,466,0,.18,v*.7,'square');sTone(snd,t0+.2,466,0,.18,v*.7,'square')},
+  fail_womp(snd,t0,v){[392,370,349,311].forEach((f,i)=>sTone(snd,t0+i*.22,f,0,.3,v*.5,'sawtooth'))},
+  sad_trombone(snd,t0,v){[233,220,208,196].forEach((f,i)=>sTone(snd,t0+i*.35,f,f*.94,.4,v*.6,'sawtooth'))},
+  dun_dun_dun(snd,t0,v){sTone(snd,t0,220,0,.25,v*.7);sTone(snd,t0+.28,220,0,.25,v*.7);sTone(snd,t0+.56,175,0,.6,v*.7)},
+  rimshot(snd,t0,v){sNoise(snd,t0,.05,v,'bandpass',2000,0,4);sTone(snd,t0,180,90,.08,v*.8)},
+  censor_beep(snd,t0,v){sTone(snd,t0,1000,0,.8,v*.6,'square')},
+  tape_stop(snd,t0,v){sTone(snd,t0,800,60,.5,v*.7,'sawtooth')},
+  record_rewind(snd,t0,v){sNoise(snd,t0,.6,v*.7,'bandpass',800,4000,2);sTone(snd,t0,300,900,.6,v*.4,'sawtooth')},
+  balloon_pop(snd,t0,v){sNoise(snd,t0,.06,v,'bandpass',1500,0,3);sTone(snd,t0,400,80,.1,v)},
+  cork_pop(snd,t0,v){sTone(snd,t0,900,300,.08,v);sNoise(snd,t0,.05,v*.7,'bandpass',2000,0,3)},
+  glass_break(snd,t0,v){for(let k=0;k<5;k++)sTone(snd,t0+k*.03,1800+((k*733)%1200),0,.2,v*.4);sNoise(snd,t0,.25,v*.6,'highpass',3000,0,1)},
+  slap_whack(snd,t0,v){sNoise(snd,t0,.08,v,'bandpass',900,0,2);sTone(snd,t0,200,80,.1,v*.8)},
+  punch_hit(snd,t0,v){sTone(snd,t0,120,40,.2,v);sNoise(snd,t0,.12,v*.8,'lowpass',600,0,1)},
+  ufo_wobble(snd,t0,v){sTone(snd,t0,600,900,.5,v*.5);sTone(snd,t0+.1,900,500,.5,v*.4)},
+  laser_pew(snd,t0,v){sTone(snd,t0,1800,200,.3,v*.8,'sawtooth')},
+  level_up(snd,t0,v){[523,659,784,1047].forEach((f,i)=>sTone(snd,t0+i*.09,f,0,.25,v*.55))},
+  power_up(snd,t0,v){[392,523,659,784,1047,1319].forEach((f,i)=>sTone(snd,t0+i*.06,f,0,.2,v*.5))},
+  game_over(snd,t0,v){[392,330,262,196].forEach((f,i)=>sTone(snd,t0+i*.18,f,0,.35,v*.55))},
+  ka_ching(snd,t0,v){sTone(snd,t0,2093,0,.1,v*.6);sTone(snd,t0+.1,2637,0,.4,v*.6);sNoise(snd,t0,.1,v*.4,'highpass',5000,0,1)},
+  awkward_crickets(snd,t0,v){for(let k=0;k<4;k++)sTone(snd,t0+k*.3,4200,0,.05,v*.3)},
+  orchestral_hit(snd,t0,v){[110,165,220,277].forEach(f=>sTone(snd,t0,f,0,1.2,v*.5));sNoise(snd,t0,.4,v*.5,'lowpass',800,0,1)},
+  braam(snd,t0,v){sTone(snd,t0,55,0,1.8,v*.9,'sawtooth');sTone(snd,t0,82.5,0,1.8,v*.6,'sawtooth')},
+  sub_drop(snd,t0,v){sTone(snd,t0,120,30,1.2,v)},
+  bass_drop(snd,t0,v){sTone(snd,t0,100,28,1,v*.9);sNoise(snd,t0,.3,v*.5,'lowpass',300,0,1)},
+  pitch_dive(snd,t0,v){sTone(snd,t0,900,50,.8,v*.7,'sawtooth')},
+  suspense_sting(snd,t0,v){sTone(snd,t0,110,0,1.5,v*.7,'sawtooth');sTone(snd,t0,116.5,0,1.5,v*.7,'sawtooth')},
+  dramatic_hit(snd,t0,v){sTone(snd,t0,65,0,.8,v);sNoise(snd,t0,.3,v*.7,'lowpass',500,0,1);sTone(snd,t0,196,0,.5,v*.4)},
+  zip_zoom(snd,t0,v){sNoise(snd,t0,.25,v*.7,'bandpass',600,5000,1.5)},
+  sword_swish(snd,t0,v){sNoise(snd,t0,.35,v*.8,'bandpass',900,3500,1.2)},
+  camera_flash_click(snd,t0,v){sNoise(snd,t0,.04,v,'bandpass',3000,0,4);sTone(snd,t0,2000,0,.06,v*.5)},
+  ui_pop(snd,t0,v){sTone(snd,t0,800,1400,.07,v*.7)},
+  ui_swipe(snd,t0,v){sNoise(snd,t0,.18,v*.6,'bandpass',1200,3000,1.2)},
+  toggle_switch(snd,t0,v){sNoise(snd,t0,.03,v*.8,'bandpass',2500,0,4);sNoise(snd,t0+.06,.03,v*.8,'bandpass',1800,0,4)},
+  typing_burst(snd,t0,v){for(let k=0;k<5;k++)sNoise(snd,t0+k*.06,.02,v*.7,'bandpass',2000,0,4)},
+  custom(snd,t0,v){warn('কাস্টম সাউন্ডের জন্য আপলোড করা অডিও নেই — ব্যাকগ্রাউন্ড মিউজিক আপলোড ব্যবহার করুন')},
 };
 function playSfx(snd,ev){
   const fn=SFX_SYNTH[ev.type];if(!fn)return;
@@ -2386,11 +3249,24 @@ function sfxEvents(){
       for(let k=0;k<10;k++){const at=sc.start+.2+k*.15;if(!explicit(sc,'tick',at))push('tick',at,.2)}
     }else if(anim==='glitch_text'||anim==='shake_text'){
       if(!explicit(sc,'glitch',sc.start+.2))push('glitch',sc.start+.2,.3);
+    }else if(anim==='text_slam'||anim==='stamp_text'||anim==='word_slam_stack'){
+      if(!explicit(sc,'impact',sc.start+.2))push('impact',sc.start+.2,.5);
+    }else if(anim==='caret_type'&&bangla){
+      const n=graphemes(bangla).length,ticks=Math.min(40,Math.floor(n/2));
+      for(let k=0;k<ticks;k++){const at=sc.start+.2+k*2*TW_SPEED;if(!explicit(sc,'tick',at))push('tick',at,.25)}
+    }else if(anim==='hormozi_pop'&&bangla){
+      bangla.split(/\s+/).filter(Boolean).forEach((w,i)=>{const at=sc.start+.2+i*.28;if(!explicit(sc,'pop',at))push('pop',at,.3)});
+    }else if(anim==='odometer_roll'){
+      for(let k=0;k<10;k++){const at=sc.start+.2+k*.15;if(!explicit(sc,'tick',at))push('tick',at,.2)}
+    }else if(anim==='neon_flicker'){
+      if(!explicit(sc,'zap',sc.start+.2))push('zap',sc.start+.2,.3);
     }
     if(o.arabic&&!explicit(sc,'chime',sc.start+.3))push('chime',sc.start+.3,.3);
     (sc.elements||[]).forEach(el=>{
       const st0=sc.start+(+el.start||0);
       if(el.animation==='pop'||el.animation==='bounce'){if(!explicit(sc,'pop',st0))push('pop',st0,.3)}
+      if(el.animation==='overshoot_pop'||el.animation==='tilt_pop'){if(!explicit(sc,'pop',st0))push('pop',st0,.3)}
+      if(el.animation==='stomp_in'||el.animation==='slam_down'){if(!explicit(sc,'impact',st0))push('impact',st0,.5)}
       if(['star','crescent','star5','burst'].includes(el.type)){if(!explicit(sc,'sparkle',st0))push('sparkle',st0,.35)}
       if(el.type==='counter'){
         const cd=Math.min(2.5,(+el.end||dur)-(+el.start||0));
@@ -2409,6 +3285,7 @@ function sfxEvents(){
       if(ty==='lightning')lightningTimes(dur).forEach(fl=>{const at=sc.start+fl;if(!explicit(sc,'thunder',at))push('thunder',at,.7)});
       if(ty==='shooting_stars'){for(let x=0;x<dur;x+=3.5){const at=sc.start+x;if(!explicit(sc,'whoosh_soft',at))push('whoosh_soft',at,.2)}}
       if(ty==='confetti'&&!explicit(sc,'success',sc.start+.3))push('success',sc.start+.3,.5);
+      if(ty==='confetti_cannon'&&!explicit(sc,'success',sc.start+.3))push('success',sc.start+.3,.5);
     });
   });
   return out.sort((a,b)=>a.at-b.at);
@@ -2584,6 +3461,11 @@ function sceneExtrasHTML(s,i){
     </div>
     <div class="field"><label>হাইলাইট শব্দ (কমা দিয়ে আলাদা করুন)</label><input type="text" value="${esc((tx.highlight_words||[]).join(', '))}" data-f="text.highlight_words"></div>
     <div class="row" style="margin:0">
+      <div class="field"><label>জোর দেওয়া শব্দ (কমা দিয়ে আলাদা করুন — বড় ও রঙিন হবে)</label><input type="text" value="${esc((tx.emphasis_words||[]).join(', '))}" data-f="text.emphasis_words"></div>
+      <div class="field"><label>হাইলাইট রং</label><input type="color" value="${resolveColor(tx.highlight_color,'#D4AF37')}" data-f="text.highlight_color"></div>
+      <div class="field"><label>লেখা হেলানো (ডিগ্রি, -৩০ থেকে ৩০)</label><input type="number" min="-30" max="30" step="1" value="${tx.tilt??''}" data-f="text.tilt"></div>
+    </div>
+    <div class="row" style="margin:0">
       <div class="field"><label>লেখার রং</label><input type="color" value="${resolveColor(tx.color,'#FFFFFF')}" data-f="text.color"></div>
       <div class="field"><label>আরবি রং</label><input type="color" value="${resolveColor(tx.arabic_color,'#D4AF37')}" data-f="text.arabic_color"></div>
       <div class="field"><label>রেফারেন্স রং</label><input type="color" value="${resolveColor(tx.reference_color,'#D4AF37')}" data-f="text.reference_color"></div>
@@ -2665,6 +3547,8 @@ function v2SceneInput(el,s,d){
     if(el.type==='checkbox')s.text[k]=el.checked;
     else if(k==='size')s.text.size=clamp(parseFloat(el.value)||1,.5,2);
     else if(k==='highlight_words')s.text.highlight_words=el.value.split(',').map(w=>w.trim()).filter(Boolean);
+    else if(k==='emphasis_words')s.text.emphasis_words=el.value.split(',').map(w=>w.trim()).filter(Boolean);
+    else if(k==='tilt')s.text.tilt=clamp(parseFloat(el.value)||0,-30,30);
     else if(k==='font'&&!el.value)delete s.text.font;
     else s.text[k]=el.value;
     edited();return true;
@@ -2784,6 +3668,7 @@ function ensure(o){
       const ty=resolveSfxType(e.type);
       if(!ty){warn('অজানা সাউন্ড "'+e.type+'" বাদ দেওয়া হয়েছে');return false}
       e.type=ty;e.at=clamp(+e.at||0,0,1e4);e.volume=clamp(+e.volume||.6,0,1.5);
+      if(SFX_NOT_ISLAMIC.has(ty))warn('সাউন্ড "'+ty+'" মজার/জোরালো — ইসলামিক ভিডিওতে ব্যবহার করবেন না, নরম সাউন্ড (bell/chime/ui_pop) ব্যবহার করুন');
       if(e.duration!=null)e.duration=Math.max(0,+e.duration||0);
       return true;
     }
@@ -2821,7 +3706,7 @@ function ensure(o){
     if(!Array.isArray(s.effects))s.effects=[];
     s.effects=s.effects.map(f=>{
       if(typeof f==='string'){const n=FX_ALIAS[f]||f;if(!FX_TYPES.includes(n)){warn('অজানা ইফেক্ট "'+f+'" (দৃশ্য '+s.id+')');return null}return n}
-      if(f&&typeof f==='object'){const n=FX_ALIAS[f.type]||f.type;if(!FX_TYPES.includes(n)){warn('অজানা ইফেক্ট "'+f.type+'" (দৃশ্য '+s.id+')');return null}return{type:n,intensity:clamp(+f.intensity||1,.2,2.5),color:f.color}}
+      if(f&&typeof f==='object'){const n=FX_ALIAS[f.type]||f.type;if(!FX_TYPES.includes(n)){warn('অজানা ইফেক্ট "'+f.type+'" (দৃশ্য '+s.id+')');return null}const o={type:n,intensity:clamp(+f.intensity||1,.2,2.5),color:f.color};if(n==='strobe'&&o.intensity>1)warn('ইফেক্ট "strobe" ঝলকানি দেয় (দৃশ্য '+s.id+') — আলোক সংবেদনশীল দর্শকের জন্য সতর্ক থাকুন');if(f.at!=null)o.at=Array.isArray(f.at)?f.at.map(v=>+v||0):[+f.at||0];if(f.bpm!=null)o.bpm=clamp(+f.bpm||120,30,240);return o}
       return null;
     }).filter(Boolean);
     if(s.effects.length>6)warn('দৃশ্য '+s.id+'-এ ৬টির বেশি ইফেক্ট আছে — ফ্রেম ধীর হতে পারে');
@@ -2846,6 +3731,7 @@ function ensure(o){
       const ty=resolveSfxType(e.type);
       if(!ty){warn('অজানা সাউন্ড "'+e.type+'" (দৃশ্য '+s.id+')');return false}
       e.type=ty;e.at=clamp(+e.at||0,0,Math.max(0,s.end-s.start));e.volume=clamp(+e.volume||.6,0,1.5);
+      if(SFX_NOT_ISLAMIC.has(ty))warn('সাউন্ড "'+ty+'" মজার/জোরালো (দৃশ্য '+s.id+') — ইসলামিক ভিডিওতে ব্যবহার করবেন না, নরম সাউন্ড ব্যবহার করুন');
       return true;
     });
     s.text=s.text&&typeof s.text==='object'?s.text:{};
@@ -2863,6 +3749,10 @@ function ensure(o){
     if(s.text.shadow!=null)s.text.shadow=s.text.shadow!==false;
     if(s.text.align&&!['left','center','right'].includes(s.text.align)){warn('অজানা লেখার সারি "'+s.text.align+'" (দৃশ্য '+s.id+')');s.text.align='center'}
     if(s.text.highlight_words!=null){if(!Array.isArray(s.text.highlight_words))delete s.text.highlight_words;else s.text.highlight_words=s.text.highlight_words.filter(w=>typeof w==='string'&&w)}
+    /* v4: text extra fields (§15.4) */
+    if(s.text.highlight_color!=null&&typeof s.text.highlight_color!=='string')delete s.text.highlight_color;
+    if(s.text.tilt!=null)s.text.tilt=clamp(+s.text.tilt||0,-30,30);
+    if(s.text.emphasis_words!=null){if(!Array.isArray(s.text.emphasis_words))delete s.text.emphasis_words;else s.text.emphasis_words=s.text.emphasis_words.filter(w=>typeof w==='string'&&w)}
   });
   reflow(o);return o;
 }
@@ -2930,6 +3820,17 @@ function camOf(txt){
   else if(/rack[\s_-]?focus|র‍্যাক[\s-]?ফোকাস/i.test(txt))r={z0:1.08,z1:1.08,dx:0,dy:0,blur:4};
   else if(/dolly[\s_-]?zoom|ডলি[\s-]?জুম/i.test(txt))r={z0:1.2,z1:1,dx:0,dy:0};
   else if(/tilt[\s_-]?shift|টিল্ট[\s-]?শিফট/i.test(txt))r={z0:1.1,z1:1.1,dx:0,dy:0,blur:2};
+  /* v4: cameras (§15.6) — checked before the generic zoom_in rule */
+  else if(/speed[\s_-]?ramp|স্পিড[\s-]?র‍্যাম্প/i.test(txt))r={z0:1,z1:1.3,dx:0,dy:0,ease:'in'};
+  else if(/punch[\s_-]?in|পাঞ্চ[\s-]?ইন/i.test(txt))r={z0:1,z1:1.22,dx:0,dy:0};
+  else if(/jump[\s_-]?cut[\s_-]?zoom|জাম্প[\s-]?কাট[\s-]?জুম/i.test(txt))r={z0:1,z1:1,dx:0,dy:0,jump:1};
+  else if(/whip[\s_-]?zoom|হুইপ[\s-]?জুম/i.test(txt))r={z0:1,z1:1.35,dx:0,dy:0,ease:'in'};
+  else if(/slow[\s_-]?mo[\s_-]?push|স্লো[\s-]?মো[\s-]?পুশ/i.test(txt))r={z0:1,z1:1.15,dx:0,dy:0,ease:'in'};
+  else if(/floating[\s_-]?3d|ভাসমান[\s-]?3D/i.test(txt))r={z0:1.12,z1:1.12,dx:.8,dy:.4,orbit:.04};
+  else if(/dutch[\s_-]?angle|ডাচ[\s-]?অ্যাঙ্গেল/i.test(txt))r={z0:1.05,z1:1.05,dx:0,dy:0,tilt:12};
+  else if(/stutter|স্টাটার/i.test(txt))r={z0:1,z1:1.1,dx:0,dy:0,stutter:1};
+  else if(/bounce[\s_-]?zoom[\s_-]?beat|বাউন্স[\s-]?জুম[\s-]?বিট/i.test(txt))r={z0:1.05,z1:1.05,dx:0,dy:0,bounce:1};
+  else if(/reverse[\s_-]?motion|রিভার্স[\s-]?মোশন/i.test(txt))r={z0:1,z1:1,dx:0,dy:0,reverse:1};
   else if(/zoom[\s_-]?in|জুম[\s-]?ইন|push[\s-]?in/i.test(txt))r={z0:1,z1:1.14,dx:0,dy:0};
   else if(/zoom[\s_-]?out|pull[\s_-]?back|পুল[\s-]?ব্যাক|জুম[\s-]?আউট/i.test(txt))r={z0:1.14,z1:1,dx:0,dy:0};
   else if(/pan[\s_-]?left[\s_-]?to[\s_-]?right|প্যান বাম থেকে ডানে/i.test(txt))r={z0:1.12,z1:1.12,dx:-1,dy:0};
@@ -2941,7 +3842,7 @@ function camOf(txt){
   else r={z0:1,z1:1.05,dx:0,dy:0};
   /* v3: speed/ease modifiers (§14.5) — checked on the remainder after the camera name is removed, so 'push_in_fast' is not double-boosted */
   /* v3: strip the canonical camera name (Latin + Bangla) first, so 'ধীরে জুম-ইন' is NOT read as a 'slow' modifier and 'দ্রুত পুশ-ইন' is not double-boosted */
-  const mod=txt.replace(/ken_burns|parallax|orbit_slow|push_in_fast|crash_zoom|drift|roll|handheld|rack_focus|dolly_zoom|tilt_shift|zoom_in|zoom_out|pan_left_to_right|pan_right_to_left|tilt_up|tilt_down|static|কেন[\s-]?বার্নস|প্যারালাক্স|ধীর[\s-]?কক্ষপথ|দ্রুত[\s-]?পুশ[\s-]?ইন|ক্র্যাশ[\s-]?জুম|ভেসে[\s-]?যাওয়া|রোল|হাতে[\s-]?ধরা|র‍্যাক[\s-]?ফোকাস|ডলি[\s-]?জুম|টিল্ট[\s-]?শিফট|জুম[\s-]?ইন|জুম[\s-]?আউট|পুল[\s-]?ব্যাক|প্যান বাম থেকে ডানে|প্যান ডান থেকে বামে|স্থির|ধীরে জুম-ইন|ধীরে পুল-ব্যাক|স্লো প্যান বাম থেকে ডানে|স্লো প্যান ডান থেকে বামে|স্থির শট/gi,'');
+  const mod=txt.replace(/ken_burns|parallax|orbit_slow|push_in_fast|crash_zoom|drift|roll|handheld|rack_focus|dolly_zoom|tilt_shift|speed_ramp|punch_in|jump_cut_zoom|whip_zoom|slow_mo_push|floating_3d|dutch_angle|stutter|bounce_zoom_beat|reverse_motion|zoom_in|zoom_out|pan_left_to_right|pan_right_to_left|tilt_up|tilt_down|static|কেন[\s-]?বার্নস|প্যারালাক্স|ধীর[\s-]?কক্ষপথ|দ্রুত[\s-]?পুশ[\s-]?ইন|ক্র্যাশ[\s-]?জুম|ভেসে[\s-]?যাওয়া|রোল|হাতে[\s-]?ধরা|র‍্যাক[\s-]?ফোকাস|ডলি[\s-]?জুম|টিল্ট[\s-]?শিফট|স্পিড[\s-]?র‍্যাম্প|পাঞ্চ[\s-]?ইন|জাম্প[\s-]?কাট[\s-]?জুম|হুইপ[\s-]?জুম|স্লো[\s-]?মো[\s-]?পুশ|ভাসমান[\s-]?3D|ডাচ[\s-]?অ্যাঙ্গেল|স্টাটার|বাউন্স[\s-]?জুম[\s-]?বিট|রিভার্স[\s-]?মোশন|জুম[\s-]?ইন|জুম[\s-]?আউট|পুল[\s-]?ব্যাক|প্যান বাম থেকে ডানে|প্যান ডান থেকে বামে|স্থির|ধীরে জুম-ইন|ধীরে পুল-ব্যাক|স্লো প্যান বাম থেকে ডানে|স্লো প্যান ডান থেকে বামে|স্থির শট/gi,'');
   if(/(^|[\s])fast([\s]|$)|(^|[\s])দ্রুত([\s]|$)/i.test(mod))r.z1=r.z0+(r.z1-r.z0)*1.5;
   else if(/(^|[\s])slow([\s]|$)|(^|[\s])ধীর([\s]|$)/i.test(mod))r.z1=r.z0+(r.z1-r.z0)*.6;
   if(/ease[\s_-]?in/i.test(mod))r.ease='in';else if(/ease[\s_-]?out/i.test(mod))r.ease='out';
@@ -2972,6 +3873,34 @@ const trType=x=>{
   if(/খিলান[\s-]?প্রকাশ|arch[\s_-]?reveal/i.test(x))return'arch_reveal';
   if(/ঘনক[\s-]?ঘূর্ণন|cube[\s_-]?turn/i.test(x))return'cube_turn';
   if(/লুমা[\s-]?ফেড|luma[\s_-]?fade/i.test(x))return'luma_fade';
+  /* v4: Bangla/English aliases for the new transitions (§15.5) */
+  if(/তরল[\s-]?রূপান্তর|liquid[\s_-]?morph/i.test(x))return'liquid_morph';
+  if(/আকৃতি[\s-]?রূপান্তর|shape[\s_-]?morph/i.test(x))return'shape_morph_wipe';
+  if(/জুম[\s-]?থ্রু|zoom[\s_-]?through/i.test(x))return'zoom_through';
+  if(/ম্যাচ[\s-]?কাট|match[\s_-]?cut/i.test(x))return'match_cut_circle';
+  if(/সোয়াইপ[\s-]?ব্লার|swipe[\s_-]?blur/i.test(x))return'swipe_blur';
+  if(/স্পিড[\s-]?র‍্যাম্প[\s-]?কাট|speed[\s_-]?ramp[\s_-]?cut/i.test(x))return'speed_ramp_cut';
+  if(/স্ট্রোব[\s-]?ফ্ল্যাশ|strobe[\s_-]?flash/i.test(x))return'strobe_flash';
+  if(/আরজিবি[\s-]?বিভাজন|rgb[\s_-]?split[\s_-]?cut/i.test(x))return'rgb_split_cut';
+  if(/ফিল্ম[\s-]?পোড়া|film[\s_-]?burn/i.test(x))return'film_burn_wipe';
+  if(/কাগজ[\s-]?ছেঁড়া|paper[\s_-]?tear/i.test(x))return'paper_tear';
+  if(/স্টিকার[\s-]?খোসা|sticker[\s_-]?peel/i.test(x))return'sticker_peel';
+  if(/ভাঁজ|fold[\s_-]?over/i.test(x))return'fold_over';
+  if(/3D[\s-]?ফ্লিপ|flip[\s_-]?3d/i.test(x))return'flip_3d';
+  if(/কাচ[\s-]?ভাঙা|glass[\s_-]?shatter/i.test(x))return'glass_shatter';
+  if(/ডুডল[\s-]?ওয়াইপ|doodle[\s_-]?wipe/i.test(x))return'doodle_wipe';
+  if(/ব্রাশ[\s-]?স্ট্রোক|brush[\s_-]?stroke/i.test(x))return'brush_stroke_wipe';
+  if(/আকৃতি[\s-]?স্তূপ|shape[\s_-]?stack/i.test(x))return'shape_stack';
+  if(/ইলাস্টিক[\s-]?ঠেলা|elastic[\s_-]?push/i.test(x))return'elastic_push';
+  if(/এলিমেন্ট[\s-]?জুম|element[\s_-]?zoom[\s_-]?fill/i.test(x))return'element_zoom_fill';
+  if(/বড়[\s-]?শব্দ[\s-]?ওয়াইপ|big[\s_-]?word[\s_-]?wipe/i.test(x))return'big_word_wipe';
+  if(/কাউন্টডাউন[\s-]?কাট|countdown[\s_-]?cut/i.test(x))return'countdown_cut';
+  if(/কার্টুন[\s-]?পপ|cartoon[\s_-]?pop/i.test(x))return'cartoon_pop_burst';
+  if(/ক্যামেরা[\s-]?ফ্ল্যাশ|camera[\s_-]?flash/i.test(x))return'camera_flash';
+  if(/ভিএইচএস[\s-]?রিওয়াইন্ড|vhs[\s_-]?rewind/i.test(x))return'vhs_rewind';
+  if(/টিভি[\s-]?স্ট্যাটিক|tv[\s_-]?static/i.test(x))return'tv_static_change';
+  if(/পাতা[\s-]?খোসা|page[\s_-]?peel/i.test(x))return'page_peel';
+  if(/হাইপারল্যাপস|hyperlapse/i.test(x))return'hyperlapse_zoom';
   if(/কাট|\bcut\b/i.test(x))return'cut';
   if(/ক্রস|ডিসলভ|dissolve|cross/i.test(x))return'dissolve';
   if(/ফেড[\s-]?আউট|fade[\s-]?out/i.test(x))return'fade';
@@ -3005,16 +3934,20 @@ function wrap(text,font,maxW){
 }
 function drawBg(s,i,lt,dur){
   const[W,H]=dims(),pal=P();const u=clamp(lt/dur,0,1),cam=camOf(s.camera);
-  const uu=cam.ease==='in'?u*u:cam.ease==='out'?1-(1-u)*(1-u):u;
-  const z=cam.z0+(cam.z1-cam.z0)*uu;
+  let uu=cam.ease==='in'?u*u:cam.ease==='out'?1-(1-u)*(1-u):u;
+  if(cam.stutter)uu=Math.floor(uu*10)/10; /* v4: stutter — short frame holds */
+  let z=cam.z0+(cam.z1-cam.z0)*uu;
+  if(cam.jump)z=1+.15*(Math.floor(lt/1.2)%2); /* v4: jump_cut_zoom — alternates 100% / 115% */
+  if(cam.bounce)z*=1+.05*Math.abs(Math.sin(lt*Math.PI/.5)); /* v4: bounce_zoom_beat */
   const jx=cam.shake?(mulberry32(Math.floor(lt*24)+3)()-.5)*6:0,jy=cam.shake?(mulberry32(Math.floor(lt*24)+9)()-.5)*6:0;
   const rot=cam.rot?(1.5*Math.PI/180)*Math.sin(u*Math.PI*2):0;
   /* v3: handheld jitter, orbit rotation, rack-focus blur */
   const hx=cam.hand?(mulberry32(Math.floor(lt*9)+21)()-.5)*cam.hand:0,hy=cam.hand?(mulberry32(Math.floor(lt*9)+33)()-.5)*cam.hand:0;
   const orot=cam.orbit?cam.orbit*Math.sin(u*Math.PI*2):0;
+  const tilt=cam.tilt?cam.tilt*Math.PI/180:0; /* v4: dutch_angle */
   const camBlur=cam.blur?cam.blur*Math.abs(Math.sin(u*Math.PI)):0;
   ctx.save();if(camBlur)ctx.filter=`blur(${camBlur}px)`;
-  ctx.translate(W/2+cam.dx*(uu-.5)*.1*W+jx+hx,H/2+cam.dy*(uu-.5)*.1*H+jy+hy);ctx.rotate(rot+orot);ctx.scale(z,z);ctx.translate(-W/2,-H/2);
+  ctx.translate(W/2+cam.dx*(uu-.5)*.1*W+jx+hx,H/2+cam.dy*(uu-.5)*.1*H+jy+hy);ctx.rotate(rot+orot+tilt);ctx.scale(z,z);ctx.translate(-W/2,-H/2);
   const img=imgs[s.id];
   if(img){
     const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;
@@ -3059,7 +3992,7 @@ function textFontFor(kind,tx){
   return{w:600,fam:'"Hind Siliguri",sans-serif'};
 }
 /* v3: line-level custom text animations (§14.4). x,y = line center; b = text block (font, lh, color) */
-function drawTextCustom(l,b,la,x,y,anim,lt,u,alpha){
+function drawTextCustom(l,b,la,x,y,anim,lt,u,alpha,li){
   const w=ctx.measureText(l).width,lh=b.lh||60*u,p=la.p==null?1:la.p;
   ctx.font=b.font;
   if(anim==='gradient_text'){
@@ -3109,13 +4042,119 @@ function drawTextCustom(l,b,la,x,y,anim,lt,u,alpha){
     g.addColorStop(0,b.color);g.addColorStop(c0,b.color);g.addColorStop(p,'#FFFFFF');g.addColorStop(c2,b.color);g.addColorStop(1,b.color);
     ctx.fillStyle=g;ctx.fillText(l,x,y);return;
   }
+  /* v4: text animations (§15.4) */
+  if(anim==='stamp_text'){
+    const q=easeOutBack(p);
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.06*(1-p));ctx.scale(2-1*q,2-1*q);
+    ctx.lineWidth=2*u;ctx.strokeStyle=b.color;ctx.strokeText(l,0,0);ctx.fillText(l,0,0);ctx.restore();return;
+  }
+  if(anim==='sticker_text'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.05);
+    ctx.lineWidth=7*u;ctx.strokeStyle='#FFFFFF';ctx.lineJoin='round';ctx.strokeText(l,0,0);
+    ctx.fillText(l,0,0);ctx.restore();return;
+  }
+  if(anim==='neon_flicker'){
+    const rnd=mulberry32(Math.floor(lt*12)+5);
+    const fl=rnd()<.18?.35:1;
+    ctx.save();ctx.globalAlpha=alpha*fl;ctx.shadowBlur=26*u;ctx.shadowColor=b.color;
+    ctx.fillText(l,x,y);ctx.fillText(l,x,y);ctx.restore();
+    ctx.save();ctx.globalAlpha=alpha;ctx.fillText(l,x,y);ctx.restore();return;
+  }
+  if(anim==='text_scramble'){
+    if(isArabic(l)){ctx.fillText(l,x,y);return}
+    const gs=graphemes(l),n=gs.length,shown=Math.floor(n*p);
+    const rnd=mulberry32(Math.floor(lt*10)+3);
+    const pool='অআইঈউঊকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়0123456789';
+    const out=gs.map((g,i)=>i<shown?g:pool[Math.floor(rnd()*pool.length)]).join('');
+    ctx.fillText(out,x,y);return;
+  }
+  if(anim==='odometer_roll'){
+    const out=String(l).replace(/[0-9]/g,d=>String(Math.round(+d*p+9*(1-p))%10));
+    ctx.fillText(out,x,y);return;
+  }
+  if(anim==='split_flap'){
+    if(isArabic(l)){ctx.fillText(l,x,y);return}
+    const gs=graphemes(l),n=gs.length,ws=gs.map(g=>ctx.measureText(g).width),tot=ws.reduce((a,b)=>a+b,0);
+    let xx=x-tot/2;
+    gs.forEach((g,i)=>{
+      const pi=clamp(p*n-i,0,1),sy=Math.max(.08,Math.sin(pi*Math.PI/2));
+      ctx.save();ctx.translate(xx+ws[i]/2,y);ctx.scale(1,sy);ctx.fillText(g,0,0);ctx.restore();
+      xx+=ws[i];
+    });
+    return;
+  }
+  if(anim==='redact_reveal'){
+    ctx.fillText(l,x,y);
+    if(p<1){ctx.save();ctx.fillStyle='#111111';ctx.fillRect(x-w/2,y-lh/2,w*(1-p),lh);ctx.restore()}
+    return;
+  }
+  if(anim==='highlighter_marker'){
+    ctx.save();ctx.fillStyle='rgba(255,235,59,.55)';ctx.fillRect(x-w/2,y-26*u,w*p,52*u);ctx.restore();
+    ctx.fillText(l,x,y);return;
+  }
+  if(anim==='caret_type'){
+    const gs=graphemes(l),n=twCount(gs.length,lt);
+    const part=gs.slice(0,n).join('');
+    ctx.fillText(part,x,y);
+    if(Math.floor(lt*2)%2===0){
+      const pw=ctx.measureText(part).width;
+      ctx.save();ctx.fillStyle=b.color;ctx.fillRect(x-w/2+pw-2*u,y-26*u,4*u,52*u);ctx.restore();
+    }
+    return;
+  }
+  if(anim==='text_slices'){
+    for(let k=0;k<3;k++){
+      const off=(1-p)*34*u*(k-1);
+      ctx.save();ctx.beginPath();ctx.rect(x-w/2-10*u,y-lh/2+k*lh/3,w+20*u,lh/3);ctx.clip();
+      ctx.fillText(l,x+off,y);ctx.restore();
+    }
+    return;
+  }
+  if(anim==='marquee_loop'){
+    const step=(lt*130*u)%(w+90*u),x1=x-step;
+    ctx.fillText(l,x1,y);ctx.fillText(l,x1+w+90*u,y);return;
+  }
+  if(anim==='liquid_morph_text'){
+    if(isArabic(l)){ctx.fillText(l,x,y);return}
+    const gs=graphemes(l),ws=gs.map(g=>ctx.measureText(g).width),tot=ws.reduce((a,b)=>a+b,0);
+    let xx=x-tot/2;
+    gs.forEach((g,i)=>{
+      ctx.fillText(g,xx+ws[i]/2,y+Math.sin(lt*3+i*.6)*6*u);
+      xx+=ws[i];
+    });
+    return;
+  }
+  if(anim==='extrude_3d_text'){
+    ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';
+    for(let k=4;k>=1;k--)ctx.fillText(l,x+k*3*u,y+k*3*u);
+    ctx.restore();ctx.fillText(l,x,y);return;
+  }
+  if(anim==='spotlight_text'){
+    ctx.save();ctx.globalAlpha=alpha*.3;ctx.fillText(l,x,y);ctx.restore();
+    const sx=x-w/2+((lt*.25)%1)*w;
+    ctx.save();ctx.beginPath();ctx.rect(sx-w*.18,y-lh/2,w*.36,lh);ctx.clip();ctx.fillText(l,x,y);ctx.restore();
+    return;
+  }
+  if(anim==='word_slam_stack'){
+    const words=String(l).split(/(\s+)/).filter(s2=>s2!==''),ws=words.map(w2=>ctx.measureText(w2).width),tot=ws.reduce((a,b)=>a+b,0);
+    let xx=x-tot/2;
+    words.forEach((w2,i)=>{
+      if(/\S/.test(w2)){
+        const at=.2+((li||0)*.3)+Math.floor(i/2)*.3,q=easeOutBack(clamp((lt-at)/.3,0,1));
+        if(q>0){ctx.save();ctx.translate(xx+ws[i]/2,y);ctx.scale(2-1*q,2-1*q);ctx.fillText(w2,0,0);ctx.restore()}
+      }
+      xx+=ws[i];
+    });
+    return;
+  }
   ctx.fillText(l,x,y);
 }
 /* v3: draw a line word by word so highlight_words show in the accent color */
-function drawTextWords(l,b,x,y,hl){
+function drawTextWords(l,b,x,y,hl,emph,hlColor){
   const words=String(l).split(/(\s+)/);
-  if(!hl||!hl.length){ctx.fillText(l,x,y);return}
-  const set=new Set(hl.map(String));
+  const emphSet=new Set((emph||[]).map(String));
+  if((!hl||!hl.length)&&!emphSet.size){ctx.fillText(l,x,y);return}
+  const set=new Set((hl||[]).map(String));
   const totalW=ctx.measureText(l).width;
   const ta=ctx.textAlign;
   let xx=ta==='left'?x:ta==='right'?x-totalW:x-totalW/2;
@@ -3123,11 +4162,37 @@ function drawTextWords(l,b,x,y,hl){
   words.forEach(w=>{
     const ww=ctx.measureText(w).width;
     if(/\S/.test(w)&&set.has(w)){ctx.save();ctx.fillStyle=resolveColor(P().accent||P().secondary,'#D4AF37');ctx.fillText(w,xx,y);ctx.restore()}
+    else if(/\S/.test(w)&&emphSet.has(w)){ctx.save();ctx.fillStyle=resolveColor(hlColor||P().accent||P().secondary,'#D4AF37');ctx.translate(xx+ww/2,y);ctx.scale(1.18,1.18);ctx.fillText(w,-ww/2,0);ctx.restore()}
     else ctx.fillText(w,xx,y);
     xx+=ww;
   });
   ctx.restore();
 }
+
+/* v4: hormozi_pop (§15.4) — word-by-word pop; the current word is bigger and in
+   highlight_color (or accent); emphasis_words also get bigger + highlight color */
+function drawTextHormozi(l,b,x,y,lt,u,tx){
+  ctx.font=b.font;
+  const words=String(l).split(/(\s+)/).filter(w2=>w2!=='');
+  const ws=words.map(w2=>ctx.measureText(w2).width),tot=ws.reduce((a,c)=>a+c,0);
+  const hl=resolveColor(tx.highlight_color||P().accent||P().secondary,'#D4AF37');
+  const emph=new Set((tx.emphasis_words||[]).map(String));
+  let xx=x-tot/2,lastShown=-1;
+  words.forEach((w2,i)=>{if(/\S/.test(w2)&&lt>=.2+Math.floor(i/2)*.28)lastShown=i});
+  words.forEach((w2,i)=>{
+    const wi=Math.floor(i/2),at=.2+wi*.28;
+    if(/\S/.test(w2)&&lt>=at){
+      const q=easeOutBack(clamp((lt-at)/.25,0,1));
+      const cur=i===lastShown,em=emph.has(w2);
+      const sc=(.6+.4*q)*(cur||em?1.15:1);
+      ctx.save();ctx.translate(xx+ws[i]/2,y);ctx.scale(sc,sc);
+      if(cur||em)ctx.fillStyle=hl;
+      ctx.fillText(w2,0,0);ctx.restore();
+    }
+    xx+=ws[i];
+  });
+}
+
 function drawTexts(s,lt,base){
   const[W,H]=dims(),u=Math.min(W,H)/1080,pal=P();
   const tAnim=textAnimOf(s),tPos=textPosOf(s),tSm=textSizeMult(s),tx=s.text||{};
@@ -3142,11 +4207,13 @@ function drawTexts(s,lt,base){
   const maxW=W*(lay==='split_left_right'?.40:lay==='pip'?.34:sz==null?.82:1-2*sz);
   const laySm=lay==='pip'?.6:1;
   ctx.save();ctx.textAlign=tAlign;ctx.textBaseline='middle';
+  if(tx.tilt){ctx.translate(W/2,H/2);ctx.rotate(tx.tilt*Math.PI/180);ctx.translate(-W/2,-H/2)} /* v4: text.tilt (degrees) */
   ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=(tx.shadow===false?0:16*u);ctx.shadowOffsetY=2*u;
   const blocks=[];
   if(hasA){const af=textFontFor('arabic',tx);const f=`${af.w} ${112*tSm*laySm*u}px ${af.fam}`;blocks.push({lines:wrap(o.arabic,f,maxW),font:f,lh:150*tSm*laySm*u,color:resolveColor((s.text||{}).arabic_color,pal.secondary),arabic:true})}
   if(o.bangla){const fs=(hasA?60:(o.bangla.length>40?72:92))*tSm*laySm;const bf=textFontFor('bangla',tx);const f=`${bf.w} ${fs*u}px ${bf.fam}`;blocks.push({lines:wrap(o.bangla,f,maxW),font:f,lh:fs*1.4*u,color:resolveColor((s.text||{}).color,pal.text)})}
   if(o.reference){const f=`500 ${36*tSm*laySm*u}px "Hind Siliguri",sans-serif`;blocks.push({lines:wrap(o.reference,f,maxW),font:f,lh:50*tSm*laySm*u,color:resolveColor((s.text||{}).reference_color,pal.secondary),gap:18*u,a:.9})}
+  if(tAnim==='word_slam_stack')blocks.forEach(b=>{if(!b.arabic&&b.gap==null)b.lines=b.lines.flatMap(l=>String(l).split(/\s+/).filter(Boolean))}); /* v4: word_slam_stack — each word on its own line */
   let h=0;blocks.forEach((b,bi)=>{h+=b.lines.length*b.lh+(bi?(b.gap||14*u):0)});
   const posY=lay==='split_top_bottom'?.58:lay==='pip'?.72:tPos==='top'?.24:tPos==='bottom'?.66:(S.captions.enabled?.42:.5);
   let y=H*posY-h/2;
@@ -3161,9 +4228,10 @@ function drawTexts(s,lt,base){
       if(la.blur)ctx.filter=`blur(${la.blur}px)`;
       if(la.glow!=null){ctx.shadowBlur=la.glow*u;ctx.shadowColor=b.color}
       if(isLetter)drawLineLetters(l,b.font,tx0,y+b.lh/2+la.dy,tAnim,lt,u,b.color,lineA,s.end-s.start);
-      else if(la.custom)drawTextCustom(l,b,la,tx0,y+b.lh/2+la.dy,tAnim,lt,u,lineA);
+      else if(tAnim==='hormozi_pop')drawTextHormozi(l,b,tx0,y+b.lh/2+la.dy,lt,u,tx);
+      else if(la.custom)drawTextCustom(l,b,la,tx0,y+b.lh/2+la.dy,tAnim,lt,u,lineA,li);
       else if(la.scale!==1||la.flipY!=null){ctx.translate(tx0+(la.dx||0),y+b.lh/2+la.dy);ctx.scale(la.scale,la.flipY==null?la.scale:la.flipY);ctx.fillText(l,0,0)}
-      else drawTextWords(l,b,tx0+(la.dx||0),y+b.lh/2+la.dy,tx.highlight_words);
+      else drawTextWords(l,b,tx0+(la.dx||0),y+b.lh/2+la.dy,tx.highlight_words,tx.emphasis_words,tx.highlight_color);
       if(tx.stroke&&!isLetter&&!la.custom){ctx.save();ctx.strokeStyle=resolveColor(tx.stroke);ctx.lineWidth=2*u;ctx.strokeText(l,tx0+(la.dx||0),y+b.lh/2+la.dy);ctx.restore()}
       ctx.restore();y+=b.lh;
     });
@@ -3178,11 +4246,40 @@ function drawTexts(s,lt,base){
     ctx.restore();
   }
 }
+function timeRampSpeed(u){ /* v4: time_ramp speed curve 1 -> .35 -> 2 -> 1 (eased) */
+  const pts=[[0,1],[.33,.35],[.66,2],[1,1]];
+  for(let k=0;k<pts.length-1;k++){
+    const a=pts[k],b=pts[k+1];
+    if(u<=b[0]){const p=(u-a[0])/(b[0]-a[0]),e=p*p*(3-2*p);return a[1]+(b[1]-a[1])*e}
+  }
+  return 1;
+}
 function drawScene(i,lt,alpha){
   if(alpha<=0)return;
   const s=S.scenes[i],[W,H]=dims(),dur=s.end-s.start;
+  /* v4: scene-level effects (§15.1) — zoom_punch / screen_shake_hit / freeze_flash / time_ramp.
+     They need bg + elements + text together, so they are applied here, not in FX.
+     With none of them present ltW===lt and punch===1, so old JSON renders identically. */
+  const fxOf=n=>(s.effects||[]).find(f=>(typeof f==='string'?f:f.type)===n);
+  let ltW=lt;
+  const trE=fxOf('time_ramp');
+  if(trE&&dur>0){const u0=clamp(lt/dur,0,1),N=32;let acc=0,tot=0;for(let k=0;k<N;k++){acc+=timeRampSpeed((k+.5)/N*u0);tot+=timeRampSpeed((k+.5)/N)}ltW=dur*u0*acc/(tot||1)} /* normalized so ltW===dur at scene end */
+  const camR=camOf(s.camera);
+  if(camR.reverse)ltW=dur-ltW; /* v4: reverse_motion camera — visuals run backwards */
+  const zp=fxOf('zoom_punch');let punch=1;
+  if(zp){const beat=zp.bpm?60/clamp(+zp.bpm||120,30,240):.5,ph=(ltW%beat)/beat;punch=1+.08*Math.sin(ph*Math.PI)}
+  const shE=fxOf('screen_shake_hit');let shx=0,shy=0;
+  if(shE){
+    const ats=Array.isArray(shE.at)&&shE.at.length?shE.at.map(v=>+v||0):[0];
+    for(const a of ats){const d=ltW-a;if(d>=0&&d<.35){const pp=1-d/.35,uu=Math.min(W,H)/1080;shx=10*uu*pp*Math.sin(ltW*47);shy=10*uu*pp*Math.cos(ltW*39);break}}
+  }
+  const ffE=fxOf('freeze_flash');let flashA=0;
+  if(ffE&&Array.isArray(ffE.at)){
+    for(const a of ffE.at){const at=+a||0;if(ltW>=at&&ltW<at+.15){flashA=.8*(1-(ltW-at)/.15);ltW=at;break}}
+  }
   ctx.save();ctx.globalAlpha=alpha;
-  drawBg(s,i,lt,dur);
+  if(punch!==1||shx||shy){ctx.translate(W/2+shx,H/2+shy);ctx.scale(punch,punch);ctx.translate(-W/2,-H/2)}
+  drawBg(s,i,ltW,dur);
   const u=Math.min(W,H)/1080;
   const glow=STYLES[styleOf(s,i)].glow,glowPos=glow?[glow[0]*W,glow[1]*H]:[W/2,H*.4];
   (s.effects||[]).forEach(fx=>{
@@ -3190,18 +4287,22 @@ function drawScene(i,lt,alpha){
     if(name==='geometric')return; /* drawBg already draws the star grid */
     const fn=FX[name];if(!fn)return;
     FX_SEED=hashStr(s.id+':'+name);
-    try{fn(ctx,W,H,lt,fx&&typeof fx==='object'?resolveColor(fx.color||null,null):null,clamp(+((fx&&typeof fx==='object'&&fx.intensity)||1),.2,2.5),glowPos)}catch(err){}
+    try{fn(ctx,W,H,ltW,fx&&typeof fx==='object'?resolveColor(fx.color||null,null):null,clamp(+((fx&&typeof fx==='object'&&fx.intensity)||1),.2,2.5),glowPos)}catch(err){}
   });
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   const bg=ctx.createLinearGradient(0,H*.6,0,H);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(0,0,0,.4)');ctx.fillStyle=bg;ctx.fillRect(0,H*.6,W,H*.4);
+  if(flashA>0){ctx.save();ctx.globalAlpha=flashA;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore()} /* v4: freeze_flash */
   ctx.restore();
-  drawElements(s,lt,W,H,u,alpha);
-  ctx.save();drawTexts(s,lt,alpha);ctx.restore();
+  ctx.save();
+  if(punch!==1||shx||shy){ctx.translate(W/2+shx,H/2+shy);ctx.scale(punch,punch);ctx.translate(-W/2,-H/2)} /* v4: punch/shake also cover elements + text */
+  drawElements(s,ltW,W,H,u,alpha);
+  drawTexts(s,ltW,alpha);ctx.restore();
 }
 function sceneAt(x){const n=S.scenes.length;for(let i=0;i<n;i++)if(x<S.scenes[i].end)return i;return n-1}
 function render(tt){
   if(!S)return;
+  const _rt0=performance.now(); /* v4: perf fallback timing */
   const T=total(),[W,H]=dims(),u=Math.min(W,H)/1080;tt=clamp(tt,0,T);
   ctx.setTransform(K,0,0,K,0,0);ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.fillStyle=P().background;ctx.fillRect(0,0,W,H);
@@ -3228,6 +4329,9 @@ function render(tt){
   if(i===S.scenes.length-1&&/আউট|\bout\b/i.test(s.transition||'')){
     const rem=T-tt;if(rem<.8){ctx.save();ctx.globalAlpha=1-ease(rem/.8);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.restore()}
   }
+  /* v4: perf fallback (§15) — avg frame time > 20 ms halves v4 FX counts, < 12 ms restores */
+  const _rdt=performance.now()-_rt0;_ftAvg=_ftAvg?_ftAvg*.9+_rdt*.1:_rdt;
+  if(_ftAvg>20)FX_DETAIL=.5;else if(_ftAvg<12)FX_DETAIL=1;
 }
 
 /* ---------- sizing ---------- */
@@ -3380,6 +4484,175 @@ function drawTransition(i,lt,TR,tr){
   else if(tr==='luma_fade'){
     prev();cur(q);
     ctx.save();ctx.globalAlpha=(1-q)*.5;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();
+  }
+
+  /* v4: transitions (§15.5) */
+  else if(tr==='liquid_morph'){
+    prev();
+    const R=Math.max(W,H)*.7*q,rnd=mulberry32(31);
+    ctx.save();ctx.beginPath();
+    for(let k=0;k<7;k++){const a=rnd()*Math.PI*2,rr=R*(.7+rnd()*.5);ctx.moveTo(W/2+Math.cos(a)*rr,H/2+Math.sin(a)*rr);ctx.arc(W/2+Math.cos(a)*rr,H/2+Math.sin(a)*rr,Math.max(1,R*.45),0,7)}
+    ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='shape_morph_wipe'){
+    prev();
+    ctx.save();ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(q*W,0);
+    ctx.quadraticCurveTo(q*W+W*.08,H/2,q*W,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='zoom_through'){
+    prev();
+    ctx.save();ctx.translate(W/2,H/2);const z=3-2*q;ctx.scale(z,z);ctx.translate(-W/2,-H/2);ctx.globalAlpha=q;cur(1);ctx.restore();
+  }
+  else if(tr==='match_cut_circle'){
+    if(q<.5){prev();ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,Math.max(1,Math.max(W,H)*.75*(1-2*q)),0,7);ctx.clip();prev();ctx.restore()}
+    else{prev();ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,Math.max(1,Math.max(W,H)*.75*(2*q-1)),0,7);ctx.clip();cur(1);ctx.restore()}
+  }
+  else if(tr==='swipe_blur'){
+    ctx.save();ctx.translate(-q*W*1.1,0);ctx.filter=`blur(${Math.sin(q*Math.PI)*8}px)`;prev();ctx.restore();
+    ctx.save();ctx.translate((1-q)*W*1.1,0);ctx.filter=`blur(${Math.sin(q*Math.PI)*8}px)`;cur(1);ctx.restore();
+  }
+  else if(tr==='speed_ramp_cut'){
+    if(q<.5){ctx.save();ctx.translate(-q*W*2,0);ctx.filter=`blur(${(1-q*2)*4}px)`;prev();ctx.restore()}
+    else{ctx.save();ctx.translate((1-q)*W*2,0);ctx.filter=`blur(${((q-.5)*2)*4}px)`;cur(1);ctx.restore()}
+    if(q>.45&&q<.55){ctx.save();ctx.globalAlpha=.7;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore()}
+  }
+  else if(tr==='strobe_flash'){
+    prev();cur(q);
+    if(Math.floor(lt*3)%2===0){ctx.save();ctx.globalAlpha=Math.sin(q*Math.PI)*.8;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore()} /* 3 Hz cap — photosensitivity */
+  }
+  else if(tr==='rgb_split_cut'){
+    prev();
+    ctx.save();ctx.globalAlpha=q;ctx.translate((1-q)*20,0);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,0,60,.25)';ctx.fillRect(0,0,W,H);cur(1);ctx.restore();
+    ctx.save();ctx.globalAlpha=q;ctx.translate(-(1-q)*20,0);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(0,200,255,.25)';ctx.fillRect(0,0,W,H);cur(1);ctx.restore();
+    ctx.save();ctx.globalAlpha=q;cur(1);ctx.restore();
+  }
+  else if(tr==='film_burn_wipe'){
+    prev();
+    ctx.save();ctx.beginPath();ctx.rect(0,0,q*W,H);ctx.clip();cur(1);ctx.restore();
+    const g=ctx.createLinearGradient(q*W-120,0,q*W+40,0);
+    g.addColorStop(0,'rgba(255,123,47,0)');g.addColorStop(.6,'rgba(255,123,47,.55)');g.addColorStop(1,'rgba(255,45,45,0)');
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(q*W-120,0,160,H);ctx.restore();
+  }
+  else if(tr==='paper_tear'){
+    prev();
+    const rnd=mulberry32(41);
+    ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(q*W,0);
+    for(let y=0;y<=H;y+=H/12)ctx.lineTo(q*W+(rnd()-.5)*46,y);
+    ctx.lineTo(0,H);ctx.closePath();ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='sticker_peel'){
+    prev();
+    ctx.save();ctx.beginPath();ctx.rect(W*(1-q),H*(1-q),W*q,H*q);ctx.clip();cur(1);ctx.restore();
+    ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.rect(W*(1-q),H*(1-q),W*q,H*q);ctx.stroke();ctx.restore();
+  }
+  else if(tr==='fold_over'){
+    prev();
+    ctx.save();ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(W*(1-q),0);ctx.lineTo(W,H*q);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+    ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='flip_3d'){
+    ctx.save();ctx.translate(W/2,H/2);ctx.scale(1,Math.max(.02,Math.cos(q*Math.PI/2)));ctx.translate(-W/2,-H/2);prev();ctx.restore();
+    ctx.save();ctx.translate(W/2,H/2);ctx.scale(1,Math.max(.02,Math.sin(q*Math.PI/2)));ctx.translate(-W/2,-H/2);cur(1);ctx.restore();
+  }
+  else if(tr==='glass_shatter'){
+    prev();
+    const rnd=mulberry32(53);
+    ctx.save();ctx.beginPath();
+    for(let k=0;k<12;k++){
+      if(q<k/12)continue;
+      const cx=rnd()*W,cy=rnd()*H,r2=60+rnd()*120;
+      ctx.moveTo(cx+r2,cy);
+      for(let j=0;j<3;j++){const a=j*Math.PI*2/3+rnd();ctx.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2)}
+      ctx.closePath();
+    }
+    ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='doodle_wipe'){
+    prev();
+    const rnd=mulberry32(67);
+    ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(q*W,0);
+    for(let y=0;y<=H;y+=H/16)ctx.lineTo(q*W+Math.sin(y*.02+lt)*26+(rnd()-.5)*14,y);
+    ctx.lineTo(0,H);ctx.closePath();ctx.clip();cur(1);ctx.restore();
+    ctx.save();ctx.strokeStyle=P().secondary;ctx.lineWidth=4;ctx.beginPath();
+    for(let y=0;y<=H;y+=H/16){const x=q*W+Math.sin(y*.02+lt)*26;y?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.stroke();ctx.restore();
+  }
+  else if(tr==='brush_stroke_wipe'){
+    prev();
+    ctx.save();ctx.beginPath();
+    for(let k=0;k<5;k++){const cy=H*(.15+k*.18),rr=Math.max(1,(q*1.25-k*.12))*W*.55;ctx.moveTo(0,cy);ctx.arc(0,cy,rr,0,7)}
+    ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='shape_stack'){
+    prev();
+    const cols=[P().primary,P().secondary,'#FF5A7A','#7FB5FF'];
+    for(let k=0;k<4;k++){
+      const pk=clamp(q*4-k,0,1);
+      ctx.save();ctx.fillStyle=cols[k];ctx.fillRect(-W*(1-pk),k*H/4,W,H/4);ctx.restore();
+    }
+    ctx.save();ctx.globalAlpha=q;cur(1);ctx.restore();
+  }
+  else if(tr==='elastic_push'){
+    const qe=q<1?easeOutBack(q):1;
+    ctx.save();ctx.translate(-qe*W,0);prev();ctx.restore();
+    ctx.save();ctx.translate((1-qe)*W,0);cur(1);ctx.restore();
+  }
+  else if(tr==='element_zoom_fill'){
+    ctx.save();ctx.translate(W/2,H/2);const z=1+2*q;ctx.scale(z,z);ctx.translate(-W/2,-H/2);ctx.globalAlpha=1-q;prev();ctx.restore();
+    ctx.save();ctx.globalAlpha=q;cur(1);ctx.restore();
+  }
+  else if(tr==='big_word_wipe'){
+    prev();
+    ctx.save();ctx.beginPath();ctx.rect(0,0,q*W,H);ctx.clip();cur(1);ctx.restore();
+    const w0=(getOST(S.scenes[i]).bangla||'').split(/\s+/).filter(Boolean)[0]||'»';
+    ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=P().secondary;ctx.font=`800 ${Math.min(W,H)*.28}px "Hind Siliguri",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(w0,q*W,H/2);ctx.restore();
+  }
+  else if(tr==='countdown_cut'){
+    if(q<.9){
+      prev();
+      const n=3-Math.floor(q/.3);
+      ctx.save();ctx.globalAlpha=Math.sin(q*Math.PI)*.9;ctx.fillStyle='#fff';ctx.font=`800 ${Math.min(W,H)*.5}px "Hind Siliguri",sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(toBn(Math.max(1,n)),W/2,H/2);ctx.restore();
+    }else cur(1);
+  }
+  else if(tr==='cartoon_pop_burst'){
+    prev();
+    const R=Math.max(W,H)*.8*q;
+    ctx.save();ctx.beginPath();
+    for(let k=0;k<16;k++){const a=k*Math.PI/8,r2=k%2?R*.45:R,x=W/2+Math.cos(a)*r2,y=H/2+Math.sin(a)*r2;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.closePath();ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='camera_flash'){
+    prev();cur(q);
+    ctx.save();ctx.globalAlpha=Math.sin(q*Math.PI)*.9;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();
+  }
+  else if(tr==='vhs_rewind'){
+    const rnd=mulberry32(Math.floor(lt*12)+9);
+    ctx.save();ctx.translate((1-q)*W*.6,0);prev();ctx.restore();
+    for(let b=0;b<5;b++){
+      const y0=b*H/5,off=(rnd()-.5)*40;
+      ctx.save();ctx.beginPath();ctx.rect(0,y0,W,H/5);ctx.clip();ctx.translate(off,0);ctx.globalAlpha=q;cur(1);ctx.restore();
+    }
+  }
+  else if(tr==='tv_static_change'){
+    prev();cur(q);
+    const rnd=mulberry32(Math.floor(lt*12)+13);
+    ctx.save();ctx.globalAlpha=(1-q)*.8;ctx.fillStyle='#fff';
+    for(let k=0;k<220;k++)ctx.fillRect(rnd()*W,rnd()*H,3,3);
+    ctx.restore();
+  }
+  else if(tr==='page_peel'){
+    prev();
+    ctx.save();ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,H*(1-q));ctx.lineTo(W*(1-q),H);ctx.lineTo(0,H);ctx.closePath();
+    ctx.clip();cur(1);ctx.restore();
+  }
+  else if(tr==='hyperlapse_zoom'){
+    prev();
+    ctx.save();ctx.filter=`blur(${(1-q)*10}px)`;ctx.translate(W/2,H/2);const z=2.5-1.5*q;ctx.scale(z,z);ctx.translate(-W/2,-H/2);ctx.globalAlpha=q;cur(1);ctx.restore();
   }
   else{prev();cur(q)}
 }
@@ -3614,7 +4887,89 @@ async function saveFile(name,data,statusEl){
   }
 }
 $('#bSaveJson').addEventListener('click',()=>saveFile(safeName(S.project.title)+'.json',jsonEl.value,$('#jStatus')));
-$('#bSaveVideo').addEventListener('click',()=>{if(lastBlob)saveFile(safeName(S.project.title)+'.'+lastExt,lastBlob,$('#exStatus'))});
+
+/* ================= v6: গ্যালারিতে ভিডিও সেভ (2026-12-03) =================
+   বাগ (v5): (1) safeName() কোথাও লেখা ছিল না — ডাউনলোড বোতামের হ্যান্ডলারে
+   saveFile(safeName(...)) ডাকতেই ReferenceError হতো, তাই চাপ দিলে আক্ষরিক
+   অর্থে কিছুই হতো না (কোনো মেসেজও না)। (2) saveFile() 'CACHE'-এ লিখে শুধু
+   Share শিট খুলত — গ্যালারিতে ফাইল যেত না। নিচের কোড পুরনো saveFile() ছোঁয়নি;
+   শুধু পাশে বসানো হয়েছে, আর ভিডিওর দুই বোতাম নতুন ফাংশনে বাঁধা হয়েছে।
+   গ্যালারি পথ: JS → Filesystem (CACHE, আগের মতোই চলে) → নেটিভ GallerySaver
+   প্লাগইন → Android MediaStore (Movies/Automation Bangla)। targetSdk 34-এ
+   Filesystem দিয়ে সরাসরি public ফোল্ডারে লেখা যায় না (scoped storage), তাই
+   MediaStore ছাড়া উপায় নেই — যাচাই: @capacitor/filesystem 6.0.2-এর
+   Filesystem.java (writeFile = FileOutputStream; EXTERNAL_STORAGE =
+   Environment.getExternalStorageDirectory())। */
+function safeName(t){return String(t||'ভিডিও').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').slice(0,60)||'ভিডিও'}
+const GALLERY_DIR='Movies/Automation Bangla';
+function galleryFileName(){return safeName(S.project.title)+'-'+Date.now()+'.'+lastExt}
+function gallerySaverPlugin(){
+  try{
+    const C=window.Capacitor;if(!C)return null;
+    if(C.Plugins&&C.Plugins.GallerySaver)return C.Plugins.GallerySaver;
+    if(typeof C.registerPlugin==='function')return C.registerPlugin('GallerySaver');
+  }catch(e){}
+  return null;
+}
+function blobToBase64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(new Error('ফাইল পড়া যায়নি'));fr.readAsDataURL(blob)})}
+function noVideoYet(){
+  const exs=$('#exStatus');
+  exs.textContent='আগে ‘ভিডিও তৈরি করো’ চাপুন — এখনো কোনো ভিডিও তৈরি হয়নি।';exs.className='status err';
+  failStatus('ভিডিও তৈরি হয়নি');
+  return true;
+}
+/* ভিডিও ডাউনলোড — সবসময় কিছু না কিছু দেখাবে, চুপচাপ কিছু হবে না। */
+async function downloadVideoToGallery(){
+  const exs=$('#exStatus');
+  const say=(m,ok)=>{exs.textContent=m;exs.className='status '+(ok?'ok':'err')};
+  if(!lastBlob||!lastBlob.size)return noVideoYet();
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  const fname=galleryFileName();
+  const mime=lastBlob.type||('video/'+lastExt);
+  say('গ্যালারিতে সেভ হচ্ছে…',true);setStatus('গ্যালারিতে সেভ হচ্ছে…');
+  const GS=gallerySaverPlugin();
+  if(GS){
+    let tmpName='';
+    try{
+      tmpName='gallery-'+Date.now()+'.'+lastExt;
+      const b64=await blobToBase64(lastBlob);
+      const w=await P.Filesystem.writeFile({path:tmpName,directory:'CACHE',data:b64});
+      await GS.saveVideo({filePath:w.uri,fileName:fname,mimeType:mime,relativePath:GALLERY_DIR});
+      say('গ্যালারিতে সেভ হয়েছে: '+fname+' (Movies/Automation Bangla)',true);
+      doneStatus('গ্যালারিতে সেভ হয়েছে');
+    }catch(err){
+      const m=String(err&&err.message||'');
+      if(/not implemented/i.test(m))say('গ্যালারিতে সরাসরি সেভ হচ্ছে না — অ্যাপটি আপডেট করুন, অথবা ‘শেয়ার করুন’ দিয়ে সেভ করুন।',false);
+      else say('সেভ হয়নি — '+(m||'আবার চেষ্টা করুন'),false);
+      failStatus('গ্যালারিতে সেভ হয়নি');
+    }finally{
+      try{if(tmpName)await P.Filesystem.deleteFile({path:tmpName,directory:'CACHE'})}catch(e){}
+    }
+    return;
+  }
+  if(P&&P.Filesystem){
+    say('গ্যালারিতে সরাসরি সেভ হচ্ছে না — অ্যাপটি আপডেট করুন, অথবা ‘শেয়ার করুন’ দিয়ে সেভ করুন।',false);
+    failStatus('গ্যালারিতে সেভ হয়নি');
+    return;
+  }
+  /* ব্রাউজার প্রিভিউ: আসল ব্রাউজারে anchor ডাউনলোড চলে। */
+  try{
+    const a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    say('ডাউনলোড শুরু হয়েছে: '+fname,true);
+    doneStatus('ডাউনলোড শুরু হয়েছে');
+  }catch(err){
+    say('সেভ হয়নি — আবার চেষ্টা করুন',false);
+    failStatus('সেভ হয়নি');
+  }
+}
+/* শেয়ার করুন — আগের saveFile() পথই (CACHE + Share শিট), কিছু মোছা হয়নি। */
+function shareVideo(){
+  if(!lastBlob||!lastBlob.size)return noVideoYet();
+  saveFile(safeName(S.project.title)+'.'+lastExt,lastBlob,$('#exStatus'));
+}
+$('#bSaveVideo').addEventListener('click',downloadVideoToGallery);
+$('#bShareVideo').addEventListener('click',shareVideo);
 
 /* ---------- audio upload ---------- */
 function bindAudio(inputId,key,nameId){
@@ -3801,7 +5156,7 @@ fillPv();
 $('#sbX')&&$('#sbX').addEventListener('click',()=>{$('#statusBar').hidden=true});
 
 /* ---------- in-app update (Firebase: app/version) ---------- */
-const APP_VERSION_CODE=5;
+const APP_VERSION_CODE=1;
 const UPD_APK='automation-bangla-update.apk';
 let UPD_REMOTE=null;
 function updBadge(){
@@ -3947,6 +5302,50 @@ swoosh_up, swoosh_down, camera_shutter, click, key_type, paper_rustle, clock_tic
 
 EXTRA BACKGROUND MUSIC STYLES
 rain_ambience, night_crickets, ocean, forest, soft_hum, deep_space, calm_strings_pad (no melody)
+
+EXTRA EFFECTS v4 (trending creator styles, background, up to 6 per scene)
+gradient_mesh (animated mesh gradient background), liquid_blobs (metaball blobs), flowing_lines, wave_lines, glass_panels (glassmorphism blur cards drifting), neon_grid, retro_sun_grid (synthwave), anamorphic_streaks, lens_dirt, bloom_pulse, rgb_split_pulse, vhs_noise, crt_curve, film_burn, dust_scratches, strobe (white flash, only when intensity > 1; photosensitivity — warn the user), double_exposure, kaleidoscope, mirror_tile, digital_rain, hud_overlay, spotlight_sweep, focus_spotlight, reflection_floor, comic_halftone_pop, ink_splatter, paper_cut_layers, torn_paper_edge, tape_strips, orbit_dots, confetti_cannon (burst at t=.3 s), zoom_punch (beat zoom pulse, field "bpm" optional, default 120), screen_shake_hit (strong shake at times in field "at":[..], or at scene start), freeze_flash (white flash + 150 ms frame hold at times in "at"), time_ramp (speed-ramp look: 1 -> .35 -> 2 -> 1)
+
+EXTRA ELEMENTS v4
+Callouts and creator graphics: callout_circle (hand-drawn scribble circle), scribble_underline, curvy_arrow (hand-drawn arrow), sticker_label (tilted outlined label, field text), lower_third_modern (name + subtitle fields), news_ticker (scrolling text, field text), big_number_reveal (huge counting number, fields from/to), rank_card (Top-10 style card, fields rank/title), countdown_ring (depleting ring + number), stamp (rubber stamp, field text), thought_bubble, spark_cross, zoom_lens (magnifier that enlarges what is under it), dotted_path_trace, arrow_loop
+Icons and badges: question_mark, exclamation_mark, red_x, green_tick_badge, warning_triangle, loading_spinner, play_button, typing_dots, thumbs_up, trophy, medal, crown, rocket, fire_icon, lightning_bolt, magnifier, coin_stack, map_pin, world_dots_map
+Mockups: chat_messages (messaging-app style bubbles, field items[] with "me:"/"you:" prefix), notification_popup (fields title/text), phone_frame, browser_window (field url), laptop_frame, polaroid_frame, film_strip, split_screen_frame
+Simple characters (2D, no faces for religious figures): stick_figure (back/side view, field pose "standing"|"walking"|"pointing"), face_smile, face_shock, face_think, face_cry (plain cartoon faces for general videos only)
+
+EXTRA ELEMENT ANIMATIONS v4
+overshoot_pop, squash_stretch, rubber_band, pendulum, stomp_in, slam_down, peel_in, tear_in, stack_in, cascade_in, morph_in, magnetic_snap, tilt_pop, zip_in, hand_drawn_boil (slight wobbling outline), glow_trail, ping_pong_float
+
+EXTRA TEXT ANIMATIONS v4 (scene.text.animation)
+hormozi_pop (word-by-word pop with the current word in highlight color, big bold captions), caption_bounce, text_slam (huge to normal with a hit), stamp_text, sticker_text (white outline, slight tilt), neon_flicker, text_scramble (random characters resolve to the real text), odometer_roll (digits roll), split_flap (airport-board flip), redact_reveal (black bar wipes away), highlighter_marker, caret_type (typewriter with blinking cursor), elastic_stretch, text_slices (text cut into horizontal slices sliding together), marquee_loop, liquid_morph_text, extrude_3d_text, spotlight_text, word_slam_stack (each word slams in sequence)
+text extra fields v4: highlight_color, tilt (degrees, -30..30), emphasis_words:[...] (these words get bigger and colored)
+
+EXTRA TRANSITIONS v4
+liquid_morph, shape_morph_wipe, zoom_through (infinite zoom into the next scene), match_cut_circle, swipe_blur, speed_ramp_cut, strobe_flash, rgb_split_cut, film_burn_wipe, paper_tear, sticker_peel, fold_over, flip_3d, glass_shatter, doodle_wipe, brush_stroke_wipe, shape_stack (colored panels sweep in sequence), elastic_push, element_zoom_fill (an element grows to fill the screen then the next scene appears), big_word_wipe (a huge word wipes across the screen), countdown_cut, cartoon_pop_burst, camera_flash (photo flash), vhs_rewind, tv_static_change, page_peel, hyperlapse_zoom
+
+EXTRA CAMERA v4
+speed_ramp (slow then sudden fast), punch_in (quick zoom on a beat), jump_cut_zoom (alternates 100% and 115% scale at each sentence), whip_zoom, slow_mo_push, floating_3d (parallax layers), dutch_angle, stutter (short frame holds), bounce_zoom_beat, reverse_motion
+(modifiers "slow", "fast", "ease_in", "ease_out", "shake" already exist — reuse them)
+
+EXTRA SOUNDS v4
+Funny and meme (NOT for Islamic videos): vine_boom, bruh_tone, record_scratch, airhorn, boing, spring_boing, slide_whistle_up, slide_whistle_down, cartoon_slip, cartoon_bonk, cartoon_run, squeak_toy, clown_horn, fail_womp, sad_trombone, dun_dun_dun, rimshot, censor_beep, tape_stop, record_rewind, balloon_pop, cork_pop, glass_break, slap_whack, punch_hit, ufo_wobble, laser_pew, level_up, power_up, game_over, ka_ching, awkward_crickets, orchestral_hit
+Cinematic and creator: braam (deep cinematic horn — NOT for Islamic videos), sub_drop (NOT for Islamic videos), bass_drop (NOT for Islamic videos), pitch_dive (NOT for Islamic videos), suspense_sting (NOT for Islamic videos), dramatic_hit (NOT for Islamic videos), zip_zoom, sword_swish, camera_flash_click, ui_pop, ui_swipe, toggle_switch, typing_burst
+Custom: {"type":"custom","name":"..."} plays a sound the user uploaded in the app (the app has no per-sound upload yet, so a custom sound stays silent with a warning — prefer the sounds above).
+(For Islamic videos avoid ALL funny sounds, sad_trombone, rimshot, airhorn, orchestral_hit and any drum-like or loud sound; use soft sounds only — bell, chime, ding, ui_pop, wind_chime, whoosh_soft.)
+
+USAGE GUIDE v4 (creator style)
+- Big YouTuber / explainer: hormozi_pop + emphasis_words, jump_cut_zoom, zoom_punch, callout_circle, curvy_arrow, big_number_reveal, shape_stack transition, ui_pop sounds.
+- Funny / meme: text_slam + vine_boom, record_scratch on a fail, boing on a bounce, face_shock, stamp, tv_static_change, bruh_tone after a silly line.
+- Storytime / mystery: vhs_noise, film_burn, double_exposure, suspense_sting, braam, zoom_through, redact_reveal.
+- Top-10 / ranking: rank_card, countdown_ring, odometer_roll, trophy, medal, element_zoom_fill.
+- Tech / modern: gradient_mesh, glass_panels, phone_frame, chat_messages, notification_popup, liquid_morph, ui_swipe.
+- Motivation: speed_ramp camera, bass_drop, sub_drop, rgb_split_pulse, strobe_flash, big_word_wipe, crown, rocket.
+- Islamic modern style: gradient_mesh or glass_panels in emerald/gold, calligraphy_reveal, shape_morph_wipe, bell/chime only, no funny sounds.
+
+RHYTHM RULES v4 (creator pacing)
+- Change something visible every 2-3 seconds (text style, camera, element or look).
+- One sound per joke or beat; the peak of the sound lands on the exact second the word or element appears.
+- Use funny sounds at most 3 times in 30 seconds; the strongest sound in the first 3 seconds.
+- Emphasize only 1-2 words per scene with emphasis_words; everything else stays calm.
 
 USAGE GUIDE BY VIDEO TYPE
 - Islamic reminder: emerald/night + geometric/arabesque_flow + ayah_frame + calligraphy_reveal + bell/chime; transitions star_iris or arch_reveal.
