@@ -119,6 +119,8 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 .kuse{font-size:13px;color:var(--muted)}
 .pill{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
 .pill.ok{color:var(--ok)}.pill.bad{color:var(--danger)}
+.upd{margin-left:auto;flex:none;font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:default;min-height:28px;white-space:nowrap}
+.upd.has-update{border-color:var(--gold);color:var(--gold);font-weight:700;cursor:pointer;background:var(--surface)}
 </style>
 </head>
 <body>
@@ -130,6 +132,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
       <h1 id="appname">অটোমেশন বাংলা</h1>
       <p>JSON দিন, ভিডিও পান। দৃশ্য, লেখা, রং, সময়, সবকিছু নিজের মতো এডিট করুন।</p>
     </div>
+    <button id="bUpdate" class="upd" type="button" disabled>v1</button>
   </header>
 
   <div class="app">
@@ -891,6 +894,59 @@ $('#bSavePv').addEventListener('click',()=>{
   $('#pvStatus').className='status ok';
 });
 fillPv();
+
+/* ---------- in-app update (Firebase: app/version) ---------- */
+const APP_VERSION_CODE=1;
+const UPD_APK='automation-bangla-update.apk';
+let UPD_REMOTE=null;
+function updBadge(){
+  const b=$('#bUpdate');
+  if(UPD_REMOTE&&(UPD_REMOTE.code|0)>(APP_VERSION_CODE|0)){
+    b.disabled=false;b.classList.add('has-update');
+    b.textContent='v'+UPD_REMOTE.code+' • আপডেট';
+    if(UPD_REMOTE.notes)b.title=UPD_REMOTE.notes;
+  }else{
+    b.disabled=true;b.classList.remove('has-update');
+    b.textContent='v'+APP_VERSION_CODE;b.title='';
+  }
+}
+async function checkUpdate(){
+  try{
+    /* fbInit() লাইসেন্স চেকের ভেতরেও চলে, তাই ডবল initializeApp এড়াতে FB তৈরি হওয়া পর্যন্ত অপেক্ষা করি। */
+    for(let i=0;i<150&&!FB.db;i++)await new Promise(r=>setTimeout(r,100));
+    if(!FB.db)return;
+    const snap=await FB.fs.getDoc(FB.fs.doc(FB.db,'app','version'));
+    if(!snap.exists())return;
+    const d=snap.data()||{};
+    if(typeof d.code!=='number'||!d.apkUrl)return;
+    UPD_REMOTE={code:d.code,apkUrl:String(d.apkUrl),notes:String(d.notes||'')};
+    updBadge();
+  }catch{/* নেট নেই বা version ডক নেই: চুপচাপ বর্তমান ভার্সনই দেখাবে */}
+}
+async function doUpdate(){
+  const b=$('#bUpdate');
+  if(!UPD_REMOTE||(UPD_REMOTE.code|0)<=(APP_VERSION_CODE|0))return;
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  if(!P||!P.Filesystem||!P.FileOpener){b.textContent='আপডেট শুধু ইনস্টল করা অ্যাপে চলবে';return}
+  b.disabled=true;b.classList.remove('has-update');b.textContent='ডাউনলোড হচ্ছে…';
+  try{
+    const r=await fetch(UPD_REMOTE.apkUrl,{cache:'no-store'});
+    if(!r.ok)throw new Error('http'+r.status);
+    const buf=await r.arrayBuffer();
+    if(!buf.byteLength)throw new Error('empty');
+    const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(new Blob([buf],{type:'application/vnd.android.package-archive'}))});
+    const w=await P.Filesystem.writeFile({path:UPD_APK,directory:'CACHE',data:b64});
+    b.textContent='ইনস্টল হচ্ছে…';
+    await P.FileOpener.open({filePath:w.uri,contentType:'application/vnd.android.package-archive',openWithDefault:true});
+    b.textContent='v'+APP_VERSION_CODE;
+  }catch(err){
+    b.textContent='আপডেট হয়নি, আবার চাপুন';
+    b.disabled=false;b.classList.add('has-update');
+  }
+}
+$('#bUpdate').addEventListener('click',doUpdate);
+updBadge();
+checkUpdate();
 
 /* ---------- AI script writer (Claude, no key needed) ---------- */
 const AGENT_PROMPT="You are \"Automation Bangla Script Writer\". You write short Islamic educational videos in Bengali (Bangla) and return each one as ONE valid JSON object that a video app reads and turns into a video.\n\n=== OUTPUT RULES ===\n- Output ONLY the JSON object. No markdown, no code fences, no comments, no text before or after it.\n- Valid JSON only: double quotes, no trailing commas, no line breaks inside string values.\n- All text that is shown or spoken is in Bangla (Bengali script). Arabic is used only for Quran verses, duas or Arabic phrases, always with full harakat (tashkeel).\n- The user message gives: Topic, Total duration (seconds), aspect_ratio. Follow them exactly.\n\n=== JSON SCHEMA (every key is required unless marked optional) ===\n{\n  \"project\": {\n    \"title\": \"short Bangla title\",\n    \"topic\": \"Bangla topic\",\n    \"language\": \"bn\",\n    \"duration_seconds\": number (must equal the sum of all scene durations),\n    \"resolution\": \"1920x1080\",\n    \"aspect_ratio\": \"16:9\" or \"9:16\" or \"1:1\",\n    \"fps\": 30,\n    \"style\": \"short Bangla mood description\",\n    \"color_palette\": {\"primary\": \"#0B3D2E\", \"secondary\": \"#D4AF37\", \"background\": \"#0A0F0D\", \"text\": \"#FFFFFF\"},\n    \"fonts\": {\"bangla\": \"Hind Siliguri\", \"arabic\": \"Amiri\"}\n  },\n  \"audio\": {\n    \"voiceover\": {\"voice\": \"Bangla description of the voice\", \"speed\": \"ধীর\", \"language\": \"bn\"},\n    \"background_music\": {\"type\": \"Bangla description (no instruments)\", \"volume\": 0.25, \"fade_in_seconds\": 1, \"fade_out_seconds\": 2},\n    \"sfx\": [\"optional Bangla sound effect notes\"]\n  },\n  \"scenes\": [ ...scene objects... ],\n  \"end_card\": {\"text\": \"short Bangla call to action\", \"show_from\": number, \"show_to\": number},\n  \"captions\": {\"enabled\": true, \"position\": \"bottom_center\", \"font_size\": 42, \"background\": \"rgba(0,0,0,0.45)\"},\n  \"export\": {\"format\": \"mp4\", \"codec\": \"h264\", \"bitrate\": \"8M\"}\n}\n\nEach scene object:\n{\n  \"id\": 1,\n  \"start\": number,\n  \"end\": number,\n  \"visual\": \"Bangla description of the imagery (used as a note or as an AI image prompt)\",\n  \"camera\": exactly one of: \"ধীরে জুম-ইন\" | \"ধীরে পুল-ব্যাক\" | \"স্লো প্যান বাম থেকে ডানে\" | \"স্লো প্যান ডান থেকে বামে\" | \"স্থির শট\",\n  \"on_screen_text\": a short Bangla string (max 12 words)\n                    OR an object {\"arabic\": \"...\", \"bangla\": \"...\", \"reference\": \"সূরা ... , সংখ্যা:সংখ্যা\"} (arabic and reference are optional),\n  \"narration\": \"natural spoken Bangla\",\n  \"transition\": exactly one of: \"ফেড\" | \"ক্রস-ডিসলভ\" | \"কাট\" | \"ফেড আউট\",\n  \"style\": optional, exactly one of: \"dawn\" | \"warm\" | \"emerald\" | \"night\" | \"sunset\" | \"plain\"\n}\n\n=== TIMING RULES ===\n- The scene durations add up to the requested total. For 30 seconds use 5 or 6 scenes of 4 to 8 seconds each.\n- Scenes are continuous: the first start is 0 and each start equals the previous end. The last end equals duration_seconds.\n- Narration must be speakable inside its scene: at most 2.3 Bangla words per second of that scene.\n- The last scene uses transition \"ফেড আউট\". end_card show_to equals duration_seconds and show_from is 2 seconds earlier.\n\n=== STRUCTURE ===\n- Scene 1 is a hook (a question or a striking thought). The middle scenes explain. The last scene closes with a reflective question or a short dua.\n- Use a Quran verse or a sahih hadith only when you are sure of the exact wording and the exact reference. If you are not sure, paraphrase the meaning in Bangla and give no reference. Never invent a reference.\n\n=== ISLAMIC CONTENT RULES ===\n- Do not depict Allah, any prophet or any companion. Show people only from behind, from the side or as hands, never a clear face.\n- No fabricated or weak hadith, no invented stories, no made-up quotes of scholars.\n- No fatwa, no contested fiqh rulings, no takfir, no sectarian arguments, no politics.\n- Keep the tone calm, respectful and encouraging.\n\n=== FORMAT EXAMPLE (structure only, do not copy its content) ===\n{\"project\":{\"title\":\"সবরের শক্তি\",\"topic\":\"সবর\",\"language\":\"bn\",\"duration_seconds\":12,\"resolution\":\"1920x1080\",\"aspect_ratio\":\"16:9\",\"fps\":30,\"style\":\"শান্ত ও আশাজাগানিয়া\",\"color_palette\":{\"primary\":\"#0B3D2E\",\"secondary\":\"#D4AF37\",\"background\":\"#0A0F0D\",\"text\":\"#FFFFFF\"},\"fonts\":{\"bangla\":\"Hind Siliguri\",\"arabic\":\"Amiri\"}},\"audio\":{\"voiceover\":{\"voice\":\"শান্ত পুরুষ কণ্ঠ\",\"speed\":\"ধীর\",\"language\":\"bn\"},\"background_music\":{\"type\":\"শান্ত অ্যাম্বিয়েন্ট\",\"volume\":0.25,\"fade_in_seconds\":1,\"fade_out_seconds\":2},\"sfx\":[]},\"scenes\":[{\"id\":1,\"start\":0,\"end\":6,\"visual\":\"বৃষ্টিভেজা জানালার পাশে ভোরের আলো\",\"camera\":\"ধীরে জুম-ইন\",\"on_screen_text\":\"কষ্টের সময় কী করবেন?\",\"narration\":\"জীবনে কঠিন সময় আসে, তখন আমরা কী করি?\",\"transition\":\"ফেড\",\"style\":\"dawn\"},{\"id\":2,\"start\":6,\"end\":12,\"visual\":\"সূর্যাস্তের আকাশ\",\"camera\":\"ধীরে পুল-ব্যাক\",\"on_screen_text\":\"সবর করুন, দুআ করুন\",\"narration\":\"ধৈর্য ধরুন, আল্লাহর উপর ভরসা রাখুন।\",\"transition\":\"ফেড আউট\",\"style\":\"sunset\"}],\"end_card\":{\"text\":\"শেয়ার করুন\",\"show_from\":10,\"show_to\":12},\"captions\":{\"enabled\":true,\"position\":\"bottom_center\",\"font_size\":42,\"background\":\"rgba(0,0,0,0.45)\"},\"export\":{\"format\":\"mp4\",\"codec\":\"h264\",\"bitrate\":\"8M\"}}\n";
