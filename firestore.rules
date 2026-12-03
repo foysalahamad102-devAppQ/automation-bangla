@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // এখানে আপনার অ্যাডমিন অ্যাকাউন্টের UID বসান (Firebase Authentication > Users থেকে)
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.uid == 'lasCBMmAscZE1BUYA9e2vNNirPq1'
+          && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function signedIn() { return request.auth != null; }
+
+    match /licenses/{keyHash} {
+      // key জানা থাকলে (হ্যাশ) শুধু সেই একটি ডকুমেন্ট পড়া যায়। তালিকা দেখা যায় না।
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.status == 'active'
+            && resource.data.uid == null
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['uid', 'deviceName', 'boundAt']));
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
