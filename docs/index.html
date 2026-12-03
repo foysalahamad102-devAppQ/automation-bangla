@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অটোমেশন বাংলা অ্যাডমিন</title>
+<meta name="robots" content="noindex">
+<script src="firebase-config.js"></script>
+<style>
+:root{--bg:#EAF0EC;--sf:#fff;--ink:#0C2219;--mut:#4D6458;--line:#C3D0C8;--ac:#0B5C45;--acink:#fff;--bad:#A3281F;--ok:#17704A}
+@media (prefers-color-scheme:dark){:root{--bg:#0A1310;--sf:#111D18;--ink:#E7F0EB;--mut:#98ADA2;--line:#26392F;--ac:#D4AF37;--acink:#17130A;--bad:#FF8A7A;--ok:#5FD3A0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Hind Siliguri",system-ui,sans-serif;padding:16px}
+.w{max-width:760px;margin:0 auto;display:grid;gap:14px}
+h1{margin:0;font-size:21px}
+.p{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;min-width:0}
+label{font-size:13px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer;min-height:42px}
+button.pr{background:var(--ac);color:var(--acink);border-color:transparent;font-weight:600}
+button.dg{color:var(--bad)}
+button:disabled{opacity:.5}
+.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.f{display:grid;gap:4px}
+.k{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+.k:first-child{border-top:0}
+.m{font:12.5px ui-monospace,monospace;color:var(--mut)}
+.pill{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.a{display:flex;flex-wrap:wrap;gap:8px}
+[hidden]{display:none!important}
+.s{min-height:20px;font-size:13px;margin:0}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>অটোমেশন বাংলা অ্যাডমিন</h1>
+
+  <form class="p" id="login" hidden>
+    <div class="f"><label for="em">ইমেইল</label><input id="em" type="email" autocomplete="username"></div>
+    <div class="f"><label for="pw">পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password"></div>
+    <button class="pr" type="submit">সাইন ইন</button>
+    <p class="s" id="ls" role="status"></p>
+  </form>
+
+  <div id="panel" hidden style="display:grid;gap:14px">
+    <div class="p">
+      <div class="r">
+        <div class="f"><label for="lb">কাস্টমারের নাম</label><input id="lb" type="text"></div>
+        <div class="f"><label for="ct">কয়টি key</label><select id="ct"><option>1</option><option>5</option><option>10</option><option>20</option></select></div>
+      </div>
+      <button class="pr" id="gen" type="button">নতুন key বানান</button>
+      <div id="nb" hidden class="f">
+        <label for="nk">নতুন key (এখনই কপি করুন, পরে পুরো key আর দেখা যাবে না)</label>
+        <textarea id="nk" rows="4" readonly></textarea>
+        <div class="a"><button id="cp" type="button">কপি</button></div>
+      </div>
+      <p class="s" id="gs" role="status"></p>
+    </div>
+    <div class="p">
+      <div class="a" style="justify-content:space-between;align-items:center"><strong id="st">key তালিকা</strong><button id="out" type="button">সাইন আউট</button></div>
+      <div id="list"><p class="m">লোড হচ্ছে…</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='11.10.0',B='https://www.gstatic.com/firebasejs/'+V+'/',ALPHA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const newKey=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return'ABNG'+[...a].map(b=>ALPHA[b%32]).join('')};
+const show=k=>[k.slice(0,4),k.slice(4,8),k.slice(8,12),k.slice(12,16)].join('-');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const say=(id,m,ok)=>{const e=$(id);e.textContent=m||'';e.className='s '+(ok?'ok':'bad')};
+let A,F,auth,db,unsub=null;
+
+async function start(){
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!cfg.apiKey||/PASTE/i.test(cfg.apiKey)){$('#login').hidden=false;say('#ls','firebase-config.js ফাইলে Firebase সেটিংস দিন।',false);return}
+  const [a,au,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  A=au;F=fs;const app=a.initializeApp(cfg);auth=au.getAuth(app);db=fs.getFirestore(app);
+  au.onAuthStateChanged(auth,u=>{
+    if(u&&!u.isAnonymous){$('#login').hidden=true;$('#panel').hidden=false;listen()}
+    else{if(unsub){unsub();unsub=null}$('#panel').hidden=true;$('#login').hidden=false}
+  });
+}
+$('#login').addEventListener('submit',async e=>{
+  e.preventDefault();say('#ls','সাইন ইন হচ্ছে…',true);
+  try{await A.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);say('#ls','',true)}
+  catch{say('#ls','ইমেইল বা পাসওয়ার্ড ঠিক নয়।',false)}
+});
+$('#out').addEventListener('click',()=>A.signOut(auth));
+
+function listen(){
+  if(unsub)return;
+  const q=F.query(F.collection(db,'licenses'),F.orderBy('createdAt','desc'));
+  unsub=F.onSnapshot(q,s=>draw(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{$('#list').innerHTML='<p class="m bad">তালিকা আনা যায়নি। Firestore rules-এ অ্যাডমিন UID ঠিক আছে কিনা দেখুন।</p>'});
+}
+function draw(rows){
+  const used=rows.filter(r=>r.uid).length,rev=rows.filter(r=>r.status!=='active').length;
+  $('#st').textContent=`মোট ${rows.length}টি key · ব্যবহার হচ্ছে ${used}টি · বাতিল ${rev}টি`;
+  if(!rows.length){$('#list').innerHTML='<p class="m">এখনো কোনো key নেই।</p>';return}
+  $('#list').innerHTML=rows.map(r=>{
+    const on=r.status==='active',when=r.boundAt&&r.boundAt.toDate?r.boundAt.toDate().toLocaleString('bn-BD'):'';
+    return `<div class="k" data-h="${esc(r.id)}">
+      <div><strong>${esc(r.label||'(নামহীন)')}</strong><span class="pill ${on?'ok':'bad'}">${on?'সক্রিয়':'বাতিল'}</span></div>
+      <div class="m">ABNG-••••-••••-${esc(r.hint||'????')}</div>
+      <div class="m">${r.uid?'ডিভাইস: '+esc(r.deviceName||'অজানা')+(when?' · '+esc(when):''):'এখনো ব্যবহার হয়নি'}</div>
+      <div class="a">
+        <button data-a="tog" data-to="${on?'revoked':'active'}">${on?'বাতিল করুন':'আবার চালু করুন'}</button>
+        ${r.uid?'<button data-a="reset">ডিভাইস রিসেট</button>':''}
+        <button class="dg" data-a="del">মুছুন</button>
+      </div></div>`;
+  }).join('');
+}
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const ref=F.doc(db,'licenses',b.closest('.k').dataset.h);b.disabled=true;
+  try{
+    if(b.dataset.a==='tog')await F.updateDoc(ref,{status:b.dataset.to});
+    else if(b.dataset.a==='reset')await F.updateDoc(ref,{uid:null,deviceName:null,boundAt:null});
+    else if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='নিশ্চিত? আবার চাপুন';return}await F.deleteDoc(ref)}
+  }catch{say('#gs','কাজটি হয়নি, আবার চেষ্টা করুন।',false)}
+  finally{b.disabled=false}
+});
+$('#gen').addEventListener('click',async()=>{
+  const n=+$('#ct').value||1,label=$('#lb').value.trim(),made=[];
+  $('#gen').disabled=true;say('#gs','key বানানো হচ্ছে…',true);
+  try{
+    for(let i=0;i<n;i++){
+      const k=newKey(),h=await sha(k);
+      await F.setDoc(F.doc(db,'licenses',h),{status:'active',uid:null,deviceName:null,boundAt:null,label,hint:k.slice(12),createdAt:F.serverTimestamp()});
+      made.push(show(k));
+    }
+    say('#gs',`${n}টি key তৈরি হয়েছে। এখনই কপি করুন।`,true);
+  }catch{say('#gs',made.length?'কিছু key তৈরি হয়েছে, বাকিগুলো হয়নি।':'key তৈরি হয়নি। rules-এ অ্যাডমিন UID দেখুন।',false)}
+  finally{if(made.length){$('#nk').value=made.join('\n');$('#nb').hidden=false}$('#gen').disabled=false}
+});
+$('#cp').addEventListener('click',async()=>{
+  const t=$('#nk');
+  try{await navigator.clipboard.writeText(t.value);say('#gs','কপি হয়েছে',true)}catch{t.focus();t.select();say('#gs','লেখা সিলেক্ট করা আছে, নিজে কপি করুন।',false)}
+});
+start().catch(()=>{$('#login').hidden=false;say('#ls','Firebase লোড হয়নি। ইন্টারনেট দেখুন।',false)});
+})();
+</script>
+</body>
+</html>
