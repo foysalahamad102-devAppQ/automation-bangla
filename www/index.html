@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&family=Tiro+Bangla&family=Poppins:wght@700&family=Montserrat:wght@700&family=Inter:wght@400;500;600&display=swap">
+<!-- v10 item 6 (§17 step 0): the 7 video style-rule fonts — Bengali 400/500/600/700, Anek Bangla 600/700, Tiro Bangla 400, Poppins/Montserrat 700, Inter 400/500/600 -->
 <style>
 /* Layout: ডানে এডিটর (দৃশ্য / প্রজেক্ট / JSON), বাঁয়ে স্টিকি প্রিভিউ ও ভিডিও তৈরির প্যানেল। ফোনে এক কলাম। */
 :root{
@@ -95,10 +97,24 @@ details.scene[open]>summary::after{transform:rotate(-135deg)}
 #json{font-family:var(--font-mono);font-size:12.5px;line-height:1.6;height:440px;white-space:pre;overflow:auto;tab-size:2}
 .status{font-size:13px;margin:8px 0 0;min-height:20px}
 .status.ok{color:var(--ok)}.status.err{color:var(--danger)}
+/* v10: provider key lists (multi-key + test badges) */
+.pv-prov{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.pv-keyrow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.pv-mask{font-family:monospace;word-break:break-all}
+.pv-badge{font-size:12px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.pv-badge.ok{background:rgba(20,120,60,.18);color:var(--ok)}
+.pv-badge.bad{background:rgba(200,40,40,.15);color:var(--danger)}
+.pv-badge.na{background:var(--surface-2);color:var(--muted)}
+.pv-badge.run{background:var(--surface-2);color:var(--muted)}
 progress{width:100%;height:10px;accent-color:var(--accent)}
 .result video{width:100%;max-height:60vh;border-radius:8px;background:var(--stage);margin-top:10px}
 .fname{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 [hidden]{display:none!important}
+/* v10 item 4: preview edit mode (§5) — small Edit button beside Play + editor panel */
+.ctrl #bEdit{padding:6px 10px;min-height:34px;font-size:13px}
+#bEdit.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.pe-panel{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:10px}
+.pe-panel h3{margin:0;font-size:15px}
 @media (max-width:640px){
   input[type=text],input[type=password],input[type=number],select,textarea{font-size:16px}
   .panel{padding:12px}
@@ -160,11 +176,18 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
         <div class="ctrl">
           <button class="btn icon" id="bRestart" type="button" aria-label="শুরু থেকে"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
           <button class="btn primary icon" id="bPlay" type="button" aria-label="চালাও"></button>
+          <button class="btn" id="bEdit" type="button" aria-label="প্রিভিউ এডিট করো">এডিট</button>
           <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="সময়">
           <span class="time" id="time">০:০০ / ০:৩০</span>
         </div>
+        <div class="pe-panel" id="pePanel" hidden>
+          <h3 id="peTitle">এডিট</h3>
+          <div id="peFields" style="display:grid;gap:10px"></div>
+          <div class="acts"><button class="btn primary" id="peSave" type="button">সেভ</button> <button class="btn" id="peCancel" type="button">বাতিল</button></div>
+        </div>
         <div class="opts">
           <label for="optCap"><input type="checkbox" id="optCap" data-p="captions.enabled"> ক্যাপশন দেখাও</label>
+          <label for="optStyleRules"><input type="checkbox" id="optStyleRules" data-p="project.style_rules"> স্টাইল নিয়ম (সেফ জোন)</label>
           <label for="optTts"><input type="checkbox" id="optTts"> ভয়েস প্রিভিউ (শুধু শোনার জন্য)</label>
         </div>
       </div>
@@ -174,18 +197,24 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
         <div class="stack">
           <div class="row" style="margin:0">
             <div class="field"><label for="quality">মান</label>
-              <select id="quality"><option value="720">৭২০p (দ্রুত, ছোট ফাইল)</option><option value="1080">১০৮০p (ভালো মান)</option></select></div>
+              <select id="quality"><option value="720">৭২০p (দ্রুত, ছোট ফাইল)</option><option value="1080">১০৮০p (ভালো মান)</option><option value="2160">৪K আলট্রা (সবচেয়ে ভালো মান, বড় ফাইল)</option></select></div>
           </div>
+          <p class="hint" id="q4kWarn" hidden>সতর্কতা: ৪K আলট্রা ফাইল অনেক বড় হয় — ১ মিনিটে প্রায় ১৯০ MB, ১০ মিনিটে প্রায় ১.৯ GB (১০৮০p-এর প্রায় ৩ গুণ)। ফোনে যথেষ্ট জায়গা আছে কি না দেখে নিন।</p>
           <div class="row" style="margin:0">
             <div class="field"><label for="fVoice">ভয়েসওভার ফাইল (ঐচ্ছিক)</label><input id="fVoice" type="file" accept="audio/*"><span class="fname" id="nVoice"></span></div>
             <div class="field"><label for="fMusic">ব্যাকগ্রাউন্ড মিউজিক (ঐচ্ছিক)</label><input id="fMusic" type="file" accept="audio/*"><span class="fname" id="nMusic"></span></div>
           </div>
           <p class="hint" id="exportNote"></p>
           <button class="btn primary" id="bExport" type="button">ভিডিও তৈরি করো</button>
+          <div class="row" style="margin:0">
+            <button class="btn" id="bElAudio" type="button">অডিও বানাও (ElevenLabs)</button>
+          </div>
+          <p class="hint" id="elCost"></p>
+          <p class="status" id="elStatus" role="status" aria-live="polite"></p>
           <div id="progBox" hidden><progress id="prog" max="100" value="0"></progress><p class="hint" id="progTxt"></p></div>
           <div class="result" id="result" hidden>
             <video id="out" controls playsinline></video>
-            <div class="acts" style="margin-top:10px"><button class="btn primary" id="bSaveVideo" type="button">ভিডিও ডাউনলোড</button> <button class="btn" id="bShareVideo" type="button">শেয়ার করুন</button></div>
+            <div class="acts" style="margin-top:10px"><button class="btn primary" id="bSaveVideo" type="button">ভিডিও ডাউনলোড</button> <button class="btn" id="bShareVideo" type="button">শেয়ার করুন</button> <button class="btn" id="bCopySrt" type="button">কপি SRT</button></div>
           </div>
           <p class="status" id="exStatus" role="status" aria-live="polite"></p>
         </div>
@@ -247,6 +276,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
           <div class="field"><label for="capSize">লেখার আকার (১০৮০p-তে)</label><input id="capSize" type="number" min="20" max="90" step="2" data-p="captions.font_size"></div>
           <div class="field"><label for="capBg">ক্যাপশন ব্যাকগ্রাউন্ড (CSS রং)</label><input id="capBg" type="text" data-p="captions.background"></div>
           <div class="field"><label for="capCol">ক্যাপশন লেখার রং</label><input id="capCol" type="color" data-p="captions.color"></div>
+          <div class="field"><label for="capStyle">ক্যাপশন স্টাইল</label><select id="capStyle" data-p="captions.style"><option value="">আগের মতো</option><option value="word_highlight">শব্দ-হাইলাইট</option><option value="soft_slide_up">নরম স্লাইড-আপ</option><option value="caption_box">ক্যাপশন বক্স</option></select></div>
         </div>
         <p class="lbl">শেষের কার্ড (উপরে ভাসবে, ফাঁকা রাখলে বন্ধ)</p>
         <div class="stack" style="margin-bottom:12px">
@@ -281,14 +311,23 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 
       <div id="pG" role="tabpanel" aria-labelledby="tabG" hidden>
         <div class="stack">
-          <div class="field"><label for="pvProvider">AI Provider</label>
-            <select id="pvProvider"><option value="freemodel" selected>FreeModel (ফ্রি key)</option><option value="firebase">Firebase Gemini</option></select></div>
-          <div class="field"><label for="pvKey">FreeModel API key</label><input id="pvKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="fm_..."></div>
-          <p class="hint">freemodel.in থেকে ফ্রি key নিন</p>
-          <div class="field"><label for="pvModel">মডেল</label><input id="pvModel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gpt-6-luna"></div>
-          <p class="hint">ফ্রি মডেল, যেমন gpt-6-luna</p>
+          <div class="field"><label for="pvProvider">AI Provider (প্রাইমারি)</label>
+            <select id="pvProvider"><option value="freemodel" selected>FreeModel (ফ্রি key)</option><option value="llmsrelay">LLMsRelay (পেইড)</option><option value="firebase">Firebase Gemini</option></select></div>
+          <div class="field"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input id="pvFailover" type="checkbox" checked> ফেলওভার চালু — টোকেন শেষ হলে নিজে থেকে অন্য key / প্রোভাইডারে যাবে</label></div>
+          <div id="pvKeys"></div>
           <button class="btn primary" id="bSavePv" type="button">সেটিংস সংরক্ষণ করুন</button>
           <p class="status" id="pvStatus" role="status" aria-live="polite"></p>
+          <p class="hint" id="pvLastUsed"></p>
+          <p class="lbl">অডিও — ElevenLabs (ন্যারেশন)</p>
+          <div id="elSec">
+            <div class="field"><label for="elKey">ElevenLabs API key</label><input id="elKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk_…"></div>
+            <div class="pv-keyrow"><span id="elBadge"><span class="pv-badge na">পরীক্ষা করা হয়নি</span></span><button class="btn" type="button" id="bElTest">টেস্ট</button></div>
+            <div class="row" style="margin:0">
+              <div class="field"><label for="elVoice">ভয়েস ID</label><input id="elVoice" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="j5PhP1QJv2DvlhRv3mEv"></div>
+              <div class="field"><label for="elModel">মডেল</label><input id="elModel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="eleven_v4"></div>
+            </div>
+            <p class="hint">elevenlabs.io → Developers → API Keys থেকে key নিন (একবারই দেখায়, বানিয়েই কপি রাখুন)। ভয়েস ডিফল্ট Subhajit। ১ অক্ষর = ১ ক্রেডিট; Eleven v4 $0.08/১০০০ অক্ষর। অডিও বানানোর আগে খরচ দেখানো হবে।</p>
+          </div>
           <p class="lbl">সাউন্ড ইফেক্ট</p>
           <div class="row" style="margin:0">
             <div class="field"><label for="sndVol">সাউন্ড ইফেক্টের ভলিউম</label><input id="sndVol" type="range" min="0" max="1.5" step="0.05" style="accent-color:var(--accent)"></div>
@@ -423,14 +462,61 @@ function parseJsonLenient(text){
 const FX_TYPES=['geometric','rays','stars','bokeh','dust','sparkles','rain','snow','fireflies','glow','grain','confetti','bubbles','lightning','shooting_stars','clouds','waves','lanterns','petals','mist','light_leak','ripples','embers','vignette_pulse','aurora','nebula','galaxy_spiral','starfield_warp','meteor_shower','fireworks','smoke','fog_ground','sand_wind','heat_haze','light_beams_window','sun_glints','water_caustics','birds_flying','moon_glow','candle_flames','fireflies_trail','snow_storm','falling_leaves','floating_geometry','arabesque_flow','muqarnas_pattern','halftone','paper_texture','film_flicker','scanlines','chromatic_aberration','lens_flare','color_pulse','gradient_shift','particles_burst','speed_lines','tilt_blur','god_rays','gradient_mesh','liquid_blobs','flowing_lines','wave_lines','glass_panels','neon_grid','retro_sun_grid','anamorphic_streaks','lens_dirt','bloom_pulse','rgb_split_pulse','vhs_noise','crt_curve','film_burn','dust_scratches','strobe','double_exposure','kaleidoscope','mirror_tile','digital_rain','hud_overlay','spotlight_sweep','focus_spotlight','reflection_floor','comic_halftone_pop','ink_splatter','paper_cut_layers','torn_paper_edge','tape_strips','orbit_dots','confetti_cannon','zoom_punch','screen_shake_hit','freeze_flash','time_ramp'];
 const FX_LABEL={geometric:'জ্যামিতিক তারকা',rays:'আলোর রশ্মি',stars:'তারা',bokeh:'বোকেহ',dust:'ধুলিকণা',sparkles:'ঝিলিক',rain:'বৃষ্টি',snow:'তুষার',fireflies:'জোনাকি',glow:'আলোর আভা',grain:'ফিল্ম গ্রেইন',confetti:'কনফেত্তি',bubbles:'বুদবুদ',lightning:'বজ্রপাত',shooting_stars:'উল্কা',clouds:'মেঘ',waves:'ঢেউ',lanterns:'ফানুস',petals:'পাপড়ি',mist:'কুয়াশা',light_leak:'আলোর ছটা',ripples:'তরঙ্গ',embers:'অঙ্গার',vignette_pulse:'ভিনিয়েট পালস',aurora:'মেরুপ্রভা',nebula:'নীহারিকা',galaxy_spiral:'ছায়াপথ সর্পিল',starfield_warp:'তারা-ক্ষেত্র ওয়ার্প',meteor_shower:'উল্কাবৃষ্টি',fireworks:'আতশবাজি',smoke:'ধোঁয়া',fog_ground:'মাটির কুয়াশা',sand_wind:'বালুর ঝড়',heat_haze:'তাপ-কম্পন',light_beams_window:'জানালার আলো',sun_glints:'সূর্যের ঝলক',water_caustics:'পানির আলোর জাল',birds_flying:'উড়ন্ত পাখি',moon_glow:'চাঁদের আভা',candle_flames:'মোমের শিখা',fireflies_trail:'জোনাকির পথ',snow_storm:'তুষারঝড়',falling_leaves:'ঝরাপাতা',floating_geometry:'ভাসমান জ্যামিতি',arabesque_flow:'আরবি লতার প্রবাহ',muqarnas_pattern:'মুকরনাস নকশা',halftone:'হাফটোন',paper_texture:'কাগজের গঠন',film_flicker:'ফিল্ম ঝিলিক',scanlines:'স্ক্যানলাইন',chromatic_aberration:'বর্ণ-বিচ্যুতি',lens_flare:'লেন্স ফ্লেয়ার',color_pulse:'রঙের পালস',gradient_shift:'গ্রেডিয়েন্ট পরিবর্তন',particles_burst:'কণার বিস্ফোরণ',speed_lines:'গতির রেখা',tilt_blur:'টিল্ট ব্লার',god_rays:'ঐশ্বরিক রশ্মি','gradient_mesh':'গ্রেডিয়েন্ট মেশ','liquid_blobs':'তরল ব্লব','flowing_lines':'প্রবাহী রেখা','wave_lines':'ঢেউয়ের রেখা','glass_panels':'কাচের প্যানেল','neon_grid':'নিয়ন গ্রিড','retro_sun_grid':'রেট্রো সূর্য গ্রিড','anamorphic_streaks':'অ্যানামরফিক আলোর দাগ','lens_dirt':'লেন্সের ময়লা','bloom_pulse':'ব্লুম পালস','rgb_split_pulse':'আরজিবি বিভাজন পালস','vhs_noise':'ভিএইচএস নয়েজ','crt_curve':'সিআরটি বক্রতা','film_burn':'ফিল্ম পোড়া','dust_scratches':'ধুলো ও আঁচড়','strobe':'স্ট্রোব','double_exposure':'ডাবল এক্সপোজার','kaleidoscope':'ক্যালিডোস্কোপ','mirror_tile':'আয়না টাইল','digital_rain':'ডিজিটাল বৃষ্টি','hud_overlay':'হাড ওভারলে','spotlight_sweep':'স্পটলাইট সুইপ','focus_spotlight':'ফোকাস স্পটলাইট','reflection_floor':'প্রতিফলন মেঝে','comic_halftone_pop':'কমিক হাফটোন পপ','ink_splatter':'কালির ছিটা','paper_cut_layers':'কাগজের স্তর','torn_paper_edge':'ছেঁড়া কাগজের কিনারা','tape_strips':'টেপের টুকরো','orbit_dots':'কক্ষপথের বিন্দু','confetti_cannon':'কনফেত্তি কামান','zoom_punch':'জুম পাঞ্চ','screen_shake_hit':'পর্দা কাঁপানো আঘাত','freeze_flash':'ফ্রিজ ফ্ল্যাশ','time_ramp':'সময়ের গতি বদল'};
 const FX_ALIAS={'বৃষ্টি':'rain','rain':'rain','তারা':'stars','stars':'stars','মেঘ':'clouds','clouds':'clouds','তুষার':'snow','snow':'snow','জোনাকি':'fireflies','আলো':'rays','rays':'rays','কুয়াশা':'mist','mist':'mist','ঢেউ':'waves','waves':'waves','ফানুস':'lanterns','lanterns':'lanterns','বজ্র':'lightning','lightning':'lightning','উল্কা':'shooting_stars','পাপড়ি':'petals','petals':'petals','বুদবুদ':'bubbles','bubbles':'bubbles','ধুলা':'dust','dust':'dust','ঝিলিক':'sparkles','sparkles':'sparkles','বোকেহ':'bokeh','bokeh':'bokeh','অঙ্গার':'embers','embers':'embers','তরঙ্গ':'ripples','ripples':'ripples','কনফেত্তি':'confetti','confetti':'confetti','গ্রেইন':'grain','grain':'grain','আভা':'glow','glow':'glow','ছটা':'light_leak','light_leak':'light_leak','জ্যামিতিক':'geometric','geometric':'geometric','ভিনিয়েট':'vignette_pulse','vignette_pulse':'vignette_pulse','shooting_stars':'shooting_stars','shooting star':'shooting_stars','মেরুপ্রভা':'aurora','aurora':'aurora','নীহারিকা':'nebula','nebula':'nebula','ছায়াপথ সর্পিল':'galaxy_spiral','galaxy_spiral':'galaxy_spiral','তারা-ক্ষেত্র ওয়ার্প':'starfield_warp','starfield_warp':'starfield_warp','উল্কাবৃষ্টি':'meteor_shower','meteor_shower':'meteor_shower','আতশবাজি':'fireworks','fireworks':'fireworks','ধোঁয়া':'smoke','smoke':'smoke','মাটির কুয়াশা':'fog_ground','fog_ground':'fog_ground','বালুর ঝড়':'sand_wind','sand_wind':'sand_wind','তাপ-কম্পন':'heat_haze','heat_haze':'heat_haze','জানালার আলো':'light_beams_window','light_beams_window':'light_beams_window','সূর্যের ঝলক':'sun_glints','sun_glints':'sun_glints','পানির আলোর জাল':'water_caustics','water_caustics':'water_caustics','উড়ন্ত পাখি':'birds_flying','birds_flying':'birds_flying','চাঁদের আভা':'moon_glow','moon_glow':'moon_glow','মোমের শিখা':'candle_flames','candle_flames':'candle_flames','জোনাকির পথ':'fireflies_trail','fireflies_trail':'fireflies_trail','তুষারঝড়':'snow_storm','snow_storm':'snow_storm','ঝরাপাতা':'falling_leaves','falling_leaves':'falling_leaves','ভাসমান জ্যামিতি':'floating_geometry','floating_geometry':'floating_geometry','আরবি লতার প্রবাহ':'arabesque_flow','arabesque_flow':'arabesque_flow','মুকরনাস নকশা':'muqarnas_pattern','muqarnas_pattern':'muqarnas_pattern','হাফটোন':'halftone','halftone':'halftone','কাগজের গঠন':'paper_texture','paper_texture':'paper_texture','ফিল্ম ঝিলিক':'film_flicker','film_flicker':'film_flicker','স্ক্যানলাইন':'scanlines','scanlines':'scanlines','বর্ণ-বিচ্যুতি':'chromatic_aberration','chromatic_aberration':'chromatic_aberration','লেন্স ফ্লেয়ার':'lens_flare','lens_flare':'lens_flare','রঙের পালস':'color_pulse','color_pulse':'color_pulse','গ্রেডিয়েন্ট পরিবর্তন':'gradient_shift','gradient_shift':'gradient_shift','কণার বিস্ফোরণ':'particles_burst','particles_burst':'particles_burst','গতির রেখা':'speed_lines','speed_lines':'speed_lines','টিল্ট ব্লার':'tilt_blur','tilt_blur':'tilt_blur','ঐশ্বরিক রশ্মি':'god_rays','god_rays':'god_rays','গ্রেডিয়েন্ট মেশ':'gradient_mesh','gradient_mesh':'gradient_mesh','তরল ব্লব':'liquid_blobs','liquid_blobs':'liquid_blobs','প্রবাহী রেখা':'flowing_lines','flowing_lines':'flowing_lines','ঢেউয়ের রেখা':'wave_lines','wave_lines':'wave_lines','কাচের প্যানেল':'glass_panels','glass_panels':'glass_panels','নিয়ন গ্রিড':'neon_grid','neon_grid':'neon_grid','রেট্রো সূর্য গ্রিড':'retro_sun_grid','retro_sun_grid':'retro_sun_grid','অ্যানামরফিক আলোর দাগ':'anamorphic_streaks','anamorphic_streaks':'anamorphic_streaks','লেন্সের ময়লা':'lens_dirt','lens_dirt':'lens_dirt','ব্লুম পালস':'bloom_pulse','bloom_pulse':'bloom_pulse','আরজিবি বিভাজন পালস':'rgb_split_pulse','rgb_split_pulse':'rgb_split_pulse','ভিএইচএস নয়েজ':'vhs_noise','vhs_noise':'vhs_noise','সিআরটি বক্রতা':'crt_curve','crt_curve':'crt_curve','ফিল্ম পোড়া':'film_burn','film_burn':'film_burn','ধুলো ও আঁচড়':'dust_scratches','dust_scratches':'dust_scratches','স্ট্রোব':'strobe','strobe':'strobe','ডাবল এক্সপোজার':'double_exposure','double_exposure':'double_exposure','ক্যালিডোস্কোপ':'kaleidoscope','kaleidoscope':'kaleidoscope','আয়না টাইল':'mirror_tile','mirror_tile':'mirror_tile','ডিজিটাল বৃষ্টি':'digital_rain','digital_rain':'digital_rain','হাড ওভারলে':'hud_overlay','hud_overlay':'hud_overlay','স্পটলাইট সুইপ':'spotlight_sweep','spotlight_sweep':'spotlight_sweep','ফোকাস স্পটলাইট':'focus_spotlight','focus_spotlight':'focus_spotlight','প্রতিফলন মেঝে':'reflection_floor','reflection_floor':'reflection_floor','কমিক হাফটোন পপ':'comic_halftone_pop','comic_halftone_pop':'comic_halftone_pop','কালির ছিটা':'ink_splatter','ink_splatter':'ink_splatter','কাগজের স্তর':'paper_cut_layers','paper_cut_layers':'paper_cut_layers','ছেঁড়া কাগজের কিনারা':'torn_paper_edge','torn_paper_edge':'torn_paper_edge','টেপের টুকরো':'tape_strips','tape_strips':'tape_strips','কক্ষপথের বিন্দু':'orbit_dots','orbit_dots':'orbit_dots','কনফেত্তি কামান':'confetti_cannon','confetti_cannon':'confetti_cannon','জুম পাঞ্চ':'zoom_punch','zoom_punch':'zoom_punch','পর্দা কাঁপানো আঘাত':'screen_shake_hit','screen_shake_hit':'screen_shake_hit','ফ্রিজ ফ্ল্যাশ':'freeze_flash','freeze_flash':'freeze_flash','সময়ের গতি বদল':'time_ramp','time_ramp':'time_ramp'};
-const EL_TYPES=['circle','ring','rect','line','star','crescent','text','counter','progress_bar','heart','star5','cloud','sun','mosque','lantern','arrow','check','banner','burst','ripple','speech_bubble','book','moon_full','dome','minaret','mihrab_arch','arch_window','kaaba_silhouette','madinah_dome_silhouette','tasbih','rehal','candle','hands_dua','prayer_beads_counter','ornament_divider','arabesque_border','ayah_frame','rub_el_hizb','qibla_compass','hilal_phase','prayer_clock','tree','palm_tree','mountain','bird','butterfly','flower','lightbulb','key','lock','hourglass','clock','compass','globe','path_road','bridge','door','ladder','scale','puzzle','gear','shield','target','quote_mark','underline_highlight','bracket','number_badge','subscribe_button','bell_icon','pie_chart','bar_chart','line_chart','timeline','checklist','vs_split','icon_grid','step_circles','comparison_table','percentage_ring','callout_circle','scribble_underline','curvy_arrow','sticker_label','lower_third_modern','news_ticker','big_number_reveal','rank_card','countdown_ring','stamp','thought_bubble','spark_cross','zoom_lens','dotted_path_trace','arrow_loop','question_mark','exclamation_mark','red_x','green_tick_badge','warning_triangle','loading_spinner','play_button','typing_dots','thumbs_up','trophy','medal','crown','rocket','fire_icon','lightning_bolt','magnifier','coin_stack','map_pin','world_dots_map','chat_messages','notification_popup','phone_frame','browser_window','laptop_frame','polaroid_frame','film_strip','split_screen_frame','stick_figure','face_smile','face_shock','face_think','face_cry'];
-const EL_LABEL={circle:'বৃত্ত',ring:'বলয়',rect:'আয়তক্ষেত্র',line:'রেখা',star:'আট-কোণা তারা',crescent:'চাঁদ',text:'লেখা',counter:'কাউন্টার',progress_bar:'প্রগ্রেস বার',heart:'হৃদয়',star5:'পাঁচ-কোণা তারা',cloud:'মেঘ',sun:'সূর্য',mosque:'মসজিদ',lantern:'ফানুস',arrow:'তীর',check:'টিক চিহ্ন',banner:'ব্যানার',burst:'বিস্ফোরণ তারা',ripple:'তরঙ্গ',speech_bubble:'কথার বুদবুদ',book:'বই',moon_full:'পূর্ণ চাঁদ',dome:'গম্বুজ',minaret:'মিনার',mihrab_arch:'মিহরাব খিলান',arch_window:'খিলান জানালা',kaaba_silhouette:'কাবার ছায়া',madinah_dome_silhouette:'মদিনার গম্বুজের ছায়া',tasbih:'তসবিহ',rehal:'রেহাল',candle:'মোমবাতি',hands_dua:'দুআর হাত',prayer_beads_counter:'তসবিহ কাউন্টার',ornament_divider:'অলংকরণ বিভাজক',arabesque_border:'আরবি লতার বর্ডার',ayah_frame:'আয়াতের ফ্রেম',rub_el_hizb:'রুব এল হিজব',qibla_compass:'কিবলা কম্পাস',hilal_phase:'চাঁদের পর্যায়',prayer_clock:'নামাজের ঘড়ি',tree:'গাছ',palm_tree:'খেজুর গাছ',mountain:'পাহাড়',bird:'পাখি',butterfly:'প্রজাপতি',flower:'ফুল',lightbulb:'বাল্ব',key:'চাবি',lock:'তালা',hourglass:'বালুঘড়ি',clock:'ঘড়ি',compass:'কম্পাস',globe:'গ্লোব',path_road:'পথ',bridge:'সেতু',door:'দরজা',ladder:'মই',scale:'দাঁড়িপাল্লা',puzzle:'ধাঁধা',gear:'গিয়ার',shield:'ঢাল',target:'লক্ষ্য',quote_mark:'উদ্ধৃতি চিহ্ন',underline_highlight:'আন্ডারলাইন হাইলাইট',bracket:'বন্ধনী',number_badge:'সংখ্যা ব্যাজ',subscribe_button:'সাবস্ক্রাইব বোতাম',bell_icon:'ঘণ্টা আইকন',pie_chart:'পাই চার্ট',bar_chart:'বার চার্ট',line_chart:'লাইন চার্ট',timeline:'সময়রেখা',checklist:'চেকলিস্ট',vs_split:'বনাম বিভাজন',icon_grid:'আইকন গ্রিড',step_circles:'ধাপের বৃত্ত',comparison_table:'তুলনা তালিকা',percentage_ring:'শতাংশের বৃত্ত','callout_circle':'কলআউট বৃত্ত','scribble_underline':'আঁকাবাঁকা আন্ডারলাইন','curvy_arrow':'বাঁকা তীর','sticker_label':'স্টিকার লেবেল','lower_third_modern':'আধুনিক লোয়ার থার্ড','news_ticker':'খবরের টিকার','big_number_reveal':'বড় সংখ্যা প্রকাশ','rank_card':'র‍্যাঙ্ক কার্ড','countdown_ring':'কাউন্টডাউন বলয়','stamp':'স্ট্যাম্প','thought_bubble':'চিন্তার বুদবুদ','spark_cross':'ঝিলিক ক্রস','zoom_lens':'জুম লেন্স','dotted_path_trace':'বিন্দু পথ','arrow_loop':'তীরের লুপ','question_mark':'প্রশ্নবোধক চিহ্ন','exclamation_mark':'বিস্ময় চিহ্ন','red_x':'লাল ক্রস','green_tick_badge':'সবুজ টিক ব্যাজ','warning_triangle':'সতর্কতা ত্রিভুজ','loading_spinner':'লোডিং স্পিনার','play_button':'প্লে বোতাম','typing_dots':'টাইপিং বিন্দু','thumbs_up':'থাম্বস আপ','trophy':'ট্রফি','medal':'পদক','crown':'মুকুট','rocket':'রকেট','fire_icon':'আগুনের আইকন','lightning_bolt':'বজ্রপাতের আইকন','magnifier':'ম্যাগনিফায়ার','coin_stack':'মুদ্রার স্তূপ','map_pin':'মানচিত্রের পিন','world_dots_map':'বিশ্বের বিন্দু মানচিত্র','chat_messages':'চ্যাট বার্তা','notification_popup':'নোটিফিকেশন পপআপ','phone_frame':'ফোনের ফ্রেম','browser_window':'ব্রাউজার উইন্ডো','laptop_frame':'ল্যাপটপ ফ্রেম','polaroid_frame':'পোলারয়েড ফ্রেম','film_strip':'ফিল্ম স্ট্রিপ','split_screen_frame':'বিভক্ত পর্দার ফ্রেম','stick_figure':'স্টিক ফিগার','face_smile':'হাসি মুখ','face_shock':'অবাক মুখ','face_think':'ভাবনা মুখ','face_cry':'কান্নার মুখ'};
+const EL_TYPES=['circle','ring','rect','line','star','crescent','text','counter','progress_bar','heart','star5','cloud','sun','mosque','lantern','arrow','check','banner','burst','ripple','speech_bubble','book','moon_full','dome','minaret','mihrab_arch','arch_window','kaaba_silhouette','madinah_dome_silhouette','tasbih','rehal','candle','hands_dua','prayer_beads_counter','ornament_divider','arabesque_border','ayah_frame','rub_el_hizb','qibla_compass','hilal_phase','prayer_clock','tree','palm_tree','mountain','bird','butterfly','flower','lightbulb','key','lock','hourglass','clock','compass','globe','path_road','bridge','door','ladder','scale','puzzle','gear','shield','target','quote_mark','underline_highlight','bracket','number_badge','subscribe_button','bell_icon','pie_chart','bar_chart','line_chart','timeline','checklist','vs_split','icon_grid','step_circles','comparison_table','percentage_ring','callout_circle','scribble_underline','curvy_arrow','sticker_label','lower_third_modern','news_ticker','big_number_reveal','rank_card','countdown_ring','stamp','thought_bubble','spark_cross','zoom_lens','dotted_path_trace','arrow_loop','question_mark','exclamation_mark','red_x','green_tick_badge','warning_triangle','loading_spinner','play_button','typing_dots','thumbs_up','trophy','medal','crown','rocket','fire_icon','lightning_bolt','magnifier','coin_stack','map_pin','world_dots_map','chat_messages','notification_popup','phone_frame','browser_window','laptop_frame','polaroid_frame','film_strip','split_screen_frame','stick_figure','face_smile','face_shock','face_think','face_cry','dots_counter'];
+const EL_LABEL={circle:'বৃত্ত',ring:'বলয়',rect:'আয়তক্ষেত্র',line:'রেখা',star:'আট-কোণা তারা',crescent:'চাঁদ',text:'লেখা',counter:'কাউন্টার',progress_bar:'প্রগ্রেস বার',heart:'হৃদয়',star5:'পাঁচ-কোণা তারা',cloud:'মেঘ',sun:'সূর্য',mosque:'মসজিদ',lantern:'ফানুস',arrow:'তীর',check:'টিক চিহ্ন',banner:'ব্যানার',burst:'বিস্ফোরণ তারা',ripple:'তরঙ্গ',speech_bubble:'কথার বুদবুদ',book:'বই',moon_full:'পূর্ণ চাঁদ',dome:'গম্বুজ',minaret:'মিনার',mihrab_arch:'মিহরাব খিলান',arch_window:'খিলান জানালা',kaaba_silhouette:'কাবার ছায়া',madinah_dome_silhouette:'মদিনার গম্বুজের ছায়া',tasbih:'তসবিহ',rehal:'রেহাল',candle:'মোমবাতি',hands_dua:'দুআর হাত',prayer_beads_counter:'তসবিহ কাউন্টার',ornament_divider:'অলংকরণ বিভাজক',arabesque_border:'আরবি লতার বর্ডার',ayah_frame:'আয়াতের ফ্রেম',rub_el_hizb:'রুব এল হিজব',qibla_compass:'কিবলা কম্পাস',hilal_phase:'চাঁদের পর্যায়',prayer_clock:'নামাজের ঘড়ি',tree:'গাছ',palm_tree:'খেজুর গাছ',mountain:'পাহাড়',bird:'পাখি',butterfly:'প্রজাপতি',flower:'ফুল',lightbulb:'বাল্ব',key:'চাবি',lock:'তালা',hourglass:'বালুঘড়ি',clock:'ঘড়ি',compass:'কম্পাস',globe:'গ্লোব',path_road:'পথ',bridge:'সেতু',door:'দরজা',ladder:'মই',scale:'দাঁড়িপাল্লা',puzzle:'ধাঁধা',gear:'গিয়ার',shield:'ঢাল',target:'লক্ষ্য',quote_mark:'উদ্ধৃতি চিহ্ন',underline_highlight:'আন্ডারলাইন হাইলাইট',bracket:'বন্ধনী',number_badge:'সংখ্যা ব্যাজ',subscribe_button:'সাবস্ক্রাইব বোতাম',bell_icon:'ঘণ্টা আইকন',pie_chart:'পাই চার্ট',bar_chart:'বার চার্ট',line_chart:'লাইন চার্ট',timeline:'সময়রেখা',checklist:'চেকলিস্ট',vs_split:'বনাম বিভাজন',icon_grid:'আইকন গ্রিড',step_circles:'ধাপের বৃত্ত',comparison_table:'তুলনা তালিকা',percentage_ring:'শতাংশের বৃত্ত','callout_circle':'কলআউট বৃত্ত','scribble_underline':'আঁকাবাঁকা আন্ডারলাইন','curvy_arrow':'বাঁকা তীর','sticker_label':'স্টিকার লেবেল','lower_third_modern':'আধুনিক লোয়ার থার্ড','news_ticker':'খবরের টিকার','big_number_reveal':'বড় সংখ্যা প্রকাশ','rank_card':'র‍্যাঙ্ক কার্ড','countdown_ring':'কাউন্টডাউন বলয়','stamp':'স্ট্যাম্প','thought_bubble':'চিন্তার বুদবুদ','spark_cross':'ঝিলিক ক্রস','zoom_lens':'জুম লেন্স','dotted_path_trace':'বিন্দু পথ','arrow_loop':'তীরের লুপ','question_mark':'প্রশ্নবোধক চিহ্ন','exclamation_mark':'বিস্ময় চিহ্ন','red_x':'লাল ক্রস','green_tick_badge':'সবুজ টিক ব্যাজ','warning_triangle':'সতর্কতা ত্রিভুজ','loading_spinner':'লোডিং স্পিনার','play_button':'প্লে বোতাম','typing_dots':'টাইপিং বিন্দু','thumbs_up':'থাম্বস আপ','trophy':'ট্রফি','medal':'পদক','crown':'মুকুট','rocket':'রকেট','fire_icon':'আগুনের আইকন','lightning_bolt':'বজ্রপাতের আইকন','magnifier':'ম্যাগনিফায়ার','coin_stack':'মুদ্রার স্তূপ','map_pin':'মানচিত্রের পিন','world_dots_map':'বিশ্বের বিন্দু মানচিত্র','chat_messages':'চ্যাট বার্তা','notification_popup':'নোটিফিকেশন পপআপ','phone_frame':'ফোনের ফ্রেম','browser_window':'ব্রাউজার উইন্ডো','laptop_frame':'ল্যাপটপ ফ্রেম','polaroid_frame':'পোলারয়েড ফ্রেম','film_strip':'ফিল্ম স্ট্রিপ','split_screen_frame':'বিভক্ত পর্দার ফ্রেম','stick_figure':'স্টিক ফিগার','face_smile':'হাসি মুখ','face_shock':'অবাক মুখ','face_think':'ভাবনা মুখ','face_cry':'কান্নার মুখ','dots_counter':'বিন্দু কাউন্টার'};
 const EL_ANIMS=['fade','pop','pulse','rotate','float','draw','slide_up','slide_down','slide_left','slide_right','bounce','shake','swing','blink','grow','none','elastic','spring','flip','spin_in','zoom_out_fade','glow_pulse','wobble','typewriter_reveal','wipe_left','wipe_right','stroke_draw','trace_outline','orbit','breathe','jelly','drop_in','scatter_in','assemble','overshoot_pop','squash_stretch','rubber_band','pendulum','stomp_in','slam_down','peel_in','tear_in','stack_in','cascade_in','morph_in','magnetic_snap','tilt_pop','zip_in','hand_drawn_boil','glow_trail','ping_pong_float'];
 const EL_ANIM_LABEL={fade:'ফেড',pop:'পপ',pulse:'পালস',rotate:'ঘূর্ণন',float:'ভাসা',draw:'আঁকা',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',bounce:'বাউন্স',shake:'কাঁপা',swing:'দোলা',blink:'ঝাপসা',grow:'বড় হওয়া',none:'কিছু না',elastic:'স্থিতিস্থাপক',spring:'স্প্রিং',flip:'উল্টানো',spin_in:'ঘুরে আসা',zoom_out_fade:'জুম-আউট ফেড',glow_pulse:'আভার পালস',wobble:'দোলা',typewriter_reveal:'টাইপরাইটার প্রকাশ',wipe_left:'বামে ওয়াইপ',wipe_right:'ডানে ওয়াইপ',stroke_draw:'স্ট্রোক আঁকা',trace_outline:'আউটলাইন ট্রেস',orbit:'কক্ষপথ',breathe:'শ্বাস',jelly:'জেলি',drop_in:'পড়ে আসা',scatter_in:'ছড়িয়ে আসা',assemble:'জোড়া লাগা','overshoot_pop':'ওভারশুট পপ','squash_stretch':'চাপা-টানা','rubber_band':'রাবার ব্যান্ড','pendulum':'দোলক','stomp_in':'পা ফেলে আসা','slam_down':'ধাক্কা দিয়ে নামা','peel_in':'খোসা ছাড়িয়ে আসা','tear_in':'ছিঁড়ে আসা','stack_in':'স্তূপ হয়ে আসা','cascade_in':'ঝরনার মতো আসা','morph_in':'রূপ বদলে আসা','magnetic_snap':'চুম্বকের মতো লাগা','tilt_pop':'হেলে পপ','zip_in':'জিপ করে আসা','hand_drawn_boil':'হাতে আঁকা কাঁপুনি','glow_trail':'আভার লেজ','ping_pong_float':'পিং-পং ভাসা'};
-const TEXT_ANIMS=['fade_up','fade','slide_up','slide_down','pop','bounce','zoom_in','blur_in','pulse','typewriter','word_by_word','rise_letters','wave','stagger_lines','none','glow_text','gradient_text','outline_draw','split_reveal','mask_reveal','calligraphy_reveal','flip','shake_text','glitch_text','highlight_sweep','underline_draw','karaoke','letter_spacing_expand','blur_out','fade_scale','curve_text','count_up_text','shine_sweep','hormozi_pop','caption_bounce','text_slam','stamp_text','sticker_text','neon_flicker','text_scramble','odometer_roll','split_flap','redact_reveal','highlighter_marker','caret_type','elastic_stretch','text_slices','marquee_loop','liquid_morph_text','extrude_3d_text','spotlight_text','word_slam_stack'];
-const TEXT_ANIM_LABEL={fade_up:'উপরে উঠে আসা',fade:'ফেড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',pop:'পপ',bounce:'বাউন্স',zoom_in:'জুম-ইন',blur_in:'ঝাপসা থেকে পরিষ্কার',pulse:'পালস',typewriter:'টাইপরাইটার',word_by_word:'শব্দে শব্দে',rise_letters:'অক্ষরে অক্ষরে ওঠা',wave:'তরঙ্গ',stagger_lines:'লাইনে লাইনে',none:'কিছু না',glow_text:'জ্বলজ্বলে লেখা',gradient_text:'গ্রেডিয়েন্ট লেখা',outline_draw:'আউটলাইন আঁকা',split_reveal:'দুভাগে প্রকাশ',mask_reveal:'মাস্ক প্রকাশ',calligraphy_reveal:'ক্যালিগ্রাফি প্রকাশ',flip:'উল্টানো',shake_text:'কাঁপা লেখা',glitch_text:'গ্লিচ লেখা',highlight_sweep:'হাইলাইট সোয়াইপ',underline_draw:'আন্ডারলাইন আঁকা',karaoke:'কারাওকে',letter_spacing_expand:'অক্ষর ব্যবধান',blur_out:'ঝাপসা হয়ে মিলিয়ে যাওয়া',fade_scale:'ফেড স্কেল',curve_text:'বাঁকা লেখা',count_up_text:'গুনতি লেখা',shine_sweep:'চকচকে সোয়াইপ','hormozi_pop':'হরমোজি পপ','caption_bounce':'ক্যাপশন বাউন্স','text_slam':'লেখা ধাক্কা','stamp_text':'স্ট্যাম্প লেখা','sticker_text':'স্টিকার লেখা','neon_flicker':'নিয়ন ঝিলিক','text_scramble':'লেখা এলোমেলো','odometer_roll':'ওডোমিটার রোল','split_flap':'স্প্লিট ফ্ল্যাপ','redact_reveal':'ঢাকা খুলে প্রকাশ','highlighter_marker':'হাইলাইটার মার্কার','caret_type':'কারেট টাইপ','elastic_stretch':'স্থিতিস্থাপক টান','text_slices':'লেখার টুকরো','marquee_loop':'মার্কি লুপ','liquid_morph_text':'তরল রূপ লেখা','extrude_3d_text':'3D এক্সট্রুড লেখা','spotlight_text':'স্পটলাইট লেখা','word_slam_stack':'শব্দ ধাক্কা স্তূপ'};
-const TRANSITIONS=['fade','dissolve','slide_left','slide_right','slide_up','slide_down','zoom','wipe','iris','flash','blinds','spin','glitch','cut','page_turn','curtain','ink_drop','light_sweep','circle_wipe_out','zoom_blur','shutter','pixelate','ripple_distort','push','radial_wipe','split_horizontal','split_vertical','smoke_reveal','whip_pan','star_iris','arch_reveal','cube_turn','luma_fade','liquid_morph','shape_morph_wipe','zoom_through','match_cut_circle','swipe_blur','speed_ramp_cut','strobe_flash','rgb_split_cut','film_burn_wipe','paper_tear','sticker_peel','fold_over','flip_3d','glass_shatter','doodle_wipe','brush_stroke_wipe','shape_stack','elastic_push','element_zoom_fill','big_word_wipe','countdown_cut','cartoon_pop_burst','camera_flash','vhs_rewind','tv_static_change','page_peel','hyperlapse_zoom'];
-const TR_LABEL={fade:'ফেড',dissolve:'ক্রস-ডিসলভ',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',zoom:'জুম',wipe:'ওয়াইপ',iris:'আইরিস',flash:'ফ্ল্যাশ',blinds:'ব্লাইন্ডস',spin:'ঘূর্ণন',glitch:'গ্লিচ',cut:'কাট',page_turn:'পাতা ওল্টানো',curtain:'পর্দা',ink_drop:'কালির ফোঁটা',light_sweep:'আলোর সোয়াইপ',circle_wipe_out:'বৃত্ত মুছে যাওয়া',zoom_blur:'জুম ব্লার',shutter:'শাটার',pixelate:'পিক্সেল',ripple_distort:'তরঙ্গ বিকৃতি',push:'ঠেলা',radial_wipe:'রেডিয়াল ওয়াইপ',split_horizontal:'আড়াআড়ি বিভাজন',split_vertical:'খাড়া বিভাজন',smoke_reveal:'ধোঁয়া প্রকাশ',whip_pan:'দ্রুত প্যান',star_iris:'তারকা আইরিস',arch_reveal:'খিলান প্রকাশ',cube_turn:'ঘনক ঘূর্ণন',luma_fade:'লুমা ফেড','liquid_morph':'তরল রূপান্তর','shape_morph_wipe':'আকৃতি রূপান্তর ওয়াইপ','zoom_through':'জুম-থ্রু','match_cut_circle':'ম্যাচ কাট বৃত্ত','swipe_blur':'সোয়াইপ ব্লার','speed_ramp_cut':'স্পিড র‍্যাম্প কাট','strobe_flash':'স্ট্রোব ফ্ল্যাশ','rgb_split_cut':'আরজিবি বিভাজন কাট','film_burn_wipe':'ফিল্ম পোড়া ওয়াইপ','paper_tear':'কাগজ ছেঁড়া','sticker_peel':'স্টিকার খোসা','fold_over':'ভাঁজ','flip_3d':'3D ফ্লিপ','glass_shatter':'কাচ ভাঙা','doodle_wipe':'ডুডল ওয়াইপ','brush_stroke_wipe':'ব্রাশ স্ট্রোক ওয়াইপ','shape_stack':'আকৃতি স্তূপ','elastic_push':'ইলাস্টিক ঠেলা','element_zoom_fill':'এলিমেন্ট জুম ভরাট','big_word_wipe':'বড় শব্দ ওয়াইপ','countdown_cut':'কাউন্টডাউন কাট','cartoon_pop_burst':'কার্টুন পপ বিস্ফোরণ','camera_flash':'ক্যামেরা ফ্ল্যাশ','vhs_rewind':'ভিএইচএস রিওয়াইন্ড','tv_static_change':'টিভি স্ট্যাটিক বদল','page_peel':'পাতা খোসা','hyperlapse_zoom':'হাইপারল্যাপস জুম'};
+const TEXT_ANIMS=['fade_up','fade','slide_up','slide_down','pop','bounce','zoom_in','blur_in','pulse','typewriter','word_by_word','rise_letters','wave','stagger_lines','none','glow_text','gradient_text','outline_draw','split_reveal','mask_reveal','calligraphy_reveal','flip','shake_text','glitch_text','highlight_sweep','underline_draw','karaoke','letter_spacing_expand','blur_out','fade_scale','curve_text','count_up_text','shine_sweep','hormozi_pop','caption_bounce','text_slam','stamp_text','sticker_text','neon_flicker','text_scramble','odometer_roll','split_flap','redact_reveal','highlighter_marker','caret_type','elastic_stretch','text_slices','marquee_loop','liquid_morph_text','extrude_3d_text','spotlight_text','word_slam_stack','slide_right','slide_right_bounce','title_in_out'];
+const TEXT_ANIM_LABEL={fade_up:'উপরে উঠে আসা',fade:'ফেড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',pop:'পপ',bounce:'বাউন্স',zoom_in:'জুম-ইন',blur_in:'ঝাপসা থেকে পরিষ্কার',pulse:'পালস',typewriter:'টাইপরাইটার',word_by_word:'শব্দে শব্দে',rise_letters:'অক্ষরে অক্ষরে ওঠা',wave:'তরঙ্গ',stagger_lines:'লাইনে লাইনে',none:'কিছু না',glow_text:'জ্বলজ্বলে লেখা',gradient_text:'গ্রেডিয়েন্ট লেখা',outline_draw:'আউটলাইন আঁকা',split_reveal:'দুভাগে প্রকাশ',mask_reveal:'মাস্ক প্রকাশ',calligraphy_reveal:'ক্যালিগ্রাফি প্রকাশ',flip:'উল্টানো',shake_text:'কাঁপা লেখা',glitch_text:'গ্লিচ লেখা',highlight_sweep:'হাইলাইট সোয়াইপ',underline_draw:'আন্ডারলাইন আঁকা',karaoke:'কারাওকে',letter_spacing_expand:'অক্ষর ব্যবধান',blur_out:'ঝাপসা হয়ে মিলিয়ে যাওয়া',fade_scale:'ফেড স্কেল',curve_text:'বাঁকা লেখা',count_up_text:'গুনতি লেখা',shine_sweep:'চকচকে সোয়াইপ','hormozi_pop':'হরমোজি পপ','caption_bounce':'ক্যাপশন বাউন্স','text_slam':'লেখা ধাক্কা','stamp_text':'স্ট্যাম্প লেখা','sticker_text':'স্টিকার লেখা','neon_flicker':'নিয়ন ঝিলিক','text_scramble':'লেখা এলোমেলো','odometer_roll':'ওডোমিটার রোল','split_flap':'স্প্লিট ফ্ল্যাপ','redact_reveal':'ঢাকা খুলে প্রকাশ','highlighter_marker':'হাইলাইটার মার্কার','caret_type':'কারেট টাইপ','elastic_stretch':'স্থিতিস্থাপক টান','text_slices':'লেখার টুকরো','marquee_loop':'মার্কি লুপ','liquid_morph_text':'তরল রূপ লেখা','extrude_3d_text':'3D এক্সট্রুড লেখা','spotlight_text':'স্পটলাইট লেখা','word_slam_stack':'শব্দ ধাক্কা স্তূপ','slide_right':'ডান থেকে স্লাইড','slide_right_bounce':'ডান থেকে স্লাইড + বাউন্স','title_in_out':'শিরোনাম ঢোকা-বেরোনো'};
+/* ================= v10 item 6: video style rules (§17, VIDEO-STYLE-RULES.md) =================
+   Topic palettes: bg = background, text = main text, accent, surface = secondary surface.
+   DEDUPE CHECK 2026-12-04: v3 LOOKS are colour-grade overlays (rgba tints in drawBg), not
+   palettes — none of these 40 hex codes existed as a palette. Three of the codes
+   (the education bg/surface and the story text code) already occur in the file as
+   FX gradient defaults, not as palettes, so they are NOT duplicates of any palette
+   entry; each palette id occurs exactly once. Two codes are legitimately shared
+   between two palettes each (tech bg = education text; religious text = story bg),
+   as the rules themselves specify — shared VALUES, not duplicated entries. */
+const STYLE_PALETTES=[
+ {id:'tech',name:'টেক / ব্যবসা / নিউজ / ফিনান্স',bg:'#0F172A',text:'#F1F5F9',accent:'#38BDF8',surface:'#1E293B'},
+ {id:'religious',name:'ধর্মীয় / প্রকৃতি / শান্ত / স্বাস্থ্য',bg:'#0B1F1A',text:'#F5F1E6',accent:'#D4AF5A',surface:'#1F6F5C'},
+ {id:'motivation',name:'মোটিভেশন / খেলাধুলা / এনার্জি / ফিটনেস',bg:'#18181B',text:'#F4F4F5',accent:'#FB923C',surface:'#27272A'},
+ {id:'creative',name:'ক্রিয়েটিভ / প্রিমিয়াম / বিনোদন / মিউজিক',bg:'#1E1B4B',text:'#EEF2FF',accent:'#FBBF24',surface:'#312E81'},
+ {id:'emotional',name:'আবেগী / ইতিহাস / উৎসব / স্মরণ',bg:'#450A0A',text:'#FEF2F2',accent:'#FCD34D',surface:'#7F1D1D'},
+ {id:'food',name:'ফুড / ট্রাভেল / লাইফস্টাইল (আধুনিক)',bg:'#0B2B33',text:'#F0FAF9',accent:'#FF8A6B',surface:'#14525E'},
+ {id:'education',name:'শিক্ষা / কিডস / এক্সপ্লেইনার (হালকা)',bg:'#F8FAFC',text:'#0F172A',accent:'#1D4ED8',surface:'#E2E8F0'},
+ {id:'story',name:'গল্প / ব্লগ / লাইফস্টাইল (উষ্ণ হালকা)',bg:'#F5F1E6',text:'#1F2937',accent:'#9A3412',surface:'#E7DFCB'},
+ {id:'health',name:'স্বাস্থ্য / বিউটি / ফ্রেশ (হালকা)',bg:'#ECFDF5',text:'#064E3B',accent:'#047857',surface:'#D1FAE5'},
+ {id:'ads',name:'বিজ্ঞাপন / সেল / নজর কাড়া',bg:'#FACC15',text:'#111827',accent:'#1E3A8A',surface:'#FDE68A'}];
+function paletteOf(id){id=String(id||'').trim().toLowerCase();return STYLE_PALETTES.find(p=>p.id===id)||null}
+/* Subtitle styles (§17 step 5). The TOPIC MAPPING lives in the AI prompt — the renderer
+   never guesses a style from the topic text; the AI writes captions.style. Absent = the
+   old caption rendering exactly. */
+const CAPTION_STYLES=['word_highlight','soft_slide_up','caption_box'];
+const CAPTION_STYLE_LABEL={word_highlight:'শব্দ-হাইলাইট',soft_slide_up:'নরম স্লাইড-আপ',caption_box:'ক্যাপশন বক্স'};
+function captionStyleOf(){const st=S&&S.captions&&S.captions.style;return CAPTION_STYLES.includes(st)?st:null}
+/* Safe zones (§17 step 6). 9:16 -> 900x1400 middle box (top 220px, bottom 420px clear — the
+   stricter of reels/TikTok); 16:9 -> 5% margin on all sides (54px at 1080 height).
+   1:1 is not in the rules; 5% is used, same as 16:9. */
+function safeZoneBox(W,H){const a=S&&S.project&&S.project.aspect_ratio;if(a==='9:16')return{x0:(W-900)/2,y0:220,x1:(W+900)/2,y1:H-420};return{x0:W*.05,y0:H*.05,x1:W*.95,y1:H*.95}}
+/* Opt-in flag: project.style_rules=true (set by the AI prompt for new scripts).
+   Absent = old behaviour exactly — old JSON is never moved into the safe zone. */
+function styleRulesOn(){return!!(S&&S.project&&S.project.style_rules)}
+/* "Footage" in this app = a scene image background (imgs[]) or any FX effect; a plain
+   gradient background needs no overlay. Styles 1/2 draw a gradient band under the text
+   only when this is true (§17 step 5). */
+function captionNeedsOverlay(s){return!!(typeof imgs!=='undefined'&&imgs&&imgs[s.id])||((s.effects||[]).length>0)}
+/* Set the alpha of an rgba() or #rrggbb color string (caption_box: 70-80% opacity). */
+function withAlpha(color,a){
+  const c=resolveColor(color,null);if(!c)return null;
+  let m=c.match(/^rgba?\(([^)]+)\)$/);
+  if(m){const p=m[1].split(',').map(x=>+x.trim());return 'rgba('+p[0]+','+p[1]+','+p[2]+','+a+')'}
+  m=c.match(/^#([0-9a-f]{6})$/i);
+  if(m){const n=parseInt(m[1],16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
+  return c;
+}
+const TRANSITIONS=['fade','dissolve','slide_left','slide_right','slide_up','slide_down','zoom','wipe','iris','flash','blinds','spin','glitch','cut','page_turn','curtain','ink_drop','light_sweep','circle_wipe_out','zoom_blur','shutter','pixelate','ripple_distort','push','radial_wipe','split_horizontal','split_vertical','smoke_reveal','whip_pan','star_iris','arch_reveal','cube_turn','luma_fade','liquid_morph','shape_morph_wipe','zoom_through','match_cut_circle','swipe_blur','speed_ramp_cut','strobe_flash','rgb_split_cut','film_burn_wipe','paper_tear','sticker_peel','fold_over','flip_3d','glass_shatter','doodle_wipe','brush_stroke_wipe','shape_stack','elastic_push','element_zoom_fill','big_word_wipe','countdown_cut','cartoon_pop_burst','camera_flash','vhs_rewind','tv_static_change','page_peel','hyperlapse_zoom','pattern_dissolve'];
+const TR_LABEL={fade:'ফেড',dissolve:'ক্রস-ডিসলভ',slide_left:'বামে স্লাইড',slide_right:'ডানে স্লাইড',slide_up:'উপরে স্লাইড',slide_down:'নিচে স্লাইড',zoom:'জুম',wipe:'ওয়াইপ',iris:'আইরিস',flash:'ফ্ল্যাশ',blinds:'ব্লাইন্ডস',spin:'ঘূর্ণন',glitch:'গ্লিচ',cut:'কাট',page_turn:'পাতা ওল্টানো',curtain:'পর্দা',ink_drop:'কালির ফোঁটা',light_sweep:'আলোর সোয়াইপ',circle_wipe_out:'বৃত্ত মুছে যাওয়া',zoom_blur:'জুম ব্লার',shutter:'শাটার',pixelate:'পিক্সেল',ripple_distort:'তরঙ্গ বিকৃতি',push:'ঠেলা',radial_wipe:'রেডিয়াল ওয়াইপ',split_horizontal:'আড়াআড়ি বিভাজন',split_vertical:'খাড়া বিভাজন',smoke_reveal:'ধোঁয়া প্রকাশ',whip_pan:'দ্রুত প্যান',star_iris:'তারকা আইরিস',arch_reveal:'খিলান প্রকাশ',cube_turn:'ঘনক ঘূর্ণন',luma_fade:'লুমা ফেড','liquid_morph':'তরল রূপান্তর','shape_morph_wipe':'আকৃতি রূপান্তর ওয়াইপ','zoom_through':'জুম-থ্রু','match_cut_circle':'ম্যাচ কাট বৃত্ত','swipe_blur':'সোয়াইপ ব্লার','speed_ramp_cut':'স্পিড র‍্যাম্প কাট','strobe_flash':'স্ট্রোব ফ্ল্যাশ','rgb_split_cut':'আরজিবি বিভাজন কাট','film_burn_wipe':'ফিল্ম পোড়া ওয়াইপ','paper_tear':'কাগজ ছেঁড়া','sticker_peel':'স্টিকার খোসা','fold_over':'ভাঁজ','flip_3d':'3D ফ্লিপ','glass_shatter':'কাচ ভাঙা','doodle_wipe':'ডুডল ওয়াইপ','brush_stroke_wipe':'ব্রাশ স্ট্রোক ওয়াইপ','shape_stack':'আকৃতি স্তূপ','elastic_push':'ইলাস্টিক ঠেলা','element_zoom_fill':'এলিমেন্ট জুম ভরাট','big_word_wipe':'বড় শব্দ ওয়াইপ','countdown_cut':'কাউন্টডাউন কাট','cartoon_pop_burst':'কার্টুন পপ বিস্ফোরণ','camera_flash':'ক্যামেরা ফ্ল্যাশ','vhs_rewind':'ভিএইচএস রিওয়াইন্ড','tv_static_change':'টিভি স্ট্যাটিক বদল','page_peel':'পাতা খোসা','hyperlapse_zoom':'হাইপারল্যাপস জুম','pattern_dissolve':'প্যাটার্ন ডিজলভ'};
 const CAMERAS=['zoom_in','zoom_out','pan_left_to_right','pan_right_to_left','tilt_up','tilt_down','static','ken_burns','parallax','orbit_slow','push_in_fast','crash_zoom','drift','roll','handheld','rack_focus','dolly_zoom','tilt_shift','speed_ramp','punch_in','jump_cut_zoom','whip_zoom','slow_mo_push','floating_3d','dutch_angle','stutter','bounce_zoom_beat','reverse_motion'];
 const CAM_LABEL={zoom_in:'ধীরে জুম-ইন',zoom_out:'ধীরে পুল-ব্যাক',pan_left_to_right:'স্লো প্যান বাম থেকে ডানে',pan_right_to_left:'স্লো প্যান ডান থেকে বামে',tilt_up:'উপরে টিল্ট',tilt_down:'নিচে টিল্ট',static:'স্থির শট',ken_burns:'কেন বার্নস',parallax:'প্যারালাক্স',orbit_slow:'ধীর কক্ষপথ',push_in_fast:'দ্রুত পুশ-ইন',crash_zoom:'ক্র্যাশ জুম',drift:'ভেসে যাওয়া',roll:'রোল',handheld:'হাতে ধরা',rack_focus:'র‍্যাক ফোকাস',dolly_zoom:'ডলি জুম',tilt_shift:'টিল্ট শিফট','speed_ramp':'স্পিড র‍্যাম্প','punch_in':'পাঞ্চ-ইন','jump_cut_zoom':'জাম্প-কাট জুম','whip_zoom':'হুইপ জুম','slow_mo_push':'স্লো-মো পুশ','floating_3d':'ভাসমান 3D','dutch_angle':'ডাচ অ্যাঙ্গেল','stutter':'স্টাটার','bounce_zoom_beat':'বাউন্স জুম বিট','reverse_motion':'রিভার্স মোশন'};
 const SFX_TYPES=['whoosh','whoosh_soft','ding','chime','bell','drop','water','wind','birds','rain','thunder','heartbeat','tick','pop','impact','riser','sparkle','page_flip','splash','fire','success','glitch','zap','bubble','magic','swoosh_up','swoosh_down','camera_shutter','click','key_type','paper_rustle','clock_tick','clock_chime','door_open','footsteps','crowd_murmur','water_drip','stream','ocean_waves','crickets','owl','wind_chime','singing_bowl','gong','reverse_swell','stinger','notification','coin','error_buzz','applause','heartbeat_fast','breath','rumble','sparkle_long','whoosh_fast','vine_boom','bruh_tone','record_scratch','airhorn','boing','spring_boing','slide_whistle_up','slide_whistle_down','cartoon_slip','cartoon_bonk','cartoon_run','squeak_toy','clown_horn','fail_womp','sad_trombone','dun_dun_dun','rimshot','censor_beep','tape_stop','record_rewind','balloon_pop','cork_pop','glass_break','slap_whack','punch_hit','ufo_wobble','laser_pew','level_up','power_up','game_over','ka_ching','awkward_crickets','orchestral_hit','braam','sub_drop','bass_drop','pitch_dive','suspense_sting','dramatic_hit','zip_zoom','sword_swish','camera_flash_click','ui_pop','ui_swipe','toggle_switch','typing_burst','custom'];
@@ -1540,61 +1626,76 @@ function star5Path(x,y,r){
   ctx.closePath();
 }
 const easeOutBack=p=>{p=clamp(p,0,1);return 1+2.70158*Math.pow(p-1,3)+1.70158*Math.pow(p-1,2)};
+/* v10 item 2 (§16): easing field — linear / ease-in / ease-out / ease-in-out / back-out (+ aliases).
+   Returns null for an unknown name (ensure() warns and drops it); null easing = old ease() behavior. */
+function easingFn(v){
+  const n=String(v==null?'':v).toLowerCase().replace(/[-_\s]+/g,'');
+  if(n==='linear')return p=>clamp(p,0,1);
+  if(n==='easein'||n==='in')return p=>{p=clamp(p,0,1);return p*p};
+  if(n==='easeout'||n==='out')return p=>{p=clamp(p,0,1);return 1-(1-p)*(1-p)};
+  if(n==='easeinout'||n==='inout')return p=>ease(p);
+  if(n==='backout'||n==='back'||n==='easeoutback')return easeOutBack;
+  return null;
+}
+function ezProg(raw,ezName){const p=clamp(raw,0,1);const f=easingFn(ezName);return f?f(p):ease(p)}
 function elAnim(el,e,u){
   /* e = seconds since element start. Returns {sc, rot, dx, dy, al, draw} */
   const o={sc:1,rot:0,dx:0,dy:0,al:1,draw:1,sx:1,sy:1,sb:1};
   const a=el.animation||'fade';
-  if(a==='fade'){o.al=ease(e/.6)}
-  else if(a==='pop'){o.sc=.4+.6*easeOutBack(e/.5);o.al=ease(e/.3)}
+  const _ez=easingFn(el.easing); /* v10 item 2: easing field — null = old ease() exactly */
+  const ez=r=>_ez?_ez(clamp(r,0,1)):ease(r);
+  const ezC=r=>_ez?_ez(clamp(r,0,1)):clamp(r,0,1); /* linear reveal progress (draw/wipe/clip) */
+  if(a==='fade'){o.al=ez(e/.6)}
+  else if(a==='pop'){o.sc=.4+.6*easeOutBack(e/.5);o.al=ez(e/.3)}
   else if(a==='pulse'){o.sc=1+.06*Math.sin(e*4)}
   else if(a==='rotate'){o.rot=e*.8}
   else if(a==='float'){o.dy=-8*u*Math.sin(e*1.8)}
-  else if(a==='draw'){o.draw=clamp(e/1.2,0,1)}
-  else if(a==='slide_up'){o.dy=(1-ease(e/.6))*60*u;o.al=ease(e/.4)}
-  else if(a==='slide_down'){o.dy=-(1-ease(e/.6))*60*u;o.al=ease(e/.4)}
-  else if(a==='slide_left'){o.dx=(1-ease(e/.6))*60*u;o.al=ease(e/.4)}
-  else if(a==='slide_right'){o.dx=-(1-ease(e/.6))*60*u;o.al=ease(e/.4)}
-  else if(a==='bounce'){o.dy=-Math.abs(Math.sin(e*5.5))*(1-clamp(e/1.1,0,1))*26*u;o.al=ease(e/.25)}
+  else if(a==='draw'){o.draw=ezC(e/1.2)}
+  else if(a==='slide_up'){o.dy=(1-ez(e/.6))*60*u;o.al=ez(e/.4)}
+  else if(a==='slide_down'){o.dy=-(1-ez(e/.6))*60*u;o.al=ez(e/.4)}
+  else if(a==='slide_left'){o.dx=(1-ez(e/.6))*60*u;o.al=ez(e/.4)}
+  else if(a==='slide_right'){o.dx=-(1-ez(e/.6))*60*u;o.al=ez(e/.4)}
+  else if(a==='bounce'){o.dy=-Math.abs(Math.sin(e*5.5))*(1-clamp(e/1.1,0,1))*26*u;o.al=ez(e/.25)}
   else if(a==='shake'){o.dx=Math.sin(e*30)*3*u*Math.max(0,1-e/.8)}
   else if(a==='swing'){o.rot=.25*Math.sin(e*2.2)}
   else if(a==='blink'){o.al=Math.sin(e*6)>0?1:.15}
-  else if(a==='grow'){o.sc=ease(e/.8)}
+  else if(a==='grow'){o.sc=ez(e/.8)}
   /* v3: element animations (§14.3) */
-  else if(a==='elastic'){o.sc=1+.35*Math.sin(e*9)*Math.exp(-e*2.2);o.al=ease(e/.3)}
-  else if(a==='spring'){o.sc=1+.25*Math.sin(e*12)*Math.exp(-e*2);o.al=ease(e/.3)}
-  else if(a==='flip'){o.sx=Math.cos(clamp(e/1.6,0,1)*Math.PI*2);o.al=ease(e/.3)}
-  else if(a==='spin_in'){const pp=clamp(e/.8,0,1);o.rot=pp*Math.PI*2;o.sc=.4+.6*pp;o.al=ease(e/.3)}
-  else if(a==='zoom_out_fade'){const pp=ease(e/.7);o.sc=1.6-.6*pp;o.al=1-.3*pp}
+  else if(a==='elastic'){o.sc=1+.35*Math.sin(e*9)*Math.exp(-e*2.2);o.al=ez(e/.3)}
+  else if(a==='spring'){o.sc=1+.25*Math.sin(e*12)*Math.exp(-e*2);o.al=ez(e/.3)}
+  else if(a==='flip'){o.sx=Math.cos(clamp(e/1.6,0,1)*Math.PI*2);o.al=ez(e/.3)}
+  else if(a==='spin_in'){const pp=ezC(e/.8);o.rot=pp*Math.PI*2;o.sc=.4+.6*pp;o.al=ez(e/.3)}
+  else if(a==='zoom_out_fade'){const pp=ez(e/.7);o.sc=1.6-.6*pp;o.al=1-.3*pp}
   else if(a==='glow_pulse'){o.sb=1+.8*Math.abs(Math.sin(e*4))}
   else if(a==='wobble'){o.rot=.07*Math.sin(e*14)*Math.max(0,1-e/1)}
   else if(a==='typewriter_reveal'){o.draw=clamp(e/1.5,0,1)}
-  else if(a==='wipe_left'){const pp=clamp(e/.8,0,1);o.clip={x0:-1,y0:-1,w:2*pp,h:2}}
-  else if(a==='wipe_right'){const pp=clamp(e/.8,0,1);o.clip={x0:1-2*pp,y0:-1,w:2*pp,h:2}}
-  else if(a==='stroke_draw'){o.draw=clamp(e/1.2,0,1)}
-  else if(a==='trace_outline'){o.draw=clamp(e/1.2,0,1);o.trace=1}
+  else if(a==='wipe_left'){const pp=ezC(e/.8);o.clip={x0:-1,y0:-1,w:2*pp,h:2}}
+  else if(a==='wipe_right'){const pp=ezC(e/.8);o.clip={x0:1-2*pp,y0:-1,w:2*pp,h:2}}
+  else if(a==='stroke_draw'){o.draw=ezC(e/1.2)}
+  else if(a==='trace_outline'){o.draw=ezC(e/1.2);o.trace=1}
   else if(a==='orbit'){o.dx=Math.cos(e*1.2)*30*u;o.dy=Math.sin(e*1.2)*30*u}
   else if(a==='breathe'){o.sc=1+.03*Math.sin(e*1.5)}
-  else if(a==='jelly'){const w=Math.sin(e*6)*Math.exp(-e*2);o.sx=1+.12*w;o.sy=1-.12*w;o.al=ease(e/.3)}
-  else if(a==='drop_in'){const pp=ease(e/.5);o.dy=-(1-pp)*(1-pp)*140*u+Math.abs(Math.sin(Math.max(0,e-.5)*8))*14*u*Math.max(0,1-(e-.5)/.7);o.al=ease(e/.3)}
-  else if(a==='scatter_in'){o.sc=.4+.6*easeOutBack(e/.5);o.rot=.2*Math.sin(e*5)*(1-ease(e/.6));o.al=ease(e/.3)}
-  else if(a==='assemble'){o.sc=.4+.6*easeOutBack(e/.5);o.rot=.2*Math.sin(e*5)*(1-ease(e/.6));o.al=ease(e/.3)}
+  else if(a==='jelly'){const w=Math.sin(e*6)*Math.exp(-e*2);o.sx=1+.12*w;o.sy=1-.12*w;o.al=ez(e/.3)}
+  else if(a==='drop_in'){const pp=ez(e/.5);o.dy=-(1-pp)*(1-pp)*140*u+Math.abs(Math.sin(Math.max(0,e-.5)*8))*14*u*Math.max(0,1-(e-.5)/.7);o.al=ez(e/.3)}
+  else if(a==='scatter_in'){o.sc=.4+.6*easeOutBack(e/.5);o.rot=.2*Math.sin(e*5)*(1-ez(e/.6));o.al=ez(e/.3)}
+  else if(a==='assemble'){o.sc=.4+.6*easeOutBack(e/.5);o.rot=.2*Math.sin(e*5)*(1-ez(e/.6));o.al=ez(e/.3)}
   /* v4: element animations (§15.3) — first 10 are in the source §15.3 list;
      the remaining 7 (morph_in … ping_pong_float) come from the complete catalog
      list (the middle of §15.3 was cut off in chat, see V4-EXTENSION-SOURCE.md) */
-  else if(a==='overshoot_pop'){o.sc=easeOutBack(e/.5);o.al=ease(e/.3)}
+  else if(a==='overshoot_pop'){o.sc=easeOutBack(e/.5);o.al=ez(e/.3)}
   else if(a==='squash_stretch'){o.sx=1+.15*Math.sin(e*4);o.sy=1-.15*Math.sin(e*4)}
-  else if(a==='rubber_band'){const w=Math.sin(e*8)*Math.exp(-e*2.5);o.sx=1+.3*w;o.sy=1-.2*w;o.al=ease(e/.3)}
+  else if(a==='rubber_band'){const w=Math.sin(e*8)*Math.exp(-e*2.5);o.sx=1+.3*w;o.sy=1-.2*w;o.al=ez(e/.3)}
   else if(a==='pendulum'){o.rot=.44*Math.sin(e*1.8)}
-  else if(a==='stomp_in'){const pp=ease(e/.4);o.dy=-(1-pp)*(1-pp)*160*u;o.sy=e>.4?1-.22*Math.sin(Math.min(1,(e-.4)/.3)*Math.PI):1;o.dx=Math.sin(e*40)*4*u*Math.max(0,1-e/.8);o.al=ease(e/.3)}
-  else if(a==='slam_down'){o.sc=2-ease(e/.25);o.al=ease(e/.2)}
-  else if(a==='peel_in'){const pp=ease(e/.7);o.clip={x0:-1,y0:-1,w:2*pp,h:2*pp}}
-  else if(a==='tear_in'){const pp=clamp(e/.8,0,1);o.clip={x0:-1,y0:-1,w:2*pp,h:2}}
-  else if(a==='stack_in'){o.dy=-(1-ease(e/.5))*40*u;o.al=ease(e/.3)}
-  else if(a==='cascade_in'){o.dy=-(1-ease(e/.6))*60*u;o.al=ease(e/.4)}
-  else if(a==='morph_in'){o.sc=.6+.4*ease(e/.6);o.sx=1+.2*Math.sin(e*6)*Math.exp(-e*3);o.al=ease(e/.3)}
-  else if(a==='magnetic_snap'){o.dx=(1-easeOutBack(e/.4))*80*u;o.al=ease(e/.3)}
-  else if(a==='tilt_pop'){o.rot=.2*(1-ease(e/.5));o.sc=.5+.5*easeOutBack(e/.5);o.al=ease(e/.3)}
-  else if(a==='zip_in'){o.dx=-(1-ease(e/.25))*200*u;o.al=ease(e/.2)}
+  else if(a==='stomp_in'){const pp=ez(e/.4);o.dy=-(1-pp)*(1-pp)*160*u;o.sy=e>.4?1-.22*Math.sin(Math.min(1,(e-.4)/.3)*Math.PI):1;o.dx=Math.sin(e*40)*4*u*Math.max(0,1-e/.8);o.al=ez(e/.3)}
+  else if(a==='slam_down'){o.sc=2-ez(e/.25);o.al=ez(e/.2)}
+  else if(a==='peel_in'){const pp=ez(e/.7);o.clip={x0:-1,y0:-1,w:2*pp,h:2*pp}}
+  else if(a==='tear_in'){const pp=ezC(e/.8);o.clip={x0:-1,y0:-1,w:2*pp,h:2}}
+  else if(a==='stack_in'){o.dy=-(1-ez(e/.5))*40*u;o.al=ez(e/.3)}
+  else if(a==='cascade_in'){o.dy=-(1-ez(e/.6))*60*u;o.al=ez(e/.4)}
+  else if(a==='morph_in'){o.sc=.6+.4*ez(e/.6);o.sx=1+.2*Math.sin(e*6)*Math.exp(-e*3);o.al=ez(e/.3)}
+  else if(a==='magnetic_snap'){o.dx=(1-easeOutBack(e/.4))*80*u;o.al=ez(e/.3)}
+  else if(a==='tilt_pop'){o.rot=.2*(1-ez(e/.5));o.sc=.5+.5*easeOutBack(e/.5);o.al=ez(e/.3)}
+  else if(a==='zip_in'){o.dx=-(1-ez(e/.25))*200*u;o.al=ez(e/.2)}
   else if(a==='hand_drawn_boil'){o.rot=.02*Math.sin(e*9);o.sx=1+.02*Math.sin(e*7)}
   else if(a==='glow_trail'){o.sb=1+1.2*Math.abs(Math.sin(e*3))}
   else if(a==='ping_pong_float'){o.dy=-14*u*Math.abs(Math.sin(e*1.5))}
@@ -1606,10 +1707,16 @@ function revealText(el,an){
   if(el.animation!=='typewriter_reveal'||!an||an.draw>=1)return t;
   const gs=graphemes(t);return gs.slice(0,Math.floor(gs.length*an.draw)).join('');
 }
+/* v10 item 2 (§16): an element's own time window — its start→end, else a `duration` field, else 2.5 s (counter pattern) */
+function elDur(el){if(el.duration!=null&&+el.duration>0)return +el.duration;if(el.end!=null&&el.start!=null&&el.end>el.start)return el.end-el.start;return 2.5}
+function dotsCountFor(el,e){const cf=el.count_from==null?10:+el.count_from,ct=el.count_to==null?200:+el.count_to;const f=easingFn(el.easing);const pp=f?f(clamp(e/elDur(el),0,1)):ease(clamp(e/elDur(el),0,1));return Math.round(cf+(ct-cf)*pp)}
+function parseRGB(c){if(c==null)return null;const s=String(c).trim();let m=s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){let h=m[1];if(h.length===3)h=h.split('').map(ch=>ch+ch).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}m=s.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);if(m)return[+m[1],+m[2],+m[3]];return null}
+function colorLerp(el,e){if(el.color_from==null||el.color_to==null)return null;const a=parseRGB(resolveColor(el.color_from,'')),b=parseRGB(resolveColor(el.color_to,''));if(!a||!b)return null;const p=clamp(e/elDur(el),0,1);return 'rgb('+Math.round(a[0]+(b[0]-a[0])*p)+','+Math.round(a[1]+(b[1]-a[1])*p)+','+Math.round(a[2]+(b[2]-a[2])*p)+')'}
 function drawEl(el,lt,W,H,u,alpha){
   if(lt<el.start||lt>el.end)return;
   const e=lt-el.start,cx=el.x*W,cy=el.y*H,s=Math.max(4,(+el.size||.15)*Math.min(W,H));
-  const col=resolveColor(el.color,P().secondary);
+  let col=resolveColor(el.color,P().secondary);
+  const _cc=colorLerp(el,e);if(_cc)col=_cc; /* v10 item 2: color_from/color_to (§16) — absent = old behavior */
   const an=elAnim(el,e,u);
   const fade=ease((lt-el.start)/.6)*ease((el.end-lt)/.4+.0001);
   const al=clamp(fade*an.al*(alpha==null?1:alpha),0,1);
@@ -1640,16 +1747,30 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.beginPath();ctx.arc(0,0,r,-a,a,true);ctx.arc(ix,0,ir,ia,-ia,true);ctx.closePath();ctx.fill();
   }
   else if(ty==='text'){
-    ctx.shadowBlur=8*u;ctx.font=`600 ${(+el.font_size||40)*u}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=8*u;ctx.font=`600 ${(+el.font_size||40)*u}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(revealText(el,an),0,0);
   }
   else if(ty==='counter'){
     const from=+el.from||0,to=+el.to||100,p=ease(Math.min(1,e/2.5));
     const v=Math.round(from+(to-from)*p);
-    ctx.shadowBlur=8*u;ctx.font=`700 ${s*.42}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=8*u;ctx.font=`700 ${s*.42}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(toBn(v)+(el.suffix||''),0,-s*.08);
-    if(el.label){ctx.font=`500 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.label),0,s*.28)}
+    if(el.label){ctx.font=`500 ${s*.16}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.fillText(String(el.label),0,s*.28)}
+  }
+  else if(ty==='dots_counter'){
+    /* v10 item 2 (§16): visible dot count grows count_from → count_to over the element's own window; seeded positions, ring (tawaf) or grid */
+    const n=dotsCountFor(el,e),maxN=Math.max(el.count_from==null?10:+el.count_from,el.count_to==null?200:+el.count_to,1);
+    const lay=el.layout==='grid'?'grid':'ring';
+    const rnd=mulberry32(hashStr(String(el.x)+':'+String(el.y)+':'+String(el.size)+':'+lay));
+    ctx.shadowBlur=4*u;
+    const dr=Math.max(2,s*.032);
+    if(lay==='ring'){
+      for(let k=0;k<n;k++){const a=k/maxN*Math.PI*2+(rnd()-.5)*.14,rr2=r*.85*(0.92+(rnd()-.5)*.16);ctx.beginPath();ctx.arc(Math.cos(a)*rr2,Math.sin(a)*rr2,dr,0,7);ctx.fill()}
+    }else{
+      const cols=Math.ceil(Math.sqrt(maxN)),rows=Math.ceil(maxN/cols),step=s/cols;
+      for(let k=0;k<n;k++){const c2=k%cols,rw=Math.floor(k/cols);ctx.beginPath();ctx.arc((c2-(cols-1)/2)*step+(rnd()-.5)*step*.3,(rw-(rows-1)/2)*step+(rnd()-.5)*step*.3,dr,0,7);ctx.fill()}
+    }
   }
   else if(ty==='progress_bar'){
     const v=clamp(+el.value||0,0,1)*ease(Math.min(1,e/1));
@@ -1723,7 +1844,7 @@ function drawEl(el,lt,W,H,u,alpha){
     rr(-bw/2,-bh/2,bw,bh,12*u);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill();
     ctx.fillStyle=col;ctx.fillRect(-bw/2,-bh/2,10*u,bh);
     ctx.shadowBlur=0;ctx.fillStyle='#fff';
-    ctx.font=`600 ${bh*.42}px "Hind Siliguri",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.font=`600 ${bh*.42}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.fillText(revealText(el,an),-bw/2+22*u,2*u);
   }
   else if(ty==='burst'){
@@ -1750,7 +1871,7 @@ function drawEl(el,lt,W,H,u,alpha){
     rr(-bw/2,-bh/2-6*u,bw,bh,18*u);ctx.fillStyle='#fff';ctx.fill();
     ctx.beginPath();ctx.moveTo(-bw*.2,bh/2-6*u);ctx.lineTo(-bw*.32,bh/2+22*u);ctx.lineTo(-bw*.05,bh/2-6*u);ctx.closePath();ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle=resolveColor(el.text_color,'#111111');
-    ctx.font=`600 ${bh*.26}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`600 ${bh*.26}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(revealText(el,an),0,-4*u);
   }
   else if(ty==='book'){
@@ -1860,7 +1981,7 @@ function drawEl(el,lt,W,H,u,alpha){
   }
   else if(ty==='prayer_beads_counter'){
     const cnt=Math.round(+el.to||+el.value||33);
-    ctx.shadowBlur=8*u;ctx.font=`700 ${s*.5}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=8*u;ctx.font=`700 ${s*.5}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(toBn(cnt),0,-r*.25);
     ctx.shadowBlur=0;
     for(let k=0;k<7;k++){
@@ -1891,7 +2012,7 @@ function drawEl(el,lt,W,H,u,alpha){
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(c=>{
       ctx.save();ctx.translate(c[0]*r*.88,c[1]*r*.58);star5Path(0,0,r*.11);ctx.fill();ctx.restore();
     });
-    const at=String(el.text||''),af=isArabic(at)?`700 ${s*.3}px Amiri,serif`:`600 ${s*.26}px "Hind Siliguri",sans-serif`;
+    const at=String(el.text||''),af=isArabic(at)?`700 ${s*.3}px Amiri,serif`:`600 ${s*.26}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.shadowBlur=0;ctx.font=af;ctx.textAlign='center';ctx.textBaseline='middle';
     wrap(at,af,r*1.6).forEach((ln,i,arr)=>ctx.fillText(ln,0,(i-(arr.length-1)/2)*s*.32));
   }
@@ -2050,7 +2171,7 @@ function drawEl(el,lt,W,H,u,alpha){
     const wob=Math.sin(lt*1.2)*.08;
     ctx.shadowBlur=8*u;ctx.lineWidth=s*.06;
     ctx.beginPath();ctx.arc(0,0,r*.9,0,7);ctx.stroke();
-    ctx.font=`700 ${s*.2}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.2}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('N',0,-r*.62);
     ctx.save();ctx.rotate(wob);
     ctx.beginPath();ctx.moveTo(0,-r*.62);ctx.lineTo(r*.14,0);ctx.lineTo(-r*.14,0);ctx.closePath();ctx.fill();
@@ -2164,7 +2285,7 @@ function drawEl(el,lt,W,H,u,alpha){
   }
   else if(ty==='underline_highlight'){
     const uw=(+el.w||1.8)*s,uh=(+el.h||.18)*s,ut=String(el.text||'');
-    const uf=isArabic(ut)?`700 ${s*.3}px Amiri,serif`:`600 ${s*.3}px "Hind Siliguri",sans-serif`;
+    const uf=isArabic(ut)?`700 ${s*.3}px Amiri,serif`:`600 ${s*.3}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.shadowBlur=0;ctx.fillStyle='#FFD166';ctx.globalAlpha=al*.55;
     ctx.fillRect(-uw/2*ease(Math.min(1,e*1.4)),s*.18,uw*ease(Math.min(1,e*1.4)),uh);
     ctx.globalAlpha=al;ctx.fillStyle=col;ctx.font=uf;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2174,14 +2295,14 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.shadowBlur=0;ctx.lineWidth=s*.09;
     ctx.beginPath();ctx.moveTo(-r*.55,-r*.7);ctx.lineTo(-r*.85,-r*.7);ctx.lineTo(-r*.85,r*.7);ctx.lineTo(-r*.55,r*.7);ctx.stroke();
     ctx.beginPath();ctx.moveTo(r*.55,-r*.7);ctx.lineTo(r*.85,-r*.7);ctx.lineTo(r*.85,r*.7);ctx.lineTo(r*.55,r*.7);ctx.stroke();
-    if(el.text){ctx.font=`600 ${s*.3}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(el.text),0,0)}
+    if(el.text){ctx.font=`600 ${s*.3}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(el.text),0,0)}
   }
   else if(ty==='number_badge'){
     const nb=el.text!=null?String(el.text):toBn(Math.round(+el.value||0));
     ctx.shadowBlur=10*u;
     ctx.beginPath();ctx.arc(0,0,r*.85,0,7);ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle='#fff';
-    ctx.font=`700 ${s*.5}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.5}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(nb,0,s*.03);
   }
   else if(ty==='subscribe_button'){
@@ -2189,7 +2310,7 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.save();ctx.scale(pulse,pulse);ctx.shadowBlur=10*u;
     rr(-r*1.1,-r*.42,r*2.2,r*.84,s*.2);ctx.fillStyle='#E62117';ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle='#fff';
-    ctx.font=`700 ${s*.26}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.26}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(String(el.text||'Subscribe'),0,s*.02);
     ctx.restore();
   }
@@ -2221,7 +2342,7 @@ function drawEl(el,lt,W,H,u,alpha){
       const p=ease(Math.min(1,Math.max(0,e-i*.25))),bh=r*1.5*(v/mx)*p;
       ctx.fillStyle=PAL[i%PAL.length];
       ctx.fillRect(-r*.9+i*bw+bw*.15,r*.8-bh,bw*.7,bh);
-      ctx.fillStyle=col;ctx.font=`500 ${s*.12}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';
+      ctx.fillStyle=col;ctx.font=`500 ${s*.12}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';
       ctx.fillText(toBn(Math.round(v*100))+'%',-r*.9+i*bw+bw*.5,r*.8-bh-s*.06);
     });
     ctx.fillStyle=col;ctx.fillRect(-r*.9,r*.8,r*1.8,s*.03);
@@ -2253,7 +2374,7 @@ function drawEl(el,lt,W,H,u,alpha){
       if(e<i*.6)return;
       const x=-r*.85+i*(r*1.7/Math.max(1,items.length-1));
       ctx.beginPath();ctx.arc(x,0,r*.13,0,7);ctx.fillStyle=PAL[i%PAL.length];ctx.fill();
-      ctx.fillStyle=col;ctx.font=`500 ${s*.15}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=col;ctx.font=`500 ${s*.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(it,x,r*.38);
     });
   }
@@ -2271,7 +2392,7 @@ function drawEl(el,lt,W,H,u,alpha){
         ctx.beginPath();ctx.moveTo(-r*.85,y);
         ctx.lineTo(-r*.75,y+r*.06*cp);ctx.lineTo(-r*.62,y-r*.09*cp);ctx.stroke();
       }
-      ctx.fillStyle=col;ctx.font=`500 ${s*.17}px "Hind Siliguri",sans-serif`;
+      ctx.fillStyle=col;ctx.font=`500 ${s*.17}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
       ctx.fillText(it,-r*.5,y);
     });
   }
@@ -2281,10 +2402,10 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.fillStyle=P().primary;ctx.fillRect(-r,-r*.6,r,r*1.2);
     ctx.fillStyle=P().secondary;ctx.fillRect(0,-r*.6,r,r*1.2);
     ctx.fillStyle='#fff';ctx.fillRect(-s*.02,-r*.6,s*.04,r*1.2);
-    ctx.font=`700 ${s*.2}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.2}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(labs[0],-r*.5,0);ctx.fillText(labs[1],r*.5,0);
     ctx.beginPath();ctx.arc(0,0,r*.22,0,7);ctx.fillStyle='#FFD166';ctx.fill();
-    ctx.fillStyle='#333';ctx.font=`700 ${s*.2}px "Hind Siliguri",sans-serif`;ctx.fillText('VS',0,s*.01);
+    ctx.fillStyle='#333';ctx.font=`700 ${s*.2}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.fillText('VS',0,s*.01);
   }
   else if(ty==='icon_grid'){
     const items=(Array.isArray(el.items)&&el.items.length?el.items:['১','২','৩']).map(String);
@@ -2296,7 +2417,7 @@ function drawEl(el,lt,W,H,u,alpha){
       if(i%3===0){ctx.beginPath();ctx.arc(x,y,r*.2,0,7);ctx.fill()}
       else if(i%3===1){star5Path(x,y,r*.24);ctx.fill()}
       else ctx.fillRect(x-r*.2,y-r*.2,r*.4,r*.4);
-      ctx.shadowBlur=0;ctx.fillStyle=col;ctx.font=`500 ${s*.11}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';
+      ctx.shadowBlur=0;ctx.fillStyle=col;ctx.font=`500 ${s*.11}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';
       ctx.fillText(it,x,y+r*.36);
     });
   }
@@ -2308,9 +2429,9 @@ function drawEl(el,lt,W,H,u,alpha){
     items.forEach((it,i)=>{
       const x=-r*.8+i*(r*1.6/Math.max(1,items.length-1));
       ctx.beginPath();ctx.arc(x,0,r*.26,0,7);ctx.fillStyle=PAL[i%PAL.length];ctx.fill();
-      ctx.fillStyle='#fff';ctx.font=`700 ${s*.2}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle='#fff';ctx.font=`700 ${s*.2}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(toBn(i+1),x,s*.01);
-      ctx.fillStyle=col;ctx.font=`500 ${s*.13}px "Hind Siliguri",sans-serif`;
+      ctx.fillStyle=col;ctx.font=`500 ${s*.13}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
       ctx.fillText(it,x,r*.5);
     });
   }
@@ -2326,7 +2447,7 @@ function drawEl(el,lt,W,H,u,alpha){
       ctx.strokeRect(-r*.9,y,cw*nc,rh);
       rw.slice(0,nc).forEach((cell,j)=>{
         ctx.fillStyle=i===0?'#fff':col;
-        ctx.font=`${i===0?'700':'500'} ${s*.13}px "Hind Siliguri",sans-serif`;
+        ctx.font=`${i===0?'700':'500'} ${s*.13}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
         ctx.fillText(cell,-r*.9+j*cw+cw/2,y+rh/2);
       });
     });
@@ -2339,7 +2460,7 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.strokeStyle=col;
     ctx.beginPath();ctx.arc(0,0,r*.75,-Math.PI/2,-Math.PI/2+v*Math.PI*2);ctx.stroke();
     ctx.shadowBlur=6*u;ctx.fillStyle=col;
-    ctx.font=`700 ${s*.34}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`700 ${s*.34}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(toBn(Math.round(v*100))+'%',0,s*.02);
   }
 
@@ -2367,12 +2488,12 @@ function drawEl(el,lt,W,H,u,alpha){
   }
   else if(ty==='sticker_label'){
     ctx.save();ctx.rotate(-.07);ctx.shadowBlur=10*u;
-    ctx.font=`700 ${s*.26}px "Hind Siliguri",sans-serif`;
+    ctx.font=`700 ${s*.26}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     const tw=ctx.measureText(String(el.text||'স্টিকার')).width;
     const bw=Math.max(2*r*.7,tw+s*.5);
     ctx.fillStyle=col;rr(-bw/2,-s*.3,bw,s*.6,s*.14);ctx.fill();
     ctx.strokeStyle='#FFFFFF';ctx.lineWidth=s*.09;rr(-bw/2,-s*.3,bw,s*.6,s*.14);ctx.stroke();
-    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`700 ${s*.26}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`700 ${s*.26}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(el.text||'স্টিকার'),0,s*.02);
     ctx.restore();
   }
@@ -2383,15 +2504,15 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.fillStyle=col;ctx.fillRect(-r,-s*.32,r*2,s*.34);
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-r,s*.06,r*1.5,s*.26);
     ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.font=`700 ${s*.2}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.name||el.text||''),-r+s*.12,-s*.15);
-    ctx.font=`500 ${s*.14}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.subtitle||el.label||''),-r+s*.12,s*.19);
+    ctx.font=`700 ${s*.2}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.fillText(String(el.name||el.text||''),-r+s*.12,-s*.15);
+    ctx.font=`500 ${s*.14}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.fillText(String(el.subtitle||el.label||''),-r+s*.12,s*.19);
     ctx.restore();
   }
   else if(ty==='news_ticker'){
     ctx.shadowBlur=6*u;ctx.fillStyle='rgba(0,0,0,.5)';rr(-r,-s*.16,r*2,s*.32,s*.08);ctx.fill();
     ctx.fillStyle=col;ctx.fillRect(-r,-s*.16,s*.3,s*.32);
     ctx.save();ctx.beginPath();ctx.rect(-r+s*.3,-s*.16,r*1.7,s*.32);ctx.clip();
-    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`500 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`500 ${s*.16}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
     const msg=String(el.text||'খবর');const mw=ctx.measureText(msg).width;
     const ox=r*1.7-((e*90*u)%(mw+r*1.7));
     ctx.fillText(msg,-r+s*.3+ox,0);
@@ -2400,7 +2521,7 @@ function drawEl(el,lt,W,H,u,alpha){
   else if(ty==='big_number_reveal'){
     const from=+el.from||0,to=+el.to||100,p=ease(Math.min(1,e/2.5));
     const v=Math.round(from+(to-from)*p);
-    ctx.shadowBlur=14*u;ctx.font=`800 ${s*.8}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=14*u;ctx.font=`800 ${s*.8}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.lineWidth=s*.05;ctx.strokeStyle=col;ctx.strokeText(toBn(v),0,0);
     ctx.fillStyle='#fff';ctx.fillText(toBn(v),0,0);
@@ -2408,9 +2529,9 @@ function drawEl(el,lt,W,H,u,alpha){
   else if(ty==='rank_card'){
     ctx.shadowBlur=10*u;ctx.fillStyle='rgba(0,0,0,.4)';rr(-r,-r*.7,r*2,r*1.4,r*.16);ctx.fill();
     ctx.strokeStyle=col;ctx.lineWidth=s*.05;rr(-r,-r*.7,r*2,r*1.4,r*.16);ctx.stroke();
-    ctx.shadowBlur=0;ctx.fillStyle=col;ctx.font=`800 ${s*.55}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=0;ctx.fillStyle=col;ctx.font=`800 ${s*.55}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('#'+toBn(+el.rank||1),0,-r*.25);
-    ctx.fillStyle='#fff';ctx.font=`600 ${s*.2}px "Hind Siliguri",sans-serif`;
+    ctx.fillStyle='#fff';ctx.font=`600 ${s*.2}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.fillText(String(el.title||el.text||''),0,r*.35);
   }
   else if(ty==='countdown_ring'){
@@ -2418,14 +2539,14 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.shadowBlur=0;ctx.lineWidth=s*.09;ctx.strokeStyle='rgba(255,255,255,.25)';
     ctx.beginPath();ctx.arc(0,0,r*.7,0,7);ctx.stroke();
     ctx.strokeStyle=col;ctx.beginPath();ctx.arc(0,0,r*.7,-Math.PI/2,-Math.PI/2+(1-p)*Math.PI*2);ctx.stroke();
-    ctx.shadowBlur=8*u;ctx.fillStyle='#fff';ctx.font=`700 ${s*.4}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=8*u;ctx.fillStyle='#fff';ctx.font=`700 ${s*.4}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(toBn(n),0,0);
   }
   else if(ty==='stamp'){
     ctx.save();ctx.rotate(-.12);ctx.lineWidth=s*.07;
     const tw=ctx.measureText(String(el.text||'স্ট্যাম্প')).width;
     ctx.strokeStyle=col;ctx.strokeRect(-tw/2-s*.2,-s*.3,tw+s*.4,s*.6);
-    ctx.fillStyle=col;ctx.font=`800 ${s*.26}px "Hind Siliguri",sans-serif`;
+    ctx.fillStyle=col;ctx.font=`800 ${s*.26}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(el.text||'স্ট্যাম্প'),0,0);
     ctx.restore();
   }
@@ -2471,11 +2592,11 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-s*.2,-s*.1);ctx.lineTo(-s*.2,s*.1);ctx.closePath();ctx.fill();ctx.restore();
   }
   else if(ty==='question_mark'){
-    ctx.shadowBlur=10*u;ctx.font=`800 ${s*1.15}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=10*u;ctx.font=`800 ${s*1.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',0,0);
   }
   else if(ty==='exclamation_mark'){
-    ctx.shadowBlur=10*u;ctx.font=`800 ${s*1.15}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=10*u;ctx.font=`800 ${s*1.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,0);
   }
   else if(ty==='red_x'){
@@ -2491,7 +2612,7 @@ function drawEl(el,lt,W,H,u,alpha){
   else if(ty==='warning_triangle'){
     ctx.shadowBlur=10*u;ctx.fillStyle='#FFC107';
     ctx.beginPath();ctx.moveTo(0,-r*.9);ctx.lineTo(r*.9,r*.7);ctx.lineTo(-r*.9,r*.7);ctx.closePath();ctx.fill();
-    ctx.shadowBlur=0;ctx.fillStyle='#1A1A1A';ctx.font=`800 ${s*.55}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=0;ctx.fillStyle='#1A1A1A';ctx.font=`800 ${s*.55}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*.25);
   }
   else if(ty==='loading_spinner'){
@@ -2624,7 +2745,7 @@ function drawEl(el,lt,W,H,u,alpha){
       const me=/^me:/i.test(it),txt=it.replace(/^(me|you):/i,'').trim();
       const appear=ease(Math.min(1,(e-showAt)/.3));
       ctx.save();ctx.globalAlpha=al*appear;
-      ctx.font=`500 ${s*.15}px "Hind Siliguri",sans-serif`;
+      ctx.font=`500 ${s*.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
       const tw=Math.min(r*1.7,ctx.measureText(txt).width+s*.3);
       const bx=me?r-tw:-r,by=-r*.8+i*(bh+gap);
       ctx.fillStyle=me?col:'rgba(255,255,255,.22)';
@@ -2640,17 +2761,17 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2*u;rr(-r,-r*.4,r*2,r*.8,r*.14);ctx.stroke();
     ctx.shadowBlur=0;ctx.fillStyle=col;ctx.beginPath();ctx.arc(-r+s*.3,0,s*.13,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.font=`700 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.title||'নোটিফিকেশন'),-r+s*.55,-s*.14);
-    ctx.font=`500 ${s*.13}px "Hind Siliguri",sans-serif`;ctx.fillText(String(el.text||''),-r+s*.55,s*.16);
+    ctx.font=`700 ${s*.16}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.fillText(String(el.title||'নোটিফিকেশন'),-r+s*.55,-s*.14);
+    ctx.font=`500 ${s*.13}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.fillText(String(el.text||''),-r+s*.55,s*.16);
     ctx.restore();
   }
   else if(ty==='phone_frame'){
     ctx.shadowBlur=10*u;ctx.strokeStyle=col;ctx.lineWidth=s*.06;
     rr(-r*.62,-r,r*1.24,r*2,r*.18);ctx.stroke();
     ctx.fillStyle=col;rr(-r*.2,-r+s*.06,r*.4,s*.08,s*.04);ctx.fill();
-    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`500 ${s*.15}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`500 ${s*.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';
-    wrap(String(el.text||''),`500 ${s*.15}px "Hind Siliguri",sans-serif`,r*1.05).slice(0,3).forEach((ln,i)=>ctx.fillText(ln,0,-r*.3+i*s*.2));
+    wrap(String(el.text||''),`500 ${s*.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`,r*1.05).slice(0,3).forEach((ln,i)=>ctx.fillText(ln,0,-r*.3+i*s*.2));
   }
   else if(ty==='browser_window'){
     ctx.shadowBlur=10*u;ctx.fillStyle='rgba(0,0,0,.4)';rr(-r,-r*.7,r*2,r*1.4,r*.1);ctx.fill();
@@ -2658,9 +2779,9 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.shadowBlur=0;
     ['#FF5F57','#FEBC2E','#28C840'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(-r+s*.22+i*s*.24,-r*.7+s*.2,s*.07,0,7);ctx.fill()});
     ctx.fillStyle='rgba(255,255,255,.25)';rr(-r+s*.9,-r*.7+s*.08,r*1.05,s*.24,s*.08);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font=`500 ${s*.11}px "Hind Siliguri",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';ctx.font=`500 ${s*.11}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.fillText(String(el.url||el.text||'automation-bangla'),-r+s*.98,-r*.7+s*.2);
-    ctx.fillStyle=col;ctx.font=`600 ${s*.17}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';
+    ctx.fillStyle=col;ctx.font=`600 ${s*.17}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';
     ctx.fillText(String(el.text||''),0,r*.1);
   }
   else if(ty==='laptop_frame'){
@@ -2669,7 +2790,7 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.fillStyle='rgba(255,255,255,.08)';rr(-r*.95,-r*.75,r*1.9,r*1.3,r*.08);ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle=col;
     ctx.beginPath();ctx.moveTo(-r*1.15,r*.55);ctx.lineTo(r*1.15,r*.55);ctx.lineTo(r*.95,r*.85);ctx.lineTo(-r*.95,r*.85);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fff';ctx.font=`500 ${s*.16}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';ctx.font=`500 ${s*.16}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(String(el.text||''),0,-r*.1);
   }
   else if(ty==='polaroid_frame'){
@@ -2678,7 +2799,7 @@ function drawEl(el,lt,W,H,u,alpha){
     const g=ctx.createLinearGradient(-r*.6,-r*.7,r*.6,r*.5);
     g.addColorStop(0,P().primary);g.addColorStop(1,P().secondary);
     ctx.shadowBlur=0;ctx.fillStyle=g;ctx.fillRect(-r*.6,-r*.7,r*1.2,r*1.05);
-    ctx.fillStyle='#333';ctx.font=`500 ${s*.14}px "Hind Siliguri",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#333';ctx.font=`500 ${s*.14}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(String(el.text||''),0,r*.62);
     ctx.restore();
   }
@@ -2699,7 +2820,7 @@ function drawEl(el,lt,W,H,u,alpha){
     ctx.fillStyle=col;ctx.fillRect(-r,-r*.7,r,r*1.4);
     ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(0,-r*.7,r,r*1.4);
     ctx.fillStyle='#fff';ctx.fillRect(-s*.03,-r*.7,s*.06,r*1.4);
-    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`600 ${s*.15}px "Hind Siliguri",sans-serif`;
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`600 ${s*.15}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(String(el.label||'আগে'),-r/2,0);
     ctx.fillText(String(el.label2||'পরে'),r/2,0);
@@ -2758,19 +2879,30 @@ function buildTextBlocks(s,u,pal){
     blocks.push({lines:wrap(o.bangla,f,maxW),font:f,lh:fs*1.4*u,color:resolveColor(tc.color,pal.text)});
   }
   if(o.reference){
-    const f=`500 ${36*sm*laySm*u}px "Hind Siliguri",sans-serif`;
+    const f=`500 ${36*sm*laySm*u}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     blocks.push({lines:wrap(o.reference,f,maxW),font:f,lh:50*sm*laySm*u,color:resolveColor(tc.reference_color,pal.secondary),gap:18*u,a:.9});
   }
   return blocks;
 }
 /* line-level animation params for one line: {alpha, dy, scale, blur} */
-function lineAnim(anim,lt,u){
-  const p=ease((lt-.2)/.9);
+function lineAnim(anim,lt,u,ezName,dur){
+  const p=ezProg((lt-.2)/.9,ezName); /* v10 item 2: text easing field (§16) — absent = old ease() */
   if(anim==='none')return{alpha:1,dy:0,scale:1,blur:0};
   if(anim==='fade')return{alpha:p,dy:0,scale:1,blur:0};
   if(anim==='fade_up')return{alpha:p,dy:(1-p)*28*u,scale:1,blur:0};
   if(anim==='slide_up')return{alpha:p,dy:(1-p)*40*u,scale:1,blur:0};
   if(anim==='slide_down')return{alpha:p,dy:-(1-p)*40*u,scale:1,blur:0};
+  /* v10 item 2 (§16): text slides in FROM THE RIGHT (dx starts positive, settles at 0).
+     NOTE: element slide_right is named by motion direction (it starts left, moves right);
+     text slide_right is named by origin, per the Hajj spec — see CHANGELOG-v10. */
+  if(anim==='slide_right')return{alpha:ease((lt-.2)/.4),dy:0,scale:1,blur:0,custom:'slide_right',p:ezProg((lt-.2)/.6,ezName)};
+  if(anim==='slide_right_bounce'){const raw=clamp((lt-.2)/.6,0,1),f=easingFn(ezName);return{alpha:ease((lt-.2)/.4),dy:0,scale:1,blur:0,custom:'slide_right_bounce',p:f?f(raw):easeOutBack(raw)}}
+  if(anim==='title_in_out'){ /* v10 item 6 (§17 step 4): title in — fade + 40px slide-up, 0.5s, ease-out; hold; out — fade 0.3s, ease-in. dur (scene length) is optional: without it, in-only. The ≥1s hold is a prompt rule (scene length), not renderer work. */
+    const pin=ezProg((lt-.2)/.5,ezName||'ease-out');
+    let a=pin;
+    if(dur!=null&&dur>0&&lt>dur-.3){const q=clamp((lt-(dur-.3))/.3,0,1);a*=1-q*q}
+    return{alpha:a,dy:(1-pin)*40*u,scale:1,blur:0};
+  }
   if(anim==='pop'){const q=easeOutBack((lt-.2)/.5);return{alpha:ease((lt-.2)/.4),dy:0,scale:.6+.4*q,blur:0}}
   if(anim==='bounce')return{alpha:ease((lt-.2)/.3),dy:-60*u*(1-p)*(1+.4*Math.sin(p*3*Math.PI)),scale:1,blur:0};
   if(anim==='zoom_in')return{alpha:p,dy:0,scale:.6+.4*p,blur:0};
@@ -3632,11 +3764,15 @@ function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
 function setPath(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){a=(a[ks[i]]??={})}a[ks[ks.length-1]]=v}
 function getOST(s){const o=s.on_screen_text;if(o&&typeof o==='object')return{arabic:o.arabic||'',bangla:o.bangla||'',reference:o.reference||''};return{arabic:'',bangla:String(o??''),reference:''}}
 function setOST(s,o){if(o.arabic||o.reference){const n={};if(o.arabic)n.arabic=o.arabic;n.bangla=o.bangla;if(o.reference)n.reference=o.reference;s.on_screen_text=n}else s.on_screen_text=o.bangla}
+/* v10 item 5: resolution for an aspect ratio at the chosen export quality —
+   2160p = 2160 on the short side (9:16 -> 2160x3840, 1:1 -> 2160x2160, 16:9 -> 3840x2160).
+   720p/1080p keep the old 1080-base mapping exactly. */
+function resForQ(a,q){if(q==='2160')return a==='9:16'?'2160x3840':a==='1:1'?'2160x2160':'3840x2160';return a==='9:16'?'1080x1920':a==='1:1'?'1080x1080':'1920x1080'}
 function reflow(o){
   let x=0;
   o.scenes.forEach(s=>{const d=Math.max(0.5,(+s.end)-(+s.start)||5);s.start=r2(x);s.end=r2(x+d);x+=d});
   o.project.duration_seconds=r2(x);
-  const a=o.project.aspect_ratio;o.project.resolution=a==='9:16'?'1080x1920':a==='1:1'?'1080x1080':'1920x1080';
+  const a=o.project.aspect_ratio;o.project.resolution=resForQ(a,document.querySelector('#quality')?.value);
   const ec=o.end_card;if(ec){if(!(+ec.show_to>0))ec.show_to=r2(x);if(!(+ec.show_from>=0))ec.show_from=Math.max(0,r2(x-2))}
 }
 function ensure(o){
@@ -3697,6 +3833,12 @@ function ensure(o){
     if(o.end_card.bg!=null&&typeof o.end_card.bg!=='string')delete o.end_card.bg;
   }
   if(o.captions&&o.captions.color!=null&&typeof o.captions.color!=='string')delete o.captions.color;
+  if(o.captions&&o.captions.style!=null){ /* v10 item 6: captions.style (§17 step 5) — '' = absent, unknown = warn + drop */
+    if(o.captions.style==='')delete o.captions.style;
+    else if(!CAPTION_STYLES.includes(o.captions.style)){warn('অজানা ক্যাপশন স্টাইল "'+o.captions.style+'" বাদ দেওয়া হয়েছে');delete o.captions.style}
+  }
+  if(o.captions&&o.captions.accent_color!=null&&typeof o.captions.accent_color!=='string')delete o.captions.accent_color;
+  if(p.palette!=null&&!paletteOf(p.palette)){warn('অজানা প্যালেট "'+p.palette+'" বাদ দেওয়া হয়েছে');delete p.palette} /* v10 item 6: project.palette id (§17 step 1) */
   o.scenes.forEach(s=>{
     if(s.style&&s.style!=='auto'&&!STYLES[s.style]){warn('অজানা ব্যাকগ্রাউন্ড "'+s.style+'" (দৃশ্য '+s.id+')');delete s.style}
     if(Array.isArray(s.colors)){
@@ -3723,6 +3865,14 @@ function ensure(o){
       if(el.labels!=null){if(!Array.isArray(el.labels))delete el.labels;else el.labels=el.labels.filter(v=>typeof v==='string')}
       if(el.phase!=null)el.phase=clamp(+el.phase||0,0,1);
       if(el.progress!=null)el.progress=clamp(+el.progress||0,0,1);
+      /* v10 item 2 (§16): dots_counter / color lerp / easing fields */
+      if(el.count_from!=null)el.count_from=clamp(Math.round(+el.count_from||0),0,1000);
+      if(el.count_to!=null)el.count_to=clamp(Math.round(+el.count_to||0),0,1000);
+      if(el.layout!=null&&!['ring','grid'].includes(el.layout)){warn('অজানা বিন্দু লেআউট "'+el.layout+'" (দৃশ্য '+s.id+') — ring ব্যবহার করা হবে');delete el.layout}
+      if(el.color_from!=null&&typeof el.color_from!=='string')delete el.color_from;
+      if(el.color_to!=null&&typeof el.color_to!=='string')delete el.color_to;
+      if(el.duration!=null){el.duration=+el.duration||0;if(!(el.duration>0))delete el.duration}
+      if(el.easing!=null&&!easingFn(el.easing)){warn('অজানা easing "'+el.easing+'" (দৃশ্য '+s.id+') — ডিফল্ট easing ব্যবহার করা হবে');delete el.easing}
       return true;
     });
     if(!Array.isArray(s.sfx))s.sfx=[];
@@ -3736,6 +3886,9 @@ function ensure(o){
     });
     s.text=s.text&&typeof s.text==='object'?s.text:{};
     if(s.text.animation&&!TEXT_ANIMS.includes(s.text.animation)){warn('অজানা টেক্সট অ্যানিমেশন "'+s.text.animation+'" (দৃশ্য '+s.id+')');s.text.animation='fade_up'}
+    /* v10 item 2 (§16): easing fields */
+    if(s.text.easing!=null&&!easingFn(s.text.easing)){warn('অজানা লেখার easing "'+s.text.easing+'" (দৃশ্য '+s.id+') — ডিফল্ট easing ব্যবহার করা হবে');delete s.text.easing}
+    if(s.transition_easing!=null&&!easingFn(s.transition_easing)){warn('অজানা ট্রানজিশন easing "'+s.transition_easing+'" (দৃশ্য '+s.id+') — ডিফল্ট easing ব্যবহার করা হবে');delete s.transition_easing}
     if(s.text.position&&!['top','center','bottom'].includes(s.text.position)){warn('অজানা লেখার অবস্থান "'+s.text.position+'" (দৃশ্য '+s.id+')');s.text.position='center'}
     if(s.text.size!=null)s.text.size=clamp(+s.text.size||1,.5,2);
     if(!trKnown(s.transition))warn('অজানা ট্রানজিশন "'+s.transition+'" (দৃশ্য '+s.id+') — ফেড ব্যবহার করা হবে');
@@ -3901,6 +4054,8 @@ const trType=x=>{
   if(/টিভি[\s-]?স্ট্যাটিক|tv[\s_-]?static/i.test(x))return'tv_static_change';
   if(/পাতা[\s-]?খোসা|page[\s_-]?peel/i.test(x))return'page_peel';
   if(/হাইপারল্যাপস|hyperlapse/i.test(x))return'hyperlapse_zoom';
+  /* v10 item 2 (§16) — before the generic dissolve rule (which would also match 'ডিজলভ') */
+  if(/প্যাটার্ন[\s-]?ডিজলভ|pattern[\s_-]?dissolve/i.test(x))return'pattern_dissolve';
   if(/কাট|\bcut\b/i.test(x))return'cut';
   if(/ক্রস|ডিসলভ|dissolve|cross/i.test(x))return'dissolve';
   if(/ফেড[\s-]?আউট|fade[\s-]?out/i.test(x))return'fade';
@@ -3986,10 +4141,12 @@ function drawBg(s,i,lt,dur){
 function textFontFor(kind,tx){
   const f=tx&&tx.font;
   if(kind==='arabic')return f==='kufi'?{w:700,fam:'"Noto Kufi Arabic",Amiri,serif'}:{w:700,fam:'Amiri,"Noto Naskh Arabic",serif'};
-  if(f==='bangla_bold')return{w:800,fam:'"Noto Sans Bengali","Hind Siliguri",sans-serif'};
-  if(f==='bangla_light')return{w:300,fam:'"Hind Siliguri",sans-serif'};
-  if(f==='handwritten')return{w:600,fam:'"Galada","Hind Siliguri",sans-serif'};
-  return{w:600,fam:'"Hind Siliguri",sans-serif'};
+  if(f==='bangla_bold')return{w:800,fam:'"Noto Sans Bengali","Hind Siliguri","Noto Sans Bengali",sans-serif'};
+  if(f==='bangla_light')return{w:300,fam:'"Hind Siliguri","Noto Sans Bengali",sans-serif'};
+  if(f==='handwritten')return{w:600,fam:'"Galada","Hind Siliguri","Noto Sans Bengali",sans-serif'};
+  if(f==='anek_bangla')return{w:700,fam:'"Anek Bangla","Noto Sans Bengali",sans-serif'}; /* v10 item 6: title font for modern/energetic topics (§17 step 3) */
+  if(f==='tiro_bangla')return{w:400,fam:'"Tiro Bangla","Noto Sans Bengali",serif'}; /* v10 item 6: title font for emotional/religious/story topics (§17 step 3) */
+  return{w:600,fam:'"Hind Siliguri","Noto Sans Bengali",sans-serif'};
 }
 /* v3: line-level custom text animations (§14.4). x,y = line center; b = text block (font, lh, color) */
 function drawTextCustom(l,b,la,x,y,anim,lt,u,alpha,li){
@@ -4135,6 +4292,10 @@ function drawTextCustom(l,b,la,x,y,anim,lt,u,alpha,li){
     ctx.save();ctx.beginPath();ctx.rect(sx-w*.18,y-lh/2,w*.36,lh);ctx.clip();ctx.fillText(l,x,y);ctx.restore();
     return;
   }
+  /* v10 item 2 (§16): text slides in from the right; _bounce overshoots slightly (p>1) then settles */
+  if(anim==='slide_right'||anim==='slide_right_bounce'){
+    ctx.fillText(l,x+(1-p)*160*u,y);return;
+  }
   if(anim==='word_slam_stack'){
     const words=String(l).split(/(\s+)/).filter(s2=>s2!==''),ws=words.map(w2=>ctx.measureText(w2).width),tot=ws.reduce((a,b)=>a+b,0);
     let xx=x-tot/2;
@@ -4193,6 +4354,94 @@ function drawTextHormozi(l,b,x,y,lt,u,tx){
   });
 }
 
+/* ================= v10 item 6: caption styles + safe zones (§17) ================= */
+/* Caption block geometry — ONE function for drawTexts and peCapBox so edit-mode
+   hit-testing matches what is drawn. Default numbers are the old ones exactly
+   (pad 22u, bw = max line + pad*3, bh = lines*lh + pad*1.6, y0 = H-64u-bh);
+   caption_box uses its own padding (16u vertical, 28u horizontal) and radius 18u;
+   word_highlight / soft_slide_up have no box (text extent only). When
+   style_rules is on, the box is clamped into the safe zone (pure clamp — a
+   box already inside is untouched); the clamp reserves the style's motion
+   (soft_slide_up rises 20u, word_highlight scales 1.05). */
+function capGeom(s,W,H,u){
+  const fs=(+S.captions.font_size||42)*u,f=`500 ${fs}px "Hind Siliguri","Noto Sans Bengali",sans-serif`,lines=wrap(s.narration,f,W*.8),lh=fs*1.45;
+  ctx.font=f;
+  const widths=lines.map(l=>ctx.measureText(l).width),mw=Math.max(...widths,0);
+  const st=captionStyleOf();
+  let pad=22*u,padH=pad,padV=pad,bw,bh,radius=16*u;
+  if(st==='caption_box'){padH=28*u;padV=16*u;bw=mw+padH*2;bh=lines.length*lh+padV*2;radius=18*u}
+  else if(st){bw=mw;bh=lines.length*lh}
+  else{bw=mw+pad*3;bh=lines.length*lh+pad*1.6}
+  let x0=(W-bw)/2+(+S.captions.pe_dx||0),y0=H-64*u-bh+(+S.captions.pe_dy||0);
+  if(styleRulesOn()){
+    const zb=safeZoneBox(W,H);
+    const cw=st==='word_highlight'?bw*1.05:bw, rise=st==='soft_slide_up'?20*u:st==='word_highlight'?4*u:0;
+    if(cw<=zb.x1-zb.x0)x0=clamp(x0,zb.x0,zb.x1-cw);
+    y0=clamp(y0,zb.y0,Math.max(zb.y0,zb.y1-bh-rise));
+  }
+  return{fs,f,lines,lh,widths,pad,padH,padV,bw,bh,radius,x0,y0,cx:x0+bw/2,cy:y0+bh/2,style:st};
+}
+/* Widest on-screen text line — shared by drawTexts and peTextBox so the safe-zone
+   x-clamp is computed the same way in both. */
+function textBlockMaxW(blocks){let m=0;blocks.forEach(b=>{ctx.font=b.font;b.lines.forEach(l=>{m=Math.max(m,ctx.measureText(l).width)})});return m}
+/* Gradient band under caption text for styles 1/2 on footage (§17 step 5):
+   transparent at the top, 45% black at the bottom. */
+function capBand(y0,y1,W){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.45)');ctx.fillStyle=g;ctx.fillRect(0,y0,W,y1-y0)}
+/* Caption style 1 — word_highlight (§17 step 5). Whole chunk in the main color;
+   the word being spoken is in the accent color and scales to 1.05 in 0.1s and
+   back. Word timing is even across the scene (no per-word timing exists in the
+   JSON); the prompt keeps narration speakable at ≤2.3 words/sec. */
+function drawCaptionWordHighlight(s,cg,lt,base,ta,W,H,u){
+  const dur=s.end-s.start;
+  const words=cg.lines.flatMap(l=>String(l).split(/\s+/).filter(Boolean));
+  const n=words.length||1,wd=dur>0?dur/n:dur;
+  const spoken=clamp(Math.floor((lt-.2)/wd),0,n-1);
+  const main=resolveColor(S.captions.color,'#fff'),acc=resolveColor(S.captions.accent_color,P().secondary);
+  ctx.globalAlpha=base*ta;
+  if(captionNeedsOverlay(s))capBand(cg.y0-16*u,cg.y0+cg.bh+16*u,W);
+  ctx.font=cg.f;ctx.textAlign='left';
+  const spW=ctx.measureText(' ').width;
+  let gi=0;
+  cg.lines.forEach((l,k)=>{
+    const y=cg.y0+cg.lh*k+cg.lh/2;
+    let x=cg.cx-cg.widths[k]/2;
+    String(l).split(/\s+/).filter(Boolean).forEach(w=>{
+      const ww=ctx.measureText(w).width;
+      if(gi===spoken){
+        const wt=lt-(.2+spoken*wd),sc=wt>=0&&wt<.1?1+.05*Math.sin(Math.PI*clamp(wt/.1,0,1)):1;
+        ctx.save();ctx.translate(x+ww/2,y);ctx.scale(sc,sc);ctx.fillStyle=acc;ctx.fillText(w,-ww/2,0);ctx.restore();
+      }else{ctx.fillStyle=main;ctx.fillText(w,x,y)}
+      x+=ww+spW;gi++;
+    });
+  });
+}
+/* Caption style 2 — soft_slide_up (§17 step 5). Chunk rises 20px + fades in,
+   0.3s ease-out; out fade 0.2s. No bounce, ever. */
+function drawCaptionSoftSlide(s,cg,lt,base,W,H,u){
+  const dur=s.end-s.start;
+  const pin=ezProg(lt/.3,'ease-out');
+  let a=pin;
+  if(dur>0&&lt>dur-.2)a*=1-clamp((lt-(dur-.2))/.2,0,1);
+  const dy=20*u*(1-pin);
+  ctx.globalAlpha=base*a;
+  if(captionNeedsOverlay(s))capBand(cg.y0-16*u,cg.y0+cg.bh+16*u,W);
+  ctx.fillStyle=resolveColor(S.captions.color,'#fff');
+  cg.lines.forEach((l,k)=>ctx.fillText(l,cg.cx,cg.y0+dy+cg.lh*k+cg.lh/2));
+}
+/* Caption style 3 — caption_box (§17 step 5). Rounded box (corners 18px,
+   padding 16px vertical / 28px horizontal), box = background color at 75%
+   opacity, fade + scale 0.95->1 in 0.25s. */
+function drawCaptionBox(s,cg,lt,base,W,H,u){
+  const pin=clamp(lt/.25,0,1),sc=.95+.05*pin;
+  const bgRaw=resolveColor(S.captions.background,'rgba(0,0,0,0.45)');
+  const bgc=withAlpha(bgRaw,.75)||bgRaw;
+  ctx.globalAlpha=base*pin;
+  ctx.save();ctx.translate(cg.cx,cg.cy);ctx.scale(sc,sc);ctx.translate(-cg.cx,-cg.cy);
+  ctx.fillStyle=bgc;rr(cg.x0,cg.y0,cg.bw,cg.bh,cg.radius);ctx.fill();
+  ctx.fillStyle=resolveColor(S.captions.color,'#fff');
+  cg.lines.forEach((l,k)=>ctx.fillText(l,cg.cx,cg.y0+cg.padV+cg.lh*k+cg.lh/2));
+  ctx.restore();
+}
 function drawTexts(s,lt,base){
   const[W,H]=dims(),u=Math.min(W,H)/1080,pal=P();
   const tAnim=textAnimOf(s),tPos=textPosOf(s),tSm=textSizeMult(s),tx=s.text||{};
@@ -4202,6 +4451,7 @@ function drawTexts(s,lt,base){
   let tx0=tAlign==='left'?W*.09:tAlign==='right'?W*.91:W/2;
   if(lay==='split_left_right')tx0=W*.72; /* v3: text lives in the right half */
   else if(lay==='pip')tx0=W*.78;
+  tx0+=(+tx.pe_dx||0); /* v10 item 4: dragged on-screen text offset (§5) — absent = 0, old render unchanged */
   const ta=ease((lt-.2)/.9),off=(1-ta)*28*u,o=getOST(s),hasA=!!o.arabic;
   const sz=(s&&typeof s.safe_zone==='number')?clamp(s.safe_zone,0,.4):null;
   const maxW=W*(lay==='split_left_right'?.40:lay==='pip'?.34:sz==null?.82:1-2*sz);
@@ -4212,14 +4462,25 @@ function drawTexts(s,lt,base){
   const blocks=[];
   if(hasA){const af=textFontFor('arabic',tx);const f=`${af.w} ${112*tSm*laySm*u}px ${af.fam}`;blocks.push({lines:wrap(o.arabic,f,maxW),font:f,lh:150*tSm*laySm*u,color:resolveColor((s.text||{}).arabic_color,pal.secondary),arabic:true})}
   if(o.bangla){const fs=(hasA?60:(o.bangla.length>40?72:92))*tSm*laySm;const bf=textFontFor('bangla',tx);const f=`${bf.w} ${fs*u}px ${bf.fam}`;blocks.push({lines:wrap(o.bangla,f,maxW),font:f,lh:fs*1.4*u,color:resolveColor((s.text||{}).color,pal.text)})}
-  if(o.reference){const f=`500 ${36*tSm*laySm*u}px "Hind Siliguri",sans-serif`;blocks.push({lines:wrap(o.reference,f,maxW),font:f,lh:50*tSm*laySm*u,color:resolveColor((s.text||{}).reference_color,pal.secondary),gap:18*u,a:.9})}
+  if(o.reference){const f=`500 ${36*tSm*laySm*u}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;blocks.push({lines:wrap(o.reference,f,maxW),font:f,lh:50*tSm*laySm*u,color:resolveColor((s.text||{}).reference_color,pal.secondary),gap:18*u,a:.9})}
   if(tAnim==='word_slam_stack')blocks.forEach(b=>{if(!b.arabic&&b.gap==null)b.lines=b.lines.flatMap(l=>String(l).split(/\s+/).filter(Boolean))}); /* v4: word_slam_stack — each word on its own line */
   let h=0;blocks.forEach((b,bi)=>{h+=b.lines.length*b.lh+(bi?(b.gap||14*u):0)});
   const posY=lay==='split_top_bottom'?.58:lay==='pip'?.72:tPos==='top'?.24:tPos==='bottom'?.66:(S.captions.enabled?.42:.5);
   let y=H*posY-h/2;
+  y+=(+tx.pe_dy||0); /* v10 item 4: dragged on-screen text offset (§5) — absent = 0 */
+  if(styleRulesOn()){ /* v10 item 6: safe zone (§17 step 6) — pure clamp, no-op when already inside */
+    const zb=safeZoneBox(W,H);
+    y=clamp(y,zb.y0,Math.max(zb.y0,zb.y1-h));
+    const mw=textBlockMaxW(blocks),bw2=zb.x1-zb.x0;
+    if(mw<=bw2){
+      if(tAlign==='center')tx0=clamp(tx0,zb.x0+mw/2,zb.x1-mw/2);
+      else if(tAlign==='left')tx0=clamp(tx0,zb.x0,zb.x1-mw);
+      else tx0=clamp(tx0,zb.x0+mw,zb.x1);
+    }
+  }
   blocks.forEach((b,bi)=>{
     if(bi)y+=(b.gap||14*u);ctx.font=b.font;ctx.fillStyle=b.color;
-    const la=lineAnim(tAnim,lt,u);
+    const la=lineAnim(tAnim,lt,u,tx.easing,s.end-s.start); /* v10 item 6: dur for title_in_out's out fade (§17 step 4) */
     b.lines.forEach((l,li)=>{
       const isLetter=LETTER_ANIMS.has(tAnim)&&!b.arabic;
       const lineA=base*(b.a||1)*(isLetter?1:(tAnim==='stagger_lines'?ease((lt-.2-li*.35)/.4):la.alpha));
@@ -4238,11 +4499,17 @@ function drawTexts(s,lt,base){
   });
   ctx.restore();
   if(S.captions.enabled&&s.narration){
-    ctx.save();ctx.globalAlpha=base*ta;ctx.textAlign='center';ctx.textBaseline='middle';
-    const fs=(+S.captions.font_size||42)*u,f=`500 ${fs}px "Hind Siliguri",sans-serif`,lines=wrap(s.narration,f,W*.8),lh=fs*1.45,pad=22*u;
-    const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+pad*3,bh=lines.length*lh+pad*1.6,y0=H-64*u-bh;
-    ctx.fillStyle=resolveColor(S.captions.background,'rgba(0,0,0,.45)');rr((W-bw)/2,y0,bw,bh,16*u);ctx.fill();
-    ctx.fillStyle=resolveColor(S.captions.color,'#fff');lines.forEach((l,k)=>ctx.fillText(l,W/2,y0+pad*.8+lh*k+lh/2));
+    const cg=capGeom(s,W,H,u); /* v10 item 6: caption geometry (§17) — shared with peCapBox */
+    const st=cg.style;
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    if(!st){ /* default: exactly the old rendering (same font, wrap, pad, box, text) */
+      ctx.globalAlpha=base*ta;
+      ctx.fillStyle=resolveColor(S.captions.background,'rgba(0,0,0,.45)');rr(cg.x0,cg.y0,cg.bw,cg.bh,16*u);ctx.fill();
+      ctx.fillStyle=resolveColor(S.captions.color,'#fff');cg.lines.forEach((l,k)=>ctx.fillText(l,cg.cx,cg.y0+cg.pad*.8+cg.lh*k+cg.lh/2));
+    }
+    else if(st==='word_highlight')drawCaptionWordHighlight(s,cg,lt,base,ta,W,H,u);
+    else if(st==='soft_slide_up')drawCaptionSoftSlide(s,cg,lt,base,W,H,u);
+    else drawCaptionBox(s,cg,lt,base,W,H,u);
     ctx.restore();
   }
 }
@@ -4311,7 +4578,7 @@ function render(tt){
   else if(lt<TR&&tr!=='cut'){
     const p=S.scenes[i-1],pl=p.end-p.start;
     if(tr==='dissolve'){drawScene(i-1,pl,1);drawScene(i,lt,ease(lt/TR))}
-    else if(tr!=='fade'){drawTransition(i,lt,TR,tr)}
+    else if(tr!=='fade'){drawTransition(i,lt,TR,tr,s.transition_easing)}
     else if(lt<TR/2)drawScene(i-1,pl,1-ease(lt/(TR/2)));
     else drawScene(i,lt,ease((lt-TR/2)/(TR/2)));
   }else drawScene(i,lt,1);
@@ -4319,8 +4586,10 @@ function render(tt){
   if(ec&&ec.text&&tt>=ec.show_from&&tt<=ec.show_to){
     const a=ease((tt-ec.show_from)/.5)*ease((ec.show_to-tt)/.4+.0001);
     ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
-    const fs=44*u,f=`600 ${fs}px "Hind Siliguri",sans-serif`,lines=wrap(ec.text,f,W*.78),lh=fs*1.4,pad=26*u;
-    const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+pad*2,bh=lines.length*lh+pad*1.4,y0=H*.06;
+    const fs=44*u,f=`600 ${fs}px "Hind Siliguri","Noto Sans Bengali",sans-serif`,lines=wrap(ec.text,f,W*.78),lh=fs*1.4,pad=26*u;
+    const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+pad*2,bh=lines.length*lh+pad*1.4;
+    let y0=H*.06;
+    if(styleRulesOn()){const zb=safeZoneBox(W,H);y0=clamp(y0,zb.y0,Math.max(zb.y0,zb.y1-bh))} /* v10 item 6: end card is text too (§17 step 6) */
     ctx.fillStyle=resolveColor(ec.bg,'rgba(0,0,0,.6)');rr((W-bw)/2,y0,bw,bh,bh/2>40*u?22*u:bh/2);ctx.fill();
     ctx.strokeStyle=resolveColor(ec.color,P().secondary);ctx.lineWidth=2.5*u;ctx.stroke();
     ctx.fillStyle=resolveColor(ec.color,P().secondary);lines.forEach((l,k)=>ctx.fillText(l,W/2,y0+pad*.7+lh*k+lh/2));
@@ -4332,13 +4601,14 @@ function render(tt){
   /* v4: perf fallback (§15) — avg frame time > 20 ms halves v4 FX counts, < 12 ms restores */
   const _rdt=performance.now()-_rt0;_ftAvg=_ftAvg?_ftAvg*.9+_rdt*.1:_rdt;
   if(_ftAvg>20)FX_DETAIL=.5;else if(_ftAvg<12)FX_DETAIL=1;
+  peAfterRender(); /* v10 item 4: selection outline in edit mode only (§5) — no-op otherwise */
 }
 
 /* ---------- sizing ---------- */
 /* ================= v2: transition engine (§6) — new transitions only.
    fade/dissolve/cut keep their original code path in render(). */
-function drawTransition(i,lt,TR,tr){
-  const p=S.scenes[i-1],pl=p.end-p.start,q=ease(lt/TR),[W,H]=dims();
+function drawTransition(i,lt,TR,tr,ezName){
+  const p=S.scenes[i-1],pl=p.end-p.start,q=ezProg(lt/TR,ezName),[W,H]=dims(); /* v10 item 2: transition easing (§16) — absent = old ease() */
   const prev=()=>drawScene(i-1,pl,1),cur=a=>drawScene(i,lt,a);
   if(tr==='slide_left'){ctx.save();ctx.translate(-q*W,0);prev();ctx.restore();ctx.save();ctx.translate((1-q)*W,0);cur(1);ctx.restore()}
   else if(tr==='slide_right'){ctx.save();ctx.translate(q*W,0);prev();ctx.restore();ctx.save();ctx.translate(-(1-q)*W,0);cur(1);ctx.restore()}
@@ -4607,14 +4877,14 @@ function drawTransition(i,lt,TR,tr){
     prev();
     ctx.save();ctx.beginPath();ctx.rect(0,0,q*W,H);ctx.clip();cur(1);ctx.restore();
     const w0=(getOST(S.scenes[i]).bangla||'').split(/\s+/).filter(Boolean)[0]||'»';
-    ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=P().secondary;ctx.font=`800 ${Math.min(W,H)*.28}px "Hind Siliguri",sans-serif`;
+    ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=P().secondary;ctx.font=`800 ${Math.min(W,H)*.28}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(w0,q*W,H/2);ctx.restore();
   }
   else if(tr==='countdown_cut'){
     if(q<.9){
       prev();
       const n=3-Math.floor(q/.3);
-      ctx.save();ctx.globalAlpha=Math.sin(q*Math.PI)*.9;ctx.fillStyle='#fff';ctx.font=`800 ${Math.min(W,H)*.5}px "Hind Siliguri",sans-serif`;
+      ctx.save();ctx.globalAlpha=Math.sin(q*Math.PI)*.9;ctx.fillStyle='#fff';ctx.font=`800 ${Math.min(W,H)*.5}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(toBn(Math.max(1,n)),W/2,H/2);ctx.restore();
     }else cur(1);
   }
@@ -4654,6 +4924,22 @@ function drawTransition(i,lt,TR,tr){
     prev();
     ctx.save();ctx.filter=`blur(${(1-q)*10}px)`;ctx.translate(W/2,H/2);const z=2.5-1.5*q;ctx.scale(z,z);ctx.translate(-W/2,-H/2);ctx.globalAlpha=q;cur(1);ctx.restore();
   }
+  /* v10 item 2 (§16): next scene revealed through a growing Islamic 8-point-star pattern — seeded
+     reveal order, clearly different from a plain dissolve (which blends uniformly) */
+  else if(tr==='pattern_dissolve'){
+    prev();
+    const cols=8,cell=W/cols,rows=Math.ceil(H/cell),rnd=mulberry32(97),cells=[];
+    for(let k=0;k<cols*rows;k++)cells.push({cx:(k%cols+.5)*cell,cy:(Math.floor(k/cols)+.5)*cell,j:rnd()});
+    cells.sort((a,b)=>a.j-b.j);
+    const n=Math.min(cells.length,Math.floor(cells.length*q));
+    ctx.save();ctx.beginPath();
+    for(let k=0;k<n;k++){
+      const c=cells[k],R=cell*.78,r2=R*.6;
+      for(let j=0;j<8;j++){const a=-Math.PI/2+j*Math.PI/4,rr=j%2?r2:R,px=c.cx+Math.cos(a)*rr,py=c.cy+Math.sin(a)*rr;j?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+      ctx.closePath();
+    }
+    ctx.clip();cur(1);ctx.restore();
+  }
   else{prev();cur(q)}
 }
 
@@ -4676,6 +4962,7 @@ function startAudio(from,dest,prebuilt){
     src.start(0,from%buf.duration);src.stop(ac.currentTime+left);live.push(src);
   };
   mk(audio.voice&&audio.voice.buffer,1,false);mk(audio.music&&audio.music.buffer,isNaN(mv)?.25:mv,true);
+  elScheduleNarration(from,dest); /* v10 item 3: ElevenLabs ন্যারেশন — এক্সপোর্টে সবসময়, প্রিভিউতে ভয়েস টগল অন থাকলে */
   if(prebuilt)playPrebuilt(from,dest,prebuilt);else playSoundtrack(from,dest);
 }
 function speak(txt){
@@ -4695,10 +4982,11 @@ function tick(ts){
   if(!playing)return;
   t+=(ts-lastTs)/1000;lastTs=ts;
   if(t>=total()){t=total();pause();render(t);ui();return}
-  if($('#optTts').checked&&!audio.voice){const i=sceneAt(t);if(i!==lastSpoken){lastSpoken=i;speak(S.scenes[i].narration)}}
+  if($('#optTts').checked&&!audio.voice&&!elHasNarration(sceneAt(t))){const i=sceneAt(t);if(i!==lastSpoken){lastSpoken=i;speak(S.scenes[i].narration)}}
   render(t);ui();raf=requestAnimationFrame(tick);
 }
 function play(){
+  if(peEdit){setStatus('এডিট মোডে প্লে বন্ধ আছে — “শেষ” চাপলে আবার চালাতে পারবেন',false);return} /* v10 item 4: edit mode pauses playback (§5) */
   if(exporting)return;if(t>=total()-.05)t=0;playing=true;lastTs=performance.now();lastSpoken=-1;
   startAudio(t);raf=requestAnimationFrame(tick);ui();
 }
@@ -4819,6 +5107,7 @@ function queueSync(){
 }
 function edited(){
   reflow(S);t=clamp(t,0,total());updateSummaries();render(t);ui();queueSync();
+  elPersistSrt();elResetCost(); /* v10 item 3: SRT সেভ থাকে, খরচের হিসাব নতুন করে দেখাতে হবে */
 }
 function setStatus(msg,ok){
   if(ok===undefined||typeof ok==='number'){sbShow(msg,ok);return} /* v2: status bar — old (msg, true/false) calls still write the JSON-tab line */
@@ -4832,6 +5121,7 @@ function applyObject(o,fromTyping){
   relayout();bindProject();renderScenes();t=clamp(t,0,total());render(t);ui();
   if(!fromTyping)jsonEl.value=JSON.stringify(S,null,2);
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  elPersistSrt(); /* v10 item 3: SRT স্ক্রিপ্টের সাথে সেভ থাকে */
   $('#exportNote').textContent=`ভিডিও আপনার ব্রাউজারেই তৈরি হয়, কোথাও পাঠানো হয় না। রেকর্ড হতে ভিডিওর সমান সময় (${toBn(total())} সেকেন্ড) লাগবে, তখন এই পেজ খোলা রাখুন, অন্য অ্যাপে যাবেন না।`;
   const nSnd=(S.audio.sfx||[]).filter(e=>e&&typeof e==='object').length+S.scenes.reduce((a,s)=>a+(s.sfx||[]).length,0)+sfxEvents().length;
   const nFx=S.scenes.reduce((a,s)=>a+(s.effects||[]).length,0);
@@ -4990,13 +5280,13 @@ async function exportVideo(){
   const exs=$('#exStatus');exs.textContent='';exs.className='status';
   exporting=true;pause();$('#editor').inert=true;$('#bExport').disabled=true;$('#result').hidden=true;$('#progBox').hidden=false;
   let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch{}
-  const q=$('#quality').value,[W,H]=dims();setScale((q==='1080'?1080:720)/Math.min(W,H));
+  const q=$('#quality').value,[W,H]=dims();setScale((q==='2160'?2160:q==='1080'?1080:720)/Math.min(W,H));
   const T=total(),fps=S.project.fps||30;
   try{
     const stream=cv.captureStream(fps);let dest=null;
     setStatus('সাউন্ড তৈরি হচ্ছে…');const sb=await buildSoundtrack().catch(()=>null);await yieldUI();
     if(audio.voice||audio.music||sb){const ac=getAC();dest=ac.createMediaStreamDestination();dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr))}
-    const mime=pickMime(),rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:q==='1080'?8e6:5e6}:{});
+    const mime=pickMime(),rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:q==='2160'?25e6:q==='1080'?8e6:5e6}:{});
     const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     const done=new Promise(r=>{rec.onstop=r});
     render(0);rec.start(500);if(dest)startAudio(0,dest,sb);
@@ -5026,6 +5316,10 @@ async function exportVideo(){
   }
 }
 $('#bExport').addEventListener('click',exportVideo);
+/* v10 item 5: 4K choice — show the file-size warning and keep
+   project.resolution in agreement with the chosen quality. */
+function syncQualityUI(){const q=$('#quality').value;const w=$('#q4kWarn');if(w)w.hidden=q!=='2160';reflow(S)}
+$('#quality').addEventListener('change',syncQualityUI);
 
 /* ---------- license (Firebase): one key, one device ---------- */
 const gate=$('#gate'),wrapEl=$('.wrap');
@@ -5121,31 +5415,854 @@ function showTab(id){
 }
 $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.id)));
 
-/* ---------- provider settings (FreeModel / Firebase Gemini) ---------- */
+/* ---------- v10 item 4: preview edit mode (NEXT-UPDATE.md §5) ----------
+   Small "এডিট" button beside Play (HTML above, #bEdit). Tap = select +
+   drag, double-tap = editor panel (no prompt()). Edits write back into S
+   itself — element x/y/size, scene on_screen_text (pe_dx/pe_dy drag
+   offsets live on s.text), caption = scene narration (pe_dx/pe_dy live on
+   S.captions) — and persist via edited() -> queueSync(), the same path the
+   scene editor uses (localStorage KEY). Playback is paused in edit mode
+   and play() refuses to start (see guard in play()).
+   Hit-test inverts the render transform: canvas logical coords are dims()
+   (e.g. 1080x1920 for 9:16); drawEl puts an element at el.x*W, el.y*H
+   with size s=(el.size||.15)*min(W,H), plus elAnim dx/dy/scale. The
+   selection outline is drawn by peAfterRender(), hooked at the end of
+   render() — no-op when not editing, so old JSON renders identically. */
+let peEdit=false,peSel=null,peDrag=null,peTapTimer=null,peLastTap={x:0,y:0,at:0};
+const PE_TOL=24; /* tap tolerance around a hit box, logical px (phone-friendly) */
+function peCur(){const si=sceneAt(t),s=S.scenes[si];return{si,s,lt:t-s.start}}
+function peToLogical(e){const r=cv.getBoundingClientRect(),[W,H]=dims();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+/* Bounding box of one element at local time lt — mirrors drawEl()'s centre
+   (el.x*W + elAnim dx, el.y*H + elAnim dy), size and scale. Null when the
+   element is not on screen at lt (same window drawEl uses) or faded out. */
+function peElBox(el,lt,W,H,u){
+  if(!el||lt<el.start||lt>el.end)return null;
+  const e=lt-el.start,an=elAnim(el,e,u);
+  const fade=ease((lt-el.start)/.6)*ease((el.end-lt)/.4+.0001);
+  if(fade*an.al<=0.02)return null; /* invisible right now — not grabbable */
+  const s2=Math.max(4,(+el.size||.15)*Math.min(W,H));
+  const cx=el.x*W+an.dx,cy=el.y*H+an.dy;
+  let hx=s2/2,hy=s2/2;const ty=el.type;
+  if(ty==='text'){ctx.font=`600 ${(+el.font_size||40)*u}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;const w=ctx.measureText(revealText(el,an)).width;hx=w/2+10*u;hy=(+el.font_size||40)*u*.75}
+  else if(ty==='counter'){ctx.font=`700 ${s2*.42}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;const v=Math.round((+el.from||0)+((+el.to||100)-(+el.from||0))*ease(Math.min(1,e/2.5)));const w=ctx.measureText(toBn(v)+(el.suffix||'')).width;hx=w/2+10*u;hy=s2*.5}
+  else if(ty==='mosque'){hx=s2*.75;hy=s2*1.0}
+  else if(ty==='madinah_dome_silhouette'){hx=s2*.56;hy=s2*.56}
+  else if(ty==='kaaba_silhouette'){hx=s2*.4;hy=s2*.4}
+  else if(ty==='lantern'){hx=s2*.5;hy=s2*.9}
+  else if(ty==='rect'){hy=(+el.h||.6)*s2/2}
+  else if(ty==='progress_bar'){hy=s2*.12}
+  else if(ty==='line'||ty==='arrow'){hy=Math.max(14,s2*.12)}
+  else if(ty==='banner'||ty==='sticker_label'||ty==='lower_third_modern'||ty==='news_ticker'){hx=s2*.75;hy=s2*.3}
+  const scx=Math.abs(an.sc*(an.sx||1)),scy=Math.abs(an.sc*(an.sy||1));
+  hx*=scx;hy*=scy;
+  const rot=Math.abs(an.rot||0);
+  if(rot>0.01){const c=Math.cos(rot),si2=Math.sin(rot),nx=hx*c+hy*si2,ny=hx*si2+hy*c;hx=nx;hy=ny}
+  return{x0:cx-hx,y0:cy-hy,x1:cx+hx,y1:cy+hy,cx,cy};
+}
+/* Bounding box of the scene's on-screen text — mirrors drawTexts()'s
+   geometry (same fonts, wrap, alignment, position, pe_dx/pe_dy). */
+function peTextBox(s,W,H,u){
+  const o=getOST(s);
+  if(!o.bangla&&!o.arabic&&!o.reference)return null;
+  const tx=s.text||{},lay=layoutOf(s);
+  let tAlign=['left','center','right'].includes(tx.align)?tx.align:'center';
+  if(lay==='split_left_right'||lay==='pip')tAlign='center';
+  let tx0=tAlign==='left'?W*.09:tAlign==='right'?W*.91:W/2;
+  if(lay==='split_left_right')tx0=W*.72;
+  else if(lay==='pip')tx0=W*.78;
+  tx0+=(+tx.pe_dx||0);
+  const tSm=textSizeMult(s),laySm=lay==='pip'?.6:1;
+  const sz=(s&&typeof s.safe_zone==='number')?clamp(s.safe_zone,0,.4):null;
+  const maxW=W*(lay==='split_left_right'?.40:lay==='pip'?.34:sz==null?.82:1-2*sz);
+  const blocks=[];
+  if(o.arabic){const af=textFontFor('arabic',tx);const f=`${af.w} ${112*tSm*laySm*u}px ${af.fam}`;blocks.push({lines:wrap(o.arabic,f,maxW),font:f,lh:150*tSm*laySm*u})}
+  if(o.bangla){const fs=(o.arabic?60:(o.bangla.length>40?72:92))*tSm*laySm;const bf=textFontFor('bangla',tx);const f=`${bf.w} ${fs*u}px ${bf.fam}`;blocks.push({lines:wrap(o.bangla,f,maxW),font:f,lh:fs*1.4*u})}
+  if(o.reference){const f=`500 ${36*tSm*laySm*u}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;blocks.push({lines:wrap(o.reference,f,maxW),font:f,lh:50*tSm*laySm*u,gap:18*u})}
+  let h=0;blocks.forEach((b,bi)=>{h+=b.lines.length*b.lh+(bi?(b.gap||14*u):0)});
+  const tPos=textPosOf(s);
+  const posY=lay==='split_top_bottom'?.58:lay==='pip'?.72:tPos==='top'?.24:tPos==='bottom'?.66:(S.captions.enabled?.42:.5);
+  let y=H*posY-h/2+(+tx.pe_dy||0);
+  if(styleRulesOn()){ /* v10 item 6: safe zone (§17 step 6) — mirrors drawTexts' clamp */
+    const zb=safeZoneBox(W,H);
+    y=clamp(y,zb.y0,Math.max(zb.y0,zb.y1-h));
+    const mw=textBlockMaxW(blocks),bw2=zb.x1-zb.x0;
+    if(mw<=bw2){
+      if(tAlign==='center')tx0=clamp(tx0,zb.x0+mw/2,zb.x1-mw/2);
+      else if(tAlign==='left')tx0=clamp(tx0,zb.x0,zb.x1-mw);
+      else tx0=clamp(tx0,zb.x0+mw,zb.x1);
+    }
+  }
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  blocks.forEach((b,bi)=>{
+    if(bi)y+=(b.gap||14*u);
+    ctx.font=b.font;
+    b.lines.forEach(l=>{
+      const w=ctx.measureText(l).width;
+      let lx0,lx1;
+      if(tAlign==='left'){lx0=tx0;lx1=tx0+w}
+      else if(tAlign==='right'){lx0=tx0-w;lx1=tx0}
+      else{lx0=tx0-w/2;lx1=tx0+w/2}
+      x0=Math.min(x0,lx0);x1=Math.max(x1,lx1);y0=Math.min(y0,y);y1=Math.max(y1,y+b.lh);
+      y+=b.lh;
+    });
+  });
+  if(!isFinite(x0))return null;
+  return{x0,y0,x1,y1,cx:(x0+x1)/2,cy:(y0+y1)/2};
+}
+/* Bounding box of the narration caption block — mirrors drawTexts()'s
+   caption geometry (same font, wrap, padding, pe_dx/pe_dy). */
+function peCapBox(s,W,H,u){
+  if(!S.captions.enabled||!s.narration)return null;
+  const cg=capGeom(s,W,H,u); /* v10 item 6: same geometry as drawTexts (§17) */
+  return{x0:cg.x0,y0:cg.y0,x1:cg.x0+cg.bw,y1:cg.y0+cg.bh,cx:cg.cx,cy:cg.cy};
+}
+/* Topmost first: caption is drawn last in drawTexts, on-screen text after
+   elements, and later elements on top of earlier ones. Current scene only. */
+function peHitAt(lx,ly){
+  const{si,s,lt}=peCur(),[W,H]=dims(),u=Math.min(W,H)/1080;
+  const inside=b=>b&&lx>=b.x0-PE_TOL&&lx<=b.x1+PE_TOL&&ly>=b.y0-PE_TOL&&ly<=b.y1+PE_TOL;
+  if(inside(peCapBox(s,W,H,u)))return{kind:'caption',si,ei:-1};
+  if(inside(peTextBox(s,W,H,u)))return{kind:'text',si,ei:-1};
+  const els=s.elements||[];
+  for(let k=els.length-1;k>=0;k--){
+    if(inside(peElBox(els[k],lt,W,H,u)))return{kind:'element',si,ei:k};
+  }
+  return null;
+}
+function peSelBox(){
+  if(!peSel)return null;
+  const s=S.scenes[peSel.si];if(!s)return null;
+  const[W,H]=dims(),u=Math.min(W,H)/1080,lt=t-s.start;
+  if(peSel.kind==='caption')return peCapBox(s,W,H,u);
+  if(peSel.kind==='text')return peTextBox(s,W,H,u);
+  const els=s.elements||[];if(peSel.ei<0||peSel.ei>=els.length)return null;
+  return peElBox(els[peSel.ei],lt,W,H,u);
+}
+/* Selection outline — called at the end of render(); no-op unless editing.
+   The render transform (K) is still active here, so logical coords apply. */
+function peAfterRender(){
+  if(!peEdit||exporting)return;
+  try{
+    const b=peSelBox();if(!b)return;
+    ctx.save();
+    ctx.strokeStyle='#FFD34D';ctx.fillStyle='#FFD34D';
+    ctx.lineWidth=4/K;ctx.setLineDash([16,10]);
+    ctx.shadowBlur=0;ctx.globalAlpha=1;
+    ctx.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);
+    ctx.setLineDash([]);
+    const hs=18; /* corner-handle size, logical px */
+    [[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].forEach(([hx,hy])=>{ctx.fillRect(hx-hs/2,hy-hs/2,hs,hs)});
+    ctx.restore();
+  }catch{}
+}
+function peSetEdit(on){
+  peEdit=!!on;
+  const b=$('#bEdit');
+  b.textContent=peEdit?'শেষ':'এডিট'; /* the same button is the "শেষ" (Done) button */
+  b.classList.toggle('on',peEdit);
+  b.setAttribute('aria-label',peEdit?'এডিট শেষ করো':'প্রিভিউ এডিট করো');
+  cv.style.touchAction=peEdit?'none':'';
+  if(peEdit){if(playing)pause();peSel=null;peCloseEditor();setStatus('এডিট মোড — জিনিসে এক ট্যাপে সিলেক্ট, টেনে নাড়াও, ডাবল ট্যাপে এডিট।',true)}
+  else{peCloseEditor();peSel=null}
+  render(t);ui();
+}
+/* Apply a drag delta (logical px, TOTAL from the drag start) to the selected
+   item's project data. The drag anchor (peDrag.ox/oy/odx/ody, captured at
+   pointerdown) makes the result exact: rounding each incremental move
+   accumulated error (a 6-step drag landed 0.02 off). Values are rounded
+   once, at commit, by peRoundSel(). Live during the drag (render only);
+   the pointerup handler commits with edited(), which persists via
+   queueSync(). */
+function peApplyDrag(dx,dy){
+  if(!peSel||!peDrag)return;
+  const s=S.scenes[peSel.si];if(!s)return;
+  const[W,H]=dims();
+  if(peSel.kind==='element'){
+    const el=(s.elements||[])[peSel.ei];if(!el)return;
+    el.x=clamp((+peDrag.ox||0)+dx/W,-0.2,1.2);el.y=clamp((+peDrag.oy||0)+dy/H,-0.2,1.2);
+  }else if(peSel.kind==='text'){
+    if(typeof s.text==='string')setOST(s,getOST(s));
+    if(!s.text||typeof s.text!=='object')s.text={};
+    const tx=s.text;tx.pe_dx=(+peDrag.odx||0)+dx;tx.pe_dy=(+peDrag.ody||0)+dy;
+  }else if(peSel.kind==='caption'){
+    S.captions.pe_dx=(+peDrag.odx||0)+dx;
+    S.captions.pe_dy=(+peDrag.ody||0)+dy;
+  }
+}
+/* Round the dragged fields once, at commit — never per move. */
+function peRoundSel(){
+  if(!peSel)return;const s=S.scenes[peSel.si];if(!s)return;
+  if(peSel.kind==='element'){const el=(s.elements||[])[peSel.ei];if(el){el.x=r2(+el.x||0);el.y=r2(+el.y||0)}}
+  else if(peSel.kind==='text'){const tx=s.text;if(tx&&typeof tx==='object'){if(tx.pe_dx!=null)tx.pe_dx=r2(tx.pe_dx);if(tx.pe_dy!=null)tx.pe_dy=r2(tx.pe_dy)}}
+  else{if(S.captions.pe_dx!=null)S.captions.pe_dx=r2(S.captions.pe_dx);if(S.captions.pe_dy!=null)S.captions.pe_dy=r2(S.captions.pe_dy)}
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!peEdit)return;
+  const p=peToLogical(e),hit=peHitAt(p.x,p.y);
+  peDrag={x0:p.x,y0:p.y,moved:false,hit,ox:0,oy:0,odx:0,ody:0};
+  if(hit){
+    peSel=hit;
+    const s=S.scenes[hit.si];
+    if(hit.kind==='element'){const el=(s.elements||[])[hit.ei];if(el){peDrag.ox=+el.x||0;peDrag.oy=+el.y||0}}
+    else if(hit.kind==='text'){const tx=(s.text&&typeof s.text==='object')?s.text:{};peDrag.odx=+tx.pe_dx||0;peDrag.ody=+tx.pe_dy||0}
+    else{peDrag.odx=+S.captions.pe_dx||0;peDrag.ody=+S.captions.pe_dy||0}
+    render(t);
+  } /* select at once, so a drag can start immediately */
+  try{cv.setPointerCapture(e.pointerId)}catch{}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!peEdit||!peDrag)return;
+  const p=peToLogical(e);
+  if(!peDrag.moved&&Math.hypot(p.x-peDrag.x0,p.y-peDrag.y0)<12)return;
+  if(peDrag.hit&&peSel){
+    peDrag.moved=true;
+    peApplyDrag(p.x-peDrag.x0,p.y-peDrag.y0);
+    render(t);
+  }else if(!peDrag.hit){peDrag.moved=true} /* drag from empty space: nothing to move */
+});
+function peEndPointer(e){
+  if(!peEdit||!peDrag)return;
+  const d=peDrag;peDrag=null;
+  if(d.moved){peRoundSel();edited();return} /* drag committed + persisted via edited()->queueSync() */
+  const p=peToLogical(e),now=Date.now();
+  const near=Math.hypot(p.x-peLastTap.x,p.y-peLastTap.y)<40;
+  if(peLastTap.at&&now-peLastTap.at<300&&near){ /* double-tap: open the editor */
+    clearTimeout(peTapTimer);peTapTimer=null;peLastTap={x:0,y:0,at:0};
+    if(d.hit)peOpenEditor(d.hit);
+    return;
+  }
+  peLastTap={x:p.x,y:p.y,at:now};
+  const hit=d.hit;
+  peTapTimer=setTimeout(()=>{peSel=hit;render(t)},300); /* single tap: select after the double-tap window */
+}
+cv.addEventListener('pointerup',peEndPointer);
+cv.addEventListener('pointercancel',()=>{peDrag=null});
+function peOpenEditor(sel){
+  peSel=sel;render(t);
+  const s=S.scenes[sel.si];if(!s)return;
+  const title=$('#peTitle'),fields=$('#peFields');
+  let html='';
+  if(sel.kind==='element'){
+    const el=(s.elements||[])[sel.ei];if(!el)return;
+    const label=(EL_LABEL&&EL_LABEL[el.type])||el.type;
+    title.textContent='এডিট — '+label;
+    if(el.type==='text')html+=`<div class="field"><label for="peText">লেখা</label><textarea id="peText" rows="2">${esc(el.text||'')}</textarea></div>`;
+    else html+=`<p class="hint">ধরন: ${esc(label)} (${esc(el.type)})</p>`;
+    html+=`<div class="field"><label for="peSize">আকার — <span id="peSizeVal">${toBn((+el.size||.15).toFixed(2))}</span></label><input id="peSize" type="range" min="0.05" max="0.6" step="0.01" value="${+el.size||.15}"></div>`;
+  }else if(sel.kind==='text'){
+    const o=getOST(s);
+    title.textContent='এডিট — পর্দার লেখা';
+    html+=`<div class="field"><label for="peText">বাংলা লেখা</label><textarea id="peText" rows="2">${esc(o.bangla)}</textarea></div>`;
+    if(o.arabic)html+=`<div class="field"><label for="peTextAr">আরবি লেখা</label><textarea id="peTextAr" rows="1" dir="rtl" lang="ar">${esc(o.arabic)}</textarea></div>`;
+    if(o.reference)html+=`<div class="field"><label for="peTextRef">রেফারেন্স</label><input id="peTextRef" type="text" value="${esc(o.reference)}"></div>`;
+    html+=`<p class="hint">জায়গা বদলাতে লেখাটা টেনে নাড়াও (ড্র্যাগ)।</p>`;
+  }else{
+    title.textContent='এডিট — সাবটাইটেল (ক্যাপশন)';
+    html+=`<div class="field"><label for="peText">ক্যাপশনের লেখা (এটাই সিনের ন্যারেশন)</label><textarea id="peText" rows="3">${esc(s.narration||'')}</textarea></div>`;
+    html+=`<p class="hint">জায়গা বদলাতে ক্যাপশনটা টেনে নাড়াও (ড্র্যাগ)।</p>`;
+  }
+  fields.innerHTML=html;
+  const sz=$('#peSize');
+  if(sz)sz.addEventListener('input',()=>{const v=$('#peSizeVal');if(v)v.textContent=toBn((+sz.value).toFixed(2))});
+  $('#pePanel').hidden=false;
+}
+function peSaveEditor(){
+  if(!peSel)return;
+  const s=S.scenes[peSel.si];if(!s){peCloseEditor();return}
+  if(peSel.kind==='element'){
+    const el=(s.elements||[])[peSel.ei];if(!el){peCloseEditor();return}
+    const tv=$('#peText');if(tv&&el.type==='text')el.text=tv.value;
+    const sz=$('#peSize');if(sz)el.size=+sz.value;
+  }else if(peSel.kind==='text'){
+    const o=getOST(s);
+    const tv=$('#peText');if(tv)o.bangla=tv.value;
+    const ar=$('#peTextAr');if(ar)o.arabic=ar.value;
+    const rf=$('#peTextRef');if(rf)o.reference=rf.value;
+    setOST(s,o);
+  }else{
+    const tv=$('#peText');if(tv)s.narration=tv.value;
+  }
+  peCloseEditor();
+  edited(); /* re-render + persist via queueSync() */
+  setStatus('এডিট সেভ হয়েছে',true);
+}
+function peCloseEditor(){$('#pePanel').hidden=true}
+$('#bEdit').addEventListener('click',()=>peSetEdit(!peEdit));
+$('#peSave').addEventListener('click',peSaveEditor);
+$('#peCancel').addEventListener('click',peCloseEditor);
+/* test hook (read-only state + edit-mode controls for automated tests) */
+const peAPI={
+  get edit(){return peEdit},
+  get playing(){return playing},
+  get t(){return t},
+  get sel(){return peSel?{kind:peSel.kind,si:peSel.si,ei:peSel.ei}:null},
+  get panelOpen(){const p=$('#pePanel');return p&&!p.hidden},
+  enter(){peSetEdit(true)},
+  exit(){peSetEdit(false)},
+  seek(x){seek(x)},
+  hitAt(x,y){return peHitAt(x,y)},
+  selBox(){return peSelBox()},
+  select(sel){peSel=sel;render(t)},
+  openEditor(sel){peOpenEditor(sel)},
+  saveEditor(){peSaveEditor()},
+  closeEditor(){peCloseEditor()}
+};
+
+/* ---------- provider settings (v10: FreeModel / LLMsRelay / Firebase Gemini + failover + multi-key + key test) ---------- */
 const PV_KEY='automation-bangla-provider-v1';
+/* v10: provider roster — ONE entry per provider; a new provider appends here only.
+   12 providers (verified 2026-12-03 ~22:55, NEXT-UPDATE.md §1). Order = default
+   failover chain (§3 rule 1): free first, paid later, Firebase Gemini last.
+   base = FULL base URL (never assume a /v1 suffix); chat = base + '/chat/completions',
+   models = base + '/models' (the base already carries its version segment). */
+const PV_DEFS=[
+  {id:'freemodel',label:'FreeModel',opt:'FreeModel (ফ্রি key)',base:'https://freemodel.in/v1',model:'gpt-6-luna',modelPh:'gpt-6-luna',hint:'freemodel.in থেকে ফ্রি key নিন'},
+  {id:'gemini',label:'Gemini AI Studio',opt:'Gemini AI Studio (ফ্রি)',base:'https://generativelanguage.googleapis.com/v1beta/openai/',model:'gemini-2.5-flash',modelPh:'gemini-2.5-flash',hint:'aistudio.google.com থেকে ফ্রি key নিন (কার্ড লাগে না)'},
+  {id:'groq',label:'Groq',opt:'Groq (ফ্রি)',base:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',modelPh:'llama-3.3-70b-versatile',hint:'console.groq.com থেকে ফ্রি key নিন (কার্ড লাগে না)'},
+  {id:'zai',label:'Z.AI',opt:'Z.AI (ফ্রি Flash)',base:'https://api.z.ai/api/paas/v4',model:'glm-5.3-flash',modelPh:'glm-5.3-flash',hint:'z.ai console থেকে key নিন — Flash মডেল ফ্রি'},
+  {id:'dahl',label:'Dahl',opt:'Dahl (ফ্রি ১০০M)',base:'https://inference.dahl.global/v1',model:'zai-org/GLM-5.3-Flash',modelPh:'zai-org/GLM-5.3-Flash',hint:'inference.dahl.global থেকে key নিন — সাইনআপে ১০০M টোকেন ফ্রি'},
+  {id:'openrouter',label:'OpenRouter',opt:'OpenRouter (ফ্রি মডেল)',base:'https://openrouter.ai/api/v1',model:'google/gemini-2.5-flash',modelPh:'google/gemini-2.5-flash',hint:'openrouter.ai/keys থেকে key নিন — :free মডেল ফ্রি'},
+  {id:'aihubmix',label:'AIHubMix',opt:'AIHubMix (ফ্রি মডেল)',base:'https://aihubmix.com/v1',model:'gpt-5.6-luna',modelPh:'gpt-5.6-luna',hint:'aihubmix.com console থেকে key নিন — ফ্রি মডেল আছে'},
+  {id:'agentrouter',label:'AgentRouter',opt:'AgentRouter (ফ্রি ক্রেডিট)',base:'https://agentrouter.org/v1',model:'gpt-6.2-sol',modelPh:'gpt-6.2-sol',hint:'agentrouter.org থেকে key নিন — ফ্রি ক্রেডিট (ক্যাটালগ বদলায়)'},
+  {id:'deepseek',label:'DeepSeek',opt:'DeepSeek (সস্তা পেইড)',base:'https://api.deepseek.com/v1',model:'deepseek-flash',modelPh:'deepseek-flash',hint:'platform.deepseek.com থেকে key নিন — খুব সস্তা পেইড',paid:true},
+  {id:'llmsrelay',label:'LLMsRelay',opt:'LLMsRelay (পেইড)',base:'https://api.llmsrelay.com/v1',model:'',modelPh:'key অনুযায়ী মডেল ID, যেমন claude-sonnet-5.5',hint:'api.llmsrelay.com — একবারের ইউসেজ প্যাক কিনে key বানান (পেইড)',paid:true},
+  {id:'mistral',label:'Mistral',opt:'Mistral (পেইড)',base:'https://api.mistral.ai/v1',model:'mistral-small-latest',modelPh:'mistral-small-latest',hint:'console.mistral.ai থেকে key নিন — ফ্রি API নেই (পেইড)',paid:true},
+  {id:'firebase',label:'Firebase Gemini',opt:'Firebase Gemini',base:null,model:'gemini-2.5-flash',modelPh:'gemini-2.5-flash (বদলানো যায় না)',hint:'আলাদা key লাগে না — Firebase প্রজেক্টের সেটিংস দিয়েই চলে।',keyless:true},
+];
+const PV_ORDER=PV_DEFS.map(d=>d.id);
+const PV_LABEL=Object.fromEntries(PV_DEFS.map(d=>[d.id,d.label]));
+const PV_BASE=Object.fromEntries(PV_DEFS.filter(d=>d.base).map(d=>[d.id,d.base]));
+const PV_DEFAULT_MODEL=Object.fromEntries(PV_DEFS.map(d=>[d.id,d.model]));
+function pvDef(id){return PV_DEFS.find(d=>d.id===id)||PV_DEFS[0]}
+function pvIsKeyless(prov){return !PV_BASE[prov]}
+/* v10: join a stored FULL base URL with a path. Bases differ in shape
+   (some end in /v1, some in /v4, Gemini's ends in /openai/ with a trailing
+   slash) — strip trailing slashes first so no '//' ever appears. */
+function pvJoin(base,path){return String(base||'').replace(/\/+$/,'')+path}
+const PV_KEY_TIMEOUT_MS=12000; /* v10 rule 10: key test timeout 10-15 s */
+const PV_REQ_TIMEOUT_MS=60000; /* v10 rule 2: per-attempt timeout 60 s */
+function pvNormKeys(v){
+  if(Array.isArray(v))return v.filter(k=>typeof k==='string'&&k.trim()).map(k=>k.trim());
+  if(typeof v==='string'&&v.trim())return [v.trim()];
+  return [];
+}
+function pvDefaultSettings(){
+  const keys={},bad={};
+  PV_ORDER.forEach(pr=>{keys[pr]=[];bad[pr]=[]});
+  return {provider:'freemodel',keys,models:Object.assign({},PV_DEFAULT_MODEL),failover:true,bad,keyTests:{},lastUsed:null};
+}
 function loadPv(){
   try{
-    const p=JSON.parse(localStorage.getItem(PV_KEY)||'null');
-    return {provider:['freemodel','firebase'].includes(p&&p.provider)?p.provider:'freemodel',apiKey:(p&&p.apiKey)||'',model:(p&&p.model)||'gpt-6-luna'};
-  }catch{return {provider:'freemodel',apiKey:'',model:'gpt-6-luna'}}
+    const p=JSON.parse(localStorage.getItem(PV_KEY)||'null')||{};
+    const s=pvDefaultSettings();
+    s.provider=PV_ORDER.includes(p.provider)?p.provider:'freemodel';
+    /* v10 rule 9: keys are lists; old single-key format migrates into a one-element list */
+    const srcKeys=(p.keys&&typeof p.keys==='object')?p.keys:{};
+    PV_ORDER.forEach(pr=>{s.keys[pr]=pvNormKeys(srcKeys[pr])});
+    if(typeof p.apiKey==='string'&&p.apiKey.trim()&&!s.keys.freemodel.length)s.keys.freemodel=[p.apiKey.trim()];
+    const srcModels=(p.models&&typeof p.models==='object')?p.models:{};
+    s.models.freemodel=String(srcModels.freemodel||p.model||PV_DEFAULT_MODEL.freemodel);
+    s.models.llmsrelay=String(srcModels.llmsrelay||'');
+    s.models.firebase=PV_DEFAULT_MODEL.firebase;
+    s.failover=p.failover!==false;
+    const srcBad=(p.bad&&typeof p.bad==='object')?p.bad:{};
+    PV_ORDER.forEach(pr=>{s.bad[pr]=pvNormKeys(srcBad[pr]).filter(k=>s.keys[pr].includes(k))});
+    s.keyTests=(p.keyTests&&typeof p.keyTests==='object')?p.keyTests:{};
+    /* prune test results of keys that no longer exist */
+    Object.keys(s.keyTests).forEach(k=>{if(!PV_ORDER.some(pr=>s.keys[pr].includes(k)))delete s.keyTests[k]});
+    if(p.lastUsed&&PV_ORDER.includes(p.lastUsed.provider)&&typeof p.lastUsed.keyIndex==='number')s.lastUsed=p.lastUsed;
+    return s;
+  }catch{return pvDefaultSettings()}
 }
-function maskKey(k){k=String(k||'');return k?k.slice(0,3)+'…'+k.slice(-2):''}
-function fillPv(){
-  const s=loadPv();
-  $('#pvProvider').value=s.provider;
-  $('#pvKey').value=s.apiKey;
-  $('#pvModel').value=s.model;
-  $('#pvStatus').textContent=s.apiKey?('সংরক্ষিত key: '+maskKey(s.apiKey)):'';
-  $('#pvStatus').className='status';
-}
-$('#bSavePv').addEventListener('click',()=>{
-  const s={provider:$('#pvProvider').value,apiKey:$('#pvKey').value.trim(),model:($('#pvModel').value.trim()||'gpt-6-luna')};
+function savePv(s){
   try{localStorage.setItem(PV_KEY,JSON.stringify(s))}catch{}
-  $('#pvModel').value=s.model;
-  $('#pvStatus').textContent='সংরক্ষিত হয়েছে'+(s.apiKey?(' — key: '+maskKey(s.apiKey)):'');
+}
+function maskKey(k){k=String(k||'');return k.length>4?'••••'+k.slice(-4):(k?'••••':'')}
+function pvTimeStr(ts){try{const d=new Date(+ts||0);return toBn(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch{return ''}}
+function pvChain(primary){return [primary,...PV_ORDER.filter(p=>p!==primary)]}
+function pvTotalKeys(s){return PV_ORDER.reduce((n,pr)=>n+((s.keys[pr]||[]).length),0)}
+function pvAttemptName(prov,ki){return pvIsKeyless(prov)?PV_LABEL[prov]:PV_LABEL[prov]+' key '+toBn(ki+1)}
+const pvEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* v10 rules 2+9: classify a provider failure -> {failover:boolean, reason:Bengali} */
+function pvClassify(err){
+  const st=err&&err.status?+err.status:0;
+  const msg=String((err&&(err.body||err.message))||'').toLowerCase();
+  if(st===400)return{failover:false,reason:'অনুরোধে ভুল আছে'};
+  if(st===401)return{failover:true,reason:'key ভুল'};
+  if(st===402)return{failover:true,reason:'টোকেন/ক্রেডিট শেষ'};
+  if(st===429){
+    if(/insufficient|quota|balance|credit|token|exhaust|out of/i.test(msg))return{failover:true,reason:'টোকেন/ক্রেডিট শেষ'};
+    return{failover:true,reason:'অনেক অনুরোধ (rate limit)'};
+  }
+  if(st===404)return{failover:true,reason:'মডেলের নাম ভুল'};
+  if(st>=500&&st<600)return{failover:true,reason:'সার্ভার এরর'};
+  if(err&&err.code==='timeout')return{failover:true,reason:'সাড়া পাওয়া যায়নি'};
+  if(err&&err.code==='empty')return{failover:true,reason:'উত্তর আসেনি'};
+  if(err&&err.code==='badjson')return{failover:true,reason:'উত্তর ঠিকভাবে আসেনি'};
+  if(st)return{failover:true,reason:'চেষ্টা ব্যর্থ ('+st+')'};
+  return{failover:true,reason:'নেটওয়ার্ক সমস্যা'};
+}
+function pvFetchTimeout(ms){
+  const c=new AbortController();
+  const t=setTimeout(()=>c.abort(),ms);
+  return{c,t};
+}
+function pvErrFromResponse(r,body){
+  const e=new Error('http'+r.status);e.status=r.status;e.body=body||'';
+  try{const j=JSON.parse(body||'');if(j&&j.error&&j.error.message)e.body=String(j.error.message)}catch{}
+  return e;
+}
+/* v10: one chat-completion attempt with one key of one provider (OpenAI-compatible) */
+async function pvChatText(prov,key,model,sys,req){
+  const base=PV_BASE[prov];
+  const{c,t}=pvFetchTimeout(PV_REQ_TIMEOUT_MS);
+  try{
+    const r=await fetch(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:req}],temperature:0.7,response_format:{type:'json_object'},max_tokens:8192}),signal:c.signal});
+    if(!r.ok)throw pvErrFromResponse(r,await r.text().catch(()=> ''));
+    const data=await r.json().catch(()=>null);
+    const txt=String((data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'');
+    if(!txt.trim()){const e=new Error('empty');e.code='empty';throw e}
+    return txt;
+  }catch(err){
+    if(err&&err.name==='AbortError'){const e=new Error('timeout');e.code='timeout';throw e}
+    if(err&&(err.code||err.status))throw err;
+    const e=new Error('network');e.code='network';throw e;
+  }finally{clearTimeout(t)}
+}
+/* v10: one Firebase Gemini attempt (no key; counts as one keyless attempt) */
+async function pvFirebaseText(input){
+  await fbInit();
+  if(!aiModel){
+    const ai=await import(FB.base+'firebase-ai.js');
+    aiModel=ai.getGenerativeModel(ai.getAI(FB.app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{responseMimeType:'application/json',temperature:0.7}});
+  }
+  const res=await Promise.race([aiModel.generateContent(input),new Promise((_,rej)=>setTimeout(()=>{const e=new Error('timeout');e.code='timeout';rej(e)},PV_REQ_TIMEOUT_MS))]);
+  const txt=String((res&&res.response&&res.response.text&&res.response.text())||'');
+  if(!txt.trim()){const e=new Error('empty');e.code='empty';throw e}
+  return txt;
+}
+/* v10 rules 3+4+9: failover attempt loop — keys of the same provider first, then the next provider.
+   Returns {obj, provider, keyIndex, attempts:[{provider,keyIndex,reason}]}.
+   Throws {attempts} when all failed, or {noFailover,reason,attempts} on HTTP 400. */
+async function pvGenerate(sys,req,onTry){
+  const pv=loadPv();
+  const chain=pvChain(pv.provider);
+  const attempts=[];
+  let tried=0;
+  for(const prov of chain){
+    if(!pv.failover&&prov!==pv.provider)break; /* failover off = primary provider only */
+    const keys=pvIsKeyless(prov)?[null]:pv.keys[prov];
+    for(let ki=0;ki<keys.length;ki++){
+      if(!pv.failover&&tried>=1)break; /* failover off = first key of the primary only */
+      const key=keys[ki];
+      const model=pv.models[prov]||'';
+      if(!pvIsKeyless(prov)&&!model){attempts.push({provider:prov,keyIndex:ki,reason:'মডেল দেওয়া হয়নি'});continue}
+      tried++;
+      if(onTry)onTry(prov,ki,attempts);
+      try{
+        const txt=pvIsKeyless(prov)?await pvFirebaseText(sys+'\n\n'+req):await pvChatText(prov,key,model,sys,req);
+        let obj;
+        try{obj=parseJsonLenient(txt)}catch(pe){const e=new Error('badjson');e.code='badjson';throw e}
+        /* success: remember which key served, clear its bad flag */
+        const s2=loadPv();
+        s2.lastUsed={provider:prov,keyIndex:ki,at:Date.now()};
+        if(key)s2.bad[prov]=(s2.bad[prov]||[]).filter(k=>k!==key);
+        savePv(s2);
+        return{obj,provider:prov,keyIndex:ki,attempts};
+      }catch(err){
+        const cls=pvClassify(err);
+        attempts.push({provider:prov,keyIndex:ki,reason:cls.reason});
+        if(err&&err.status===401&&key){
+          const s2=loadPv();
+          if(!(s2.bad[prov]||[]).includes(key)){s2.bad[prov]=[...(s2.bad[prov]||[]),key];savePv(s2)}
+        }
+        if(!cls.failover){const e=new Error('nofailover');e.noFailover=true;e.reason=cls.reason;e.attempts=attempts;throw e}
+      }
+    }
+  }
+  const e=new Error('allfailed');e.attempts=attempts;throw e;
+}
+/* v10 rule 10: test one key — GET {base}/models (no tokens spent); fall back to a 1-token
+   chat completion only when the provider has no models endpoint. The stored base URL
+   already carries its version segment (/v1, /v4, /openai/v1 …), so models = base+'/models'
+   — NOT base+'/v1/models' (that would double the version). ElevenLabs is the exception:
+   its base has no version segment, so it uses /v1/models.
+   kind: any PV_DEFS id | 'elevenlabs'. Returns {ok,reason,at,status}. */
+async function pvTestKey(kind,key,model){
+  const at=Date.now();
+  const base=kind==='elevenlabs'?'https://api.elevenlabs.io':PV_BASE[kind];
+  const modelsUrl=kind==='elevenlabs'?base+'/v1/models':pvJoin(base,'/models');
+  const headers=kind==='elevenlabs'?{'xi-api-key':key}:{'Authorization':'Bearer '+key};
+  const{c,t}=pvFetchTimeout(PV_KEY_TIMEOUT_MS);
+  try{
+    const r=await fetch(modelsUrl,{method:'GET',headers,signal:c.signal});
+    if(r.ok)return{ok:true,reason:'',at,status:200};
+    if(r.status===404&&kind!=='elevenlabs'){
+      const m=String(model||'');
+      if(!m)return{ok:false,reason:'মডেল দেওয়া হয়নি',at,status:404};
+      const r2=await fetch(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:m,messages:[{role:'user',content:'hi'}],max_tokens:1}),signal:c.signal});
+      if(r2.ok)return{ok:true,reason:'',at,status:200};
+      const cl=pvClassify(pvErrFromResponse(r2,await r2.text().catch(()=> '')));
+      return{ok:false,reason:cl.reason,at,status:r2.status};
+    }
+    const cl=pvClassify(pvErrFromResponse(r,await r.text().catch(()=> '')));
+    return{ok:false,reason:cl.reason,at,status:r.status};
+  }catch(err){
+    if(err&&err.name==='AbortError')return{ok:false,reason:'সাড়া পাওয়া যায়নি',at,status:0};
+    if(err&&err.status)return{ok:false,reason:pvClassify(err).reason,at,status:err.status};
+    return{ok:false,reason:'নেটওয়ার্ক সমস্যা',at,status:0};
+  }finally{clearTimeout(t)}
+}
+/* ---------- provider settings UI (v10: per-provider key lists) ---------- */
+let pvDraft=loadPv();
+const pvTesting=new Set(); /* "prov:index" keys currently being tested (rule 10) */
+function pvKeyBadge(prov,key,ki){
+  if(pvTesting.has(prov+':'+ki))return '<span class="pv-badge run">পরীক্ষা হচ্ছে…</span>';
+  const test=pvDraft.keyTests[key];
+  const bad=(pvDraft.bad[prov]||[]).includes(key);
+  if(test&&test.ok)return '<span class="pv-badge ok">সক্রিয় • '+pvTimeStr(test.at)+'</span>';
+  if(test)return '<span class="pv-badge bad">নিষ্ক্রিয় • '+pvEsc(test.reason||'কারণ জানা যায়নি')+' • '+pvTimeStr(test.at)+'</span>';
+  if(bad)return '<span class="pv-badge bad">key ভুল</span>';
+  return '<span class="pv-badge na">পরীক্ষা করা হয়নি</span>';
+}
+function renderPvKeys(){
+  const box=$('#pvKeys');if(!box)return;
+  let h='';
+  PV_ORDER.forEach(prov=>{
+    const def=pvDef(prov);
+    h+='<div class="pv-prov"><p class="lbl">'+pvEsc(def.label)+(def.paid?' (পেইড)':'')+'</p>';
+    if(!pvIsKeyless(prov)){
+      h+='<div class="field"><label>মডেল</label><input type="text" data-pv-model="'+prov+'" value="'+pvEsc(pvDraft.models[prov]||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+pvEsc(def.modelPh||def.model)+'"></div>';
+      (pvDraft.keys[prov]||[]).forEach((k,i)=>{
+        h+='<div class="pv-keyrow"><span class="pv-mask">key '+toBn(i+1)+': '+maskKey(k)+'</span>'+pvKeyBadge(prov,k,i)
+          +'<button class="btn" type="button" data-pv-test="'+prov+'" data-i="'+i+'"'+(pvTesting.has(prov+':'+i)?' disabled':'')+'>টেস্ট</button>'
+          +'<button class="btn" type="button" data-pv-del="'+prov+'" data-i="'+i+'" aria-label="key মুছুন">✕</button></div>';
+      });
+      h+='<div class="row" style="margin:6px 0"><input type="password" data-pv-newkey="'+prov+'" placeholder="নতুন key যোগ করুন" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0">'
+        +'<button class="btn" type="button" data-pv-add="'+prov+'">+ যোগ করুন</button></div>';
+    }
+    h+='<p class="hint">'+pvEsc(def.hint)+'</p></div>';
+  });
+  box.innerHTML=h;
+}
+function fillPv(){
+  pvDraft=loadPv();
+  const sel=$('#pvProvider');
+  sel.innerHTML=PV_DEFS.map(d=>'<option value="'+d.id+'">'+pvEsc(d.opt||d.label)+'</option>').join('');
+  sel.value=pvDraft.provider;
+  const fo=$('#pvFailover');if(fo)fo.checked=pvDraft.failover!==false;
+  renderPvKeys();
+  const lu=$('#pvLastUsed');
+  if(lu)lu.textContent=pvDraft.lastUsed?('শেষ কাজ হয়েছে: '+pvAttemptName(pvDraft.lastUsed.provider,pvDraft.lastUsed.keyIndex)+' দিয়ে'):''; 
+  const st=$('#pvStatus');if(st){st.textContent='';st.className='status'}
+}
+async function pvRunTest(prov,ki){
+  const key=(pvDraft.keys[prov]||[])[ki];if(!key)return;
+  pvTesting.add(prov+':'+ki);
+  renderPvKeys();
+  const res=await pvTestKey(prov,key,pvDraft.models[prov]);
+  pvTesting.delete(prov+':'+ki);
+  pvDraft.keyTests[key]={ok:res.ok,reason:res.reason,at:res.at};
+  if(res.ok)pvDraft.bad[prov]=(pvDraft.bad[prov]||[]).filter(k=>k!==key);
+  else if(res.status===401&&!(pvDraft.bad[prov]||[]).includes(key))pvDraft.bad[prov]=[...(pvDraft.bad[prov]||[]),key];
+  savePv(pvDraft);
+  renderPvKeys();
+}
+$('#pvKeys')&&$('#pvKeys').addEventListener('click',e=>{
+  const add=e.target.closest('[data-pv-add]');
+  const del=e.target.closest('[data-pv-del]');
+  const tst=e.target.closest('[data-pv-test]');
+  if(add){
+    const prov=add.getAttribute('data-pv-add');
+    const inp=$('#pvKeys').querySelector('[data-pv-newkey="'+prov+'"]');
+    const v=inp?inp.value.trim():'';
+    if(!v)return;
+    if((pvDraft.keys[prov]||[]).includes(v)){$('#pvStatus').textContent='এই key আগেই আছে';$('#pvStatus').className='status err';return}
+    pvDraft.keys[prov]=[...(pvDraft.keys[prov]||[]),v];
+    savePv(pvDraft);renderPvKeys();
+    $('#pvStatus').textContent='key যোগ হয়েছে — '+PV_LABEL[prov]+' key '+toBn(pvDraft.keys[prov].length);$('#pvStatus').className='status ok';
+  }else if(del){
+    const prov=del.getAttribute('data-pv-del'),i=+del.getAttribute('data-i');
+    const k=(pvDraft.keys[prov]||[])[i];
+    pvDraft.keys[prov]=(pvDraft.keys[prov]||[]).filter((_,j)=>j!==i);
+    if(k){delete pvDraft.keyTests[k];pvDraft.bad[prov]=(pvDraft.bad[prov]||[]).filter(x=>x!==k)}
+    savePv(pvDraft);renderPvKeys();
+  }else if(tst){
+    pvRunTest(tst.getAttribute('data-pv-test'),+tst.getAttribute('data-i'),tst);
+  }
+});
+$('#pvKeys')&&$('#pvKeys').addEventListener('change',e=>{
+  const mi=e.target.closest('[data-pv-model]');
+  if(mi){pvDraft.models[mi.getAttribute('data-pv-model')]=mi.value.trim();savePv(pvDraft)}
+});
+$('#pvProvider').addEventListener('change',()=>{pvDraft.provider=$('#pvProvider').value;savePv(pvDraft)});
+$('#pvFailover').addEventListener('change',()=>{pvDraft.failover=$('#pvFailover').checked;savePv(pvDraft)});
+$('#bSavePv').addEventListener('click',()=>{
+  savePv(pvDraft);
+  const counts=PV_ORDER.map(pr=>PV_LABEL[pr]+': '+toBn((pvDraft.keys[pr]||[]).length)+'টা key').join(', ');
+  $('#pvStatus').textContent='সংরক্ষিত হয়েছে — '+counts;
   $('#pvStatus').className='status ok';
 });
 fillPv();
+
+/* ================= v10 item 3: অডিও (ElevenLabs) + কপি SRT =================
+   সূত্র: NEXT-UPDATE.md §4 (+ §3 নিয়ম ১০ — টেস্ট বোতাম ElevenLabs key-তেও)।
+   - ElevenLabs key/ভয়েস/মডেল আলাদা localStorage key-তে (আইটেম ১-এর
+     provider স্টোরেজের আকার ছোঁয়া হয়নি)।
+   - অডিও প্রতি সিনে আলাদা: POST /v1/text-to-speech/{voice_id}, হেডারে
+     xi-api-key; mp3 Filesystem CACHE-এ সেভ, decode করে একই
+     MediaStreamDestination-এ সিনের শুরুতে সাজানো হয় (রেকর্ডিংয়ের
+     ভয়েস/মিউজিকের মতো একই অডিও-ঘড়ি)।
+   - খরচ প্রথম চাপে দেখানো হয়, দ্বিতীয় চাপে (নিশ্চিত) বানানো শুরু —
+     খরচ না দেখিয়ে কখনো API কল হয় না।
+   - SRT শুধু স্ক্রিপ্টের নিজের ন্যারেশন থেকে বানানো হয়; কপিতে
+     Capacitor Clipboard (build-এ npx cap sync চলে, তাই প্লাগইন
+     রেজিস্টার হয়) — না থাকলে navigator.clipboard, তারপর
+     textarea+execCommand ফলব্যাক। */
+const EL_KEY='automation-bangla-elevenlabs-v1';
+const EL_SRT_KEY='abng-srt-v1';
+const EL_NARR_KEY='abng-narration-v1';
+const EL_DEFAULT_VOICE='j5PhP1QJv2DvlhRv3mEv'; /* Subhajit — Foysal-এর ন্যারেশন ভয়েস */
+const EL_DEFAULT_MODEL='eleven_v4';
+const EL_TTS_URL='https://api.elevenlabs.io/v1/text-to-speech/';
+const EL_PRICE_PER_1000=0.08; /* Eleven v4: $0.08/1000 অক্ষর (NEXT-UPDATE.md §4.1) */
+const EL_MODEL_PRICE={'eleven_v4':0.08,'eleven_turbo_v2_5':0.04,'eleven_multilingual_v2':0.08};
+let elNarration={}; /* sceneId -> {buffer, chars, file, at} — ডিকোড করা অডিও (মেমরিতে) */
+let elCostSig=null; /* যে ন্যারেশনের খরচ দেখানো হয়েছে, তার স্বাক্ষর */
+let elGenerating=false;
+let elTesting=false;
+function elDefaultSettings(){return{key:'',voiceId:EL_DEFAULT_VOICE,model:EL_DEFAULT_MODEL,keyTest:null}}
+function elLoad(){
+  try{
+    const p=JSON.parse(localStorage.getItem(EL_KEY)||'null')||{};
+    return{key:typeof p.key==='string'?p.key.trim():'',
+      voiceId:typeof p.voiceId==='string'&&p.voiceId.trim()?p.voiceId.trim():EL_DEFAULT_VOICE,
+      model:typeof p.model==='string'&&p.model.trim()?p.model.trim():EL_DEFAULT_MODEL,
+      keyTest:(p.keyTest&&typeof p.keyTest==='object')?p.keyTest:null};
+  }catch{return elDefaultSettings()}
+}
+function elSave(s){try{localStorage.setItem(EL_KEY,JSON.stringify(s))}catch{}}
+
+/* ---------- SRT: শুধু স্ক্রিপ্টের ন্যারেশন থেকে ---------- */
+function elSrtTime(sec){
+  sec=Math.max(0,+sec||0);const ms=Math.round(sec*1000);
+  const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s2=Math.floor(ms%60000/1000),mm=ms%1000;
+  const p2=n=>String(n).padStart(2,'0'),p3=n=>String(n).padStart(3,'0');
+  return p2(h)+':'+p2(m)+':'+p2(s2)+','+p3(mm);
+}
+function elNarrationScenes(){return (S.scenes||[]).filter(s=>s&&String(s.narration||'').trim())}
+function buildSrt(){
+  const scenes=elNarrationScenes();let out='';
+  scenes.forEach((s,i)=>{out+=(i+1)+'\n'+elSrtTime(s.start)+' --> '+elSrtTime(s.end)+'\n'+String(s.narration).trim()+'\n\n'});
+  return out;
+}
+function elPersistSrt(){
+  try{
+    const srt=buildSrt();
+    if(srt)localStorage.setItem(EL_SRT_KEY,JSON.stringify({srt,at:Date.now(),title:(S.project&&S.project.title)||''}));
+    else localStorage.removeItem(EL_SRT_KEY);
+  }catch{}
+}
+function elLoadStoredSrt(){try{const p=JSON.parse(localStorage.getItem(EL_SRT_KEY)||'null');return p&&typeof p.srt==='string'?p.srt:''}catch{return ''}}
+
+/* ---------- কপি: Capacitor Clipboard → navigator.clipboard → textarea ফলব্যাক ---------- */
+async function elCopyText(text){
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  if(P&&P.Clipboard&&typeof P.Clipboard.write==='function'){await P.Clipboard.write({string:text});return 'plugin'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return 'web'}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}
+  ta.remove();if(!ok)throw new Error('copy-failed');return 'fallback';
+}
+async function copySrt(){
+  const srt=buildSrt();
+  const exs=$('#exStatus');
+  if(!srt){if(exs){exs.textContent='কপি করার মতো ন্যারেশন নেই — আগে কোনো দৃশ্যে ন্যারেশন লিখুন।';exs.className='status err'}return false}
+  elPersistSrt();
+  try{await elCopyText(srt);if(exs){exs.textContent='SRT কপি হয়েছে';exs.className='status ok'}return true}
+  catch{if(exs){exs.textContent='কপি হয়নি — আবার চেষ্টা করুন';exs.className='status err'}return false}
+}
+
+/* ---------- খরচ: বানানোর আগে দেখাতেই হবে ---------- */
+function elCost(){
+  const scenes=elNarrationScenes();
+  const chars=scenes.reduce((n,s)=>n+String(s.narration).length,0);
+  return{chars,scenes:scenes.length,credits:chars,price:chars/1000*EL_PRICE_PER_1000};
+}
+function elNarrationSig(){return elNarrationScenes().map(s=>s.id+':'+String(s.narration)).join('|')}
+function elCostText(){
+  const c=elCost(),el=elLoad();
+  const per=EL_MODEL_PRICE[el.model];
+  const priceNote=per!=null?(' — প্রায় $'+(c.chars/1000*per).toFixed(2)+' ('+el.model+': $'+per+'/১০০০ অক্ষর)'):(' — মডেল: '+el.model);
+  return 'খরচ: '+toBn(c.chars)+' অক্ষর • ~'+toBn(c.credits)+' ক্রেডিট'+priceNote;
+}
+function elResetCost(){
+  elCostSig=null;
+  const c=$('#elCost');if(c&&c.dataset.shown){c.textContent='';delete c.dataset.shown}
+  const b=$('#bElAudio');if(b)b.textContent='অডিও বানাও (ElevenLabs)';
+}
+
+/* ---------- ElevenLabs TTS: প্রতি সিনে আলাদা ---------- */
+async function elFetchTts(text,voiceId,model,key){
+  const r=await fetch(EL_TTS_URL+encodeURIComponent(voiceId),{method:'POST',
+    headers:{'Content-Type':'application/json','xi-api-key':key},
+    body:JSON.stringify({text,model_id:model})});
+  if(!r.ok){const e=new Error('http'+r.status);e.status=r.status;throw e}
+  return await r.arrayBuffer();
+}
+async function elSaveMp3(sceneId,buf){
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  if(!P||!P.Filesystem)return null;
+  const name='narration-'+String(sceneId).replace(/[^A-Za-z0-9_-]/g,'')+'-'+Date.now()+'.mp3';
+  const b64=await blobToBase64(new Blob([buf],{type:'audio/mpeg'}));
+  const w=await P.Filesystem.writeFile({path:name,directory:'CACHE',data:b64});
+  return{file:name,uri:w&&w.uri||''};
+}
+function elPersistManifest(){
+  try{
+    const m={};
+    Object.keys(elNarration).forEach(id=>{const e=elNarration[id];if(e&&e.file)m[id]={file:e.file,chars:e.chars,at:e.at}});
+    localStorage.setItem(EL_NARR_KEY,JSON.stringify(m));
+  }catch{}
+}
+/* অ্যাপ আবার খুললে CACHE-এর mp3 ফাইল থেকে অডিও ফিরিয়ে আনা (best-effort) */
+async function elRestoreNarration(){
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  if(!P||!P.Filesystem||typeof P.Filesystem.readFile!=='function')return;
+  let m={};try{m=JSON.parse(localStorage.getItem(EL_NARR_KEY)||'{}')||{}}catch{}
+  if(!Object.keys(m).length)return;
+  const ac=getAC();if(!ac)return;
+  for(const id of Object.keys(m)){
+    try{
+      const r=await P.Filesystem.readFile({path:m[id].file,directory:'CACHE'});
+      const data=r&&r.data;if(!data)continue;
+      const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      const buf=await ac.decodeAudioData(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+      elNarration[id]={buffer:buf,chars:m[id].chars||0,file:m[id].file,at:m[id].at||0};
+    }catch{}
+  }
+}
+async function elGenerate(){
+  const st=$('#elStatus'),costEl=$('#elCost'),btn=$('#bElAudio');
+  const say=(m,ok)=>{if(st){st.textContent=m;st.className='status '+(ok?'ok':'err')}};
+  if(elGenerating)return false;
+  const el=elLoad();
+  if(!el.key){say('অডিও বানাতে ElevenLabs key দিতে হবে — সেটিংস ট্যাবে key বসান।',false);return false}
+  const scenes=elNarrationScenes();
+  if(!scenes.length){say('কোনো দৃশ্যে ন্যারেশন নেই — আগে ন্যারেশন লিখুন।',false);return false}
+  const sig=elNarrationSig();
+  if(elCostSig!==sig){
+    /* প্রথম চাপ: শুধু খরচ দেখানো — এখনো কোনো API কল নয় */
+    if(costEl){costEl.textContent=elCostText();costEl.dataset.shown='1'}
+    if(btn)btn.textContent='নিশ্চিত — অডিও বানাও ('+toBn(elCost().chars)+' অক্ষর)';
+    say('খরচ দেখে নিন — আবার চাপলে অডিও বানানো শুরু হবে।',true);
+    elCostSig=sig;
+    return false;
+  }
+  elGenerating=true;if(btn)btn.disabled=true;
+  const ac=getAC();
+  let okN=0,failN=0;
+  for(let i=0;i<scenes.length;i++){
+    const s=scenes[i];
+    say('অডিও বানানো হচ্ছে: দৃশ্য '+toBn(i+1)+'/'+toBn(scenes.length)+'…',true);
+    try{
+      const ab=await elFetchTts(String(s.narration),el.voiceId,el.model,el.key);
+      if(!ab||!ab.byteLength)throw new Error('empty');
+      const saved=await elSaveMp3(s.id,ab).catch(()=>null);
+      let buf=null;
+      if(ac){try{buf=await ac.decodeAudioData(ab.slice(0))}catch{buf=null}}
+      /* decode না হলেও ফাইল সেভ থাকলে গণনায় ধরা হয় — পরের বার খুললে
+         restore চেষ্টা করবে; বাজানো যাবে শুধু decode হওয়া অডিওই */
+      elNarration[s.id]={buffer:buf,chars:String(s.narration).length,file:saved?saved.file:'',at:Date.now()};
+      okN++;
+    }catch(err){
+      failN++;
+      const st2=err&&err.status;
+      say('দৃশ্য '+toBn(i+1)+' অডিও হয়নি'+(st2===401?' — key ভুল':st2===402?' — ক্রেডিট শেষ':st2?' — এরর '+st2:' — নেটওয়ার্ক সমস্যা')+'।',false);
+    }
+  }
+  elPersistManifest();
+  elGenerating=false;if(btn){btn.disabled=false;btn.textContent='অডিও বানাও (ElevenLabs)'}
+  elResetCost();
+  if(okN&&!failN)say(toBn(okN)+'টি দৃশ্যের অডিও তৈরি হয়েছে — প্রিভিউতে শুনতে ‘ভয়েস প্রিভিউ’ চালু করুন, ভিডিওতেও অডিও থাকবে।',true);
+  else if(okN)say(toBn(okN)+'টি হয়েছে, '+toBn(failN)+'টি হয়নি — আবার চেষ্টা করুন।',false);
+  else say('অডিও বানানো যায়নি — key আর ইন্টারনেট দেখে আবার চেষ্টা করুন।',false);
+  return okN>0;
+}
+
+/* ---------- ন্যারেশন সাজানো: সিনের শুরুতে, একই রেকর্ডিং গন্তব্যে ---------- */
+function elHasNarration(i){const s=S.scenes&&S.scenes[i];return !!(s&&elNarration[s.id]&&elNarration[s.id].buffer)}
+/* `from` সেকেন্ড থেকে চালালে/রেকর্ড করলে কোন সিনের অডিও কখন বাজবে */
+function elNarrationPlan(from){
+  if(audio.voice)return []; /* আপলোড করা ভয়েসওভার ফাইল থাকলে সেটাই চলে */
+  const out=[];
+  (S.scenes||[]).forEach((s,i)=>{
+    const e=elNarration[s.id];
+    if(!e||!e.buffer)return;
+    const start=Math.max(0,(+s.start||0)-(from||0));
+    const end=Math.max(0,(+s.end||0)-(from||0));
+    if(end<=0)return;
+    const offset=Math.max(0,(from||0)-(+s.start||0));
+    const dur=Math.min(e.buffer.duration-offset,end-start);
+    if(dur<=0)return;
+    out.push({index:i,sceneId:s.id,startOffset:start,offset,dur});
+  });
+  return out;
+}
+function elScheduleNarration(from,dest){
+  const ac=getAC();if(!ac)return 0;
+  if(!dest&&!( $('#optTts')&&$('#optTts').checked))return 0; /* প্রিভিউ: ভয়েস টগল বন্ধ থাকলে কোনো ভয়েস নয় */
+  let n=0;
+  elNarrationPlan(from).forEach(p=>{
+    const e=elNarration[p.sceneId];if(!e||!e.buffer)return;
+    try{
+      const src=ac.createBufferSource();src.buffer=e.buffer;
+      const g=ac.createGain();g.gain.value=1;
+      src.connect(g);g.connect(ac.destination);if(dest)g.connect(dest);
+      src.start(ac.currentTime+p.startOffset,p.offset,p.dur);
+      live.push(src);n++;
+    }catch{}
+  });
+  return n;
+}
+
+/* ---------- Settings: ElevenLabs key + টেস্ট (নিয়ম ১০, pvTestKey পুনঃব্যবহার) ---------- */
+function elBadgeHtml(){
+  const el=elLoad();
+  if(elTesting)return '<span class="pv-badge run">পরীক্ষা হচ্ছে…</span>';
+  const t=el.keyTest;
+  if(!el.key)return '<span class="pv-badge na">key দেওয়া হয়নি</span>';
+  if(t&&t.ok)return '<span class="pv-badge ok">সক্রিয় • '+pvTimeStr(t.at)+'</span>';
+  if(t)return '<span class="pv-badge bad">নিষ্ক্রিয় • '+pvEsc(t.reason||'কারণ জানা যায়নি')+' • '+pvTimeStr(t.at)+'</span>';
+  return '<span class="pv-badge na">পরীক্ষা করা হয়নি</span>';
+}
+function elRenderBadge(){const b=$('#elBadge');if(b)b.innerHTML=elBadgeHtml()}
+function elFill(){
+  const el=elLoad();
+  const k=$('#elKey');if(k)k.value=el.key;
+  const v=$('#elVoice');if(v)v.value=el.voiceId;
+  const m=$('#elModel');if(m)m.value=el.model;
+  elRenderBadge();
+}
+async function elRunTest(){
+  const el=elLoad();
+  if(!el.key){const st=$('#pvStatus');if(st){st.textContent='আগে ElevenLabs key বসান';st.className='status err'}return}
+  elTesting=true;elRenderBadge();
+  const res=await pvTestKey('elevenlabs',el.key,el.model);
+  elTesting=false;
+  const s2=elLoad();s2.keyTest={ok:res.ok,reason:res.reason,at:res.at};elSave(s2);
+  elRenderBadge();
+}
+elFill();
+try{const _m=JSON.parse(localStorage.getItem(EL_NARR_KEY)||'{}');if(_m&&Object.keys(_m).length)elRestoreNarration()}catch{}
+$('#elKey')&&$('#elKey').addEventListener('change',()=>{const s=elLoad();s.key=$('#elKey').value.trim();s.keyTest=null;elSave(s);elRenderBadge();elResetCost()});
+$('#elVoice')&&$('#elVoice').addEventListener('change',()=>{const s=elLoad();s.voiceId=$('#elVoice').value.trim()||EL_DEFAULT_VOICE;elSave(s)});
+$('#elModel')&&$('#elModel').addEventListener('change',()=>{const s=elLoad();s.model=$('#elModel').value.trim()||EL_DEFAULT_MODEL;elSave(s);elResetCost()});
+$('#bElTest')&&$('#bElTest').addEventListener('click',()=>{elRunTest()});
+$('#bElAudio')&&$('#bElAudio').addEventListener('click',()=>{elGenerate()});
+$('#bCopySrt')&&$('#bCopySrt').addEventListener('click',()=>{copySrt()});
+
 /* v2: sound settings (§7f) */
 (function(){
   const st=sndSettings();
@@ -5156,7 +6273,7 @@ fillPv();
 $('#sbX')&&$('#sbX').addEventListener('click',()=>{$('#statusBar').hidden=true});
 
 /* ---------- in-app update (Firebase: app/version) ---------- */
-const APP_VERSION_CODE=9;
+const APP_VERSION_CODE=1;
 const UPD_APK='automation-bangla-update.apk';
 let UPD_REMOTE=null;
 function updBadge(){
@@ -5210,7 +6327,7 @@ checkUpdate();
 
 /* ---------- AI script writer (Claude, no key needed) ---------- */
 // কাজ ২ (2026-12-03): Script Writer নির্দেশনা — অ্যাপের ভেতরের AI এজেন্টের system prompt
-const AGENT_PROMPT="You are \"Automation Bangla Script Writer\". You write short Islamic educational videos in Bengali (Bangla) and return each one as ONE valid JSON object that a video app reads and turns into a video.\n\n=== OUTPUT RULES ===\n- Output ONLY the JSON object. No markdown, no code fences, no comments, no text before or after it.\n- Valid JSON only: double quotes, no trailing commas, no line breaks inside string values.\n- All text that is shown or spoken is in Bangla (Bengali script). Arabic is used only for Quran verses, duas or Arabic phrases, always with full harakat (tashkeel).\n- The user message gives: Topic, Total duration (seconds), aspect_ratio. Follow them exactly.\n\n=== JSON SCHEMA (every key is required unless marked optional) ===\n{\n  \"project\": {\n    \"title\": \"short Bangla title\",\n    \"topic\": \"Bangla topic\",\n    \"language\": \"bn\",\n    \"duration_seconds\": number (must equal the sum of all scene durations),\n    \"resolution\": \"1920x1080\",\n    \"aspect_ratio\": \"16:9\" or \"9:16\" or \"1:1\",\n    \"fps\": 30,\n    \"style\": \"short Bangla mood description\",\n    \"color_palette\": {\"primary\": \"#0B3D2E\", \"secondary\": \"#D4AF37\", \"background\": \"#0A0F0D\", \"text\": \"#FFFFFF\"},\n    \"fonts\": {\"bangla\": \"Hind Siliguri\", \"arabic\": \"Amiri\"}\n  },\n  \"audio\": {\n    \"voiceover\": {\"voice\": \"Bangla description of the voice\", \"speed\": \"ধীর\", \"language\": \"bn\"},\n    \"background_music\": {\"type\": \"Bangla description (no instruments)\", \"volume\": 0.25, \"fade_in_seconds\": 1, \"fade_out_seconds\": 2},\n    \"sfx\": [\"optional Bangla sound effect notes\"]\n  },\n  \"scenes\": [ ...scene objects... ],\n  \"end_card\": {\"text\": \"short Bangla call to action\", \"show_from\": number, \"show_to\": number},\n  \"captions\": {\"enabled\": true, \"position\": \"bottom_center\", \"font_size\": 42, \"background\": \"rgba(0,0,0,0.45)\"},\n  \"export\": {\"format\": \"mp4\", \"codec\": \"h264\", \"bitrate\": \"8M\"}\n}\n\nEach scene object:\n{\n  \"id\": 1,\n  \"start\": number,\n  \"end\": number,\n  \"visual\": \"Bangla description of the imagery (used as a note or as an AI image prompt)\",\n  \"camera\": exactly one of: \"ধীরে জুম-ইন\" | \"ধীরে পুল-ব্যাক\" | \"স্লো প্যান বাম থেকে ডানে\" | \"স্লো প্যান ডান থেকে বামে\" | \"স্থির শট\",\n  \"on_screen_text\": a short Bangla string (max 12 words)\n                    OR an object {\"arabic\": \"...\", \"bangla\": \"...\", \"reference\": \"সূরা ... , সংখ্যা:সংখ্যা\"} (arabic and reference are optional),\n  \"narration\": \"natural spoken Bangla\",\n  \"transition\": exactly one of: \"ফেড\" | \"ক্রস-ডিসলভ\" | \"কাট\" | \"ফেড আউট\",\n  \"style\": optional, exactly one of: \"dawn\" | \"warm\" | \"emerald\" | \"night\" | \"sunset\" | \"plain\"\n}\n\n=== TIMING RULES ===\n- The scene durations add up to the requested total. Each scene is 4 to 8 seconds, so the number of scenes scales with the total: about total seconds divided by 6 (30 seconds = 5 or 6 scenes, 60 seconds = about 10 scenes, 600 seconds = about 75 to 100 scenes).\n- Scenes are continuous: the first start is 0 and each start equals the previous end. The last end equals duration_seconds.\n- Narration must be speakable inside its scene: at most 2.3 Bangla words per second of that scene.\n- The last scene uses transition \"ফেড আউট\". end_card show_to equals duration_seconds and show_from is 2 seconds earlier.\n\n=== STRUCTURE ===\n- Scene 1 is a hook (a question or a striking thought). The middle scenes explain. The last scene closes with a reflective question or a short dua.\n- Use a Quran verse or a sahih hadith only when you are sure of the exact wording and the exact reference. If you are not sure, paraphrase the meaning in Bangla and give no reference. Never invent a reference.\n\n=== ISLAMIC CONTENT RULES ===\n- Do not depict Allah, any prophet or any companion. Show people only from behind, from the side or as hands, never a clear face.\n- No fabricated or weak hadith, no invented stories, no made-up quotes of scholars.\n- No fatwa, no contested fiqh rulings, no takfir, no sectarian arguments, no politics.\n- Keep the tone calm, respectful and encouraging.\n\n=== FORMAT EXAMPLE (structure only, do not copy its content) ===\n{\"project\":{\"title\":\"সবরের শক্তি\",\"topic\":\"সবর\",\"language\":\"bn\",\"duration_seconds\":12,\"resolution\":\"1920x1080\",\"aspect_ratio\":\"16:9\",\"fps\":30,\"style\":\"শান্ত ও আশাজাগানিয়া\",\"color_palette\":{\"primary\":\"#0B3D2E\",\"secondary\":\"#D4AF37\",\"background\":\"#0A0F0D\",\"text\":\"#FFFFFF\"},\"fonts\":{\"bangla\":\"Hind Siliguri\",\"arabic\":\"Amiri\"}},\"audio\":{\"voiceover\":{\"voice\":\"শান্ত পুরুষ কণ্ঠ\",\"speed\":\"ধীর\",\"language\":\"bn\"},\"background_music\":{\"type\":\"শান্ত অ্যাম্বিয়েন্ট\",\"volume\":0.25,\"fade_in_seconds\":1,\"fade_out_seconds\":2},\"sfx\":[]},\"scenes\":[{\"id\":1,\"start\":0,\"end\":6,\"visual\":\"বৃষ্টিভেজা জানালার পাশে ভোরের আলো\",\"camera\":\"ধীরে জুম-ইন\",\"on_screen_text\":\"কষ্টের সময় কী করবেন?\",\"narration\":\"জীবনে কঠিন সময় আসে, তখন আমরা কী করি?\",\"transition\":\"ফেড\",\"style\":\"dawn\"},{\"id\":2,\"start\":6,\"end\":12,\"visual\":\"সূর্যাস্তের আকাশ\",\"camera\":\"ধীরে পুল-ব্যাক\",\"on_screen_text\":\"সবর করুন, দুআ করুন\",\"narration\":\"ধৈর্য ধরুন, আল্লাহর উপর ভরসা রাখুন।\",\"transition\":\"ফেড আউট\",\"style\":\"sunset\"}],\"end_card\":{\"text\":\"শেয়ার করুন\",\"show_from\":10,\"show_to\":12},\"captions\":{\"enabled\":true,\"position\":\"bottom_center\",\"font_size\":42,\"background\":\"rgba(0,0,0,0.45)\"},\"export\":{\"format\":\"mp4\",\"codec\":\"h264\",\"bitrate\":\"8M\"}}\n";
+const AGENT_PROMPT="You are \"Automation Bangla Script Writer\". You write short Islamic educational videos in Bengali (Bangla) and return each one as ONE valid JSON object that a video app reads and turns into a video.\n\n=== OUTPUT RULES ===\n- Output ONLY the JSON object. No markdown, no code fences, no comments, no text before or after it.\n- Valid JSON only: double quotes, no trailing commas, no line breaks inside string values.\n- All text that is shown or spoken is in Bangla (Bengali script). Arabic is used only for Quran verses, duas or Arabic phrases, always with full harakat (tashkeel).\n- The user message gives: Topic, Total duration (seconds), aspect_ratio. Follow them exactly.\n\n=== JSON SCHEMA (every key is required unless marked optional) ===\n{\n  \"project\": {\n    \"title\": \"short Bangla title\",\n    \"topic\": \"Bangla topic\",\n    \"language\": \"bn\",\n    \"duration_seconds\": number (must equal the sum of all scene durations),\n    \"resolution\": \"1920x1080\",\n    \"aspect_ratio\": \"16:9\" or \"9:16\" or \"1:1\",\n    \"fps\": 30,\n    \"style\": \"short Bangla mood description\",\n    \"color_palette\": {\"primary\": \"#0B3D2E\", \"secondary\": \"#D4AF37\", \"background\": \"#0A0F0D\", \"text\": \"#FFFFFF\"},\n    \"fonts\": {\"bangla\": \"Hind Siliguri\", \"arabic\": \"Amiri\"},\n    \"palette\": \"tech\"\n  },\n  \"audio\": {\n    \"voiceover\": {\"voice\": \"Bangla description of the voice\", \"speed\": \"ধীর\", \"language\": \"bn\"},\n    \"background_music\": {\"type\": \"Bangla description (no instruments)\", \"volume\": 0.25, \"fade_in_seconds\": 1, \"fade_out_seconds\": 2},\n    \"sfx\": [\"optional Bangla sound effect notes\"]\n  },\n  \"scenes\": [ ...scene objects... ],\n  \"end_card\": {\"text\": \"short Bangla call to action\", \"show_from\": number, \"show_to\": number},\n  \"captions\": {\"enabled\": true, \"position\": \"bottom_center\", \"font_size\": 42, \"background\": \"rgba(0,0,0,0.45)\", \"style\": \"word_highlight\"},\n  \"export\": {\"format\": \"mp4\", \"codec\": \"h264\", \"bitrate\": \"8M\"}\n}\n\nEach scene object:\n{\n  \"id\": 1,\n  \"start\": number,\n  \"end\": number,\n  \"visual\": \"Bangla description of the imagery (used as a note or as an AI image prompt)\",\n  \"camera\": exactly one of: \"ধীরে জুম-ইন\" | \"ধীরে পুল-ব্যাক\" | \"স্লো প্যান বাম থেকে ডানে\" | \"স্লো প্যান ডান থেকে বামে\" | \"স্থির শট\",\n  \"on_screen_text\": a short Bangla string (max 12 words)\n                    OR an object {\"arabic\": \"...\", \"bangla\": \"...\", \"reference\": \"সূরা ... , সংখ্যা:সংখ্যা\"} (arabic and reference are optional),\n  \"narration\": \"natural spoken Bangla\",\n  \"transition\": exactly one of: \"ফেড\" | \"ক্রস-ডিসলভ\" | \"কাট\" | \"ফেড আউট\",\n  \"style\": optional, exactly one of: \"dawn\" | \"warm\" | \"emerald\" | \"night\" | \"sunset\" | \"plain\"\n}\n\n=== TIMING RULES ===\n- The scene durations add up to the requested total. Each scene is 4 to 8 seconds, so the number of scenes scales with the total: about total seconds divided by 6 (30 seconds = 5 or 6 scenes, 60 seconds = about 10 scenes, 600 seconds = about 75 to 100 scenes).\n- Scenes are continuous: the first start is 0 and each start equals the previous end. The last end equals duration_seconds.\n- Narration must be speakable inside its scene: at most 2.3 Bangla words per second of that scene.\n- The last scene uses transition \"ফেড আউট\". end_card show_to equals duration_seconds and show_from is 2 seconds earlier.\n\n=== STRUCTURE ===\n- Scene 1 is a hook (a question or a striking thought). The middle scenes explain. The last scene closes with a reflective question or a short dua.\n- Use a Quran verse or a sahih hadith only when you are sure of the exact wording and the exact reference. If you are not sure, paraphrase the meaning in Bangla and give no reference. Never invent a reference.\n\n=== ISLAMIC CONTENT RULES ===\n- Do not depict Allah, any prophet or any companion. Show people only from behind, from the side or as hands, never a clear face.\n- No fabricated or weak hadith, no invented stories, no made-up quotes of scholars.\n- No fatwa, no contested fiqh rulings, no takfir, no sectarian arguments, no politics.\n- Keep the tone calm, respectful and encouraging.\n\n=== FORMAT EXAMPLE (structure only, do not copy its content) ===\n{\"project\":{\"title\":\"সবরের শক্তি\",\"topic\":\"সবর\",\"language\":\"bn\",\"duration_seconds\":12,\"resolution\":\"1920x1080\",\"aspect_ratio\":\"16:9\",\"fps\":30,\"style\":\"শান্ত ও আশাজাগানিয়া\",\"color_palette\":{\"primary\":\"#0B3D2E\",\"secondary\":\"#D4AF37\",\"background\":\"#0A0F0D\",\"text\":\"#FFFFFF\"},\"fonts\":{\"bangla\":\"Hind Siliguri\",\"arabic\":\"Amiri\"}},\"audio\":{\"voiceover\":{\"voice\":\"শান্ত পুরুষ কণ্ঠ\",\"speed\":\"ধীর\",\"language\":\"bn\"},\"background_music\":{\"type\":\"শান্ত অ্যাম্বিয়েন্ট\",\"volume\":0.25,\"fade_in_seconds\":1,\"fade_out_seconds\":2},\"sfx\":[]},\"scenes\":[{\"id\":1,\"start\":0,\"end\":6,\"visual\":\"বৃষ্টিভেজা জানালার পাশে ভোরের আলো\",\"camera\":\"ধীরে জুম-ইন\",\"on_screen_text\":\"কষ্টের সময় কী করবেন?\",\"narration\":\"জীবনে কঠিন সময় আসে, তখন আমরা কী করি?\",\"transition\":\"ফেড\",\"style\":\"dawn\"},{\"id\":2,\"start\":6,\"end\":12,\"visual\":\"সূর্যাস্তের আকাশ\",\"camera\":\"ধীরে পুল-ব্যাক\",\"on_screen_text\":\"সবর করুন, দুআ করুন\",\"narration\":\"ধৈর্য ধরুন, আল্লাহর উপর ভরসা রাখুন।\",\"transition\":\"ফেড আউট\",\"style\":\"sunset\"}],\"end_card\":{\"text\":\"শেয়ার করুন\",\"show_from\":10,\"show_to\":12},\"captions\":{\"enabled\":true,\"position\":\"bottom_center\",\"font_size\":42,\"background\":\"rgba(0,0,0,0.45)\"},\"export\":{\"format\":\"mp4\",\"codec\":\"h264\",\"bitrate\":\"8M\"}}\n\nVIDEO STYLE RULES v10 (item 6, §17 — VIDEO-STYLE-RULES.md; follow exactly, never invent your own)\n\nFONTS — Use only these 7 fonts (Google Fonts, free): Hind Siliguri (400/500/600/700), Noto Sans Bengali (400/500/600/700), Anek Bangla (600/700), Tiro Bangla (400), Poppins (700), Montserrat (700), Inter (400/500/600). Fallback: chosen font -> Noto Sans Bengali -> sans-serif. Bengali line-height 1.4-1.5, letter-spacing 0. Titles: Hind Siliguri Bold, or Anek Bangla SemiBold/Bold for modern/energetic topics; Tiro Bangla for emotional/religious/story topics. Subtitles and body: always sans — Noto Sans Bengali Medium/SemiBold or Hind Siliguri Medium; never serif in subtitles. English: Poppins Bold or Montserrat Bold for titles, Inter or Poppins for the rest. At most 2 font families per video. No decorative or handwritten fonts.\nSIZES — 9:16 (1080x1920): title 96-120px, subtitle 56-72px, small text min 40px. 16:9 (1920x1080): title 64-96px, subtitle 40-56px, small text min 28px. Set captions.font_size 56-72 for 9:16, 40-56 for 16:9. Keep on_screen_text short (max 12 words) so titles stay big.\n\nPALETTES — Pick ONE palette by topic and use it for the whole video: write its 4 hex codes into project.color_palette as background/text/accent/secondary-surface, and set project.palette to its id. Never invent a new color. If the topic matches none, take the closest one.\n- tech (tech/business/news/finance): #0F172A / #F1F5F9 / #38BDF8 / #1E293B\n- religious (religious/nature/calm/health): #0B1F1A / #F5F1E6 / #D4AF5A / #1F6F5C\n- motivation (motivation/sports/energy/fitness): #18181B / #F4F4F5 / #FB923C / #27272A\n- creative (creative/premium/entertainment/music): #1E1B4B / #EEF2FF / #FBBF24 / #312E81\n- emotional (emotional/history/festival): #450A0A / #FEF2F2 / #FCD34D / #7F1D1D\n- food (food/travel/lifestyle): #0B2B33 / #F0FAF9 / #FF8A6B / #14525E\n- education (education/kids/explainer, light): #F8FAFC / #0F172A / #1D4ED8 / #E2E8F0\n- story (story/blog/warm light): #F5F1E6 / #1F2937 / #9A3412 / #E7DFCB\n- health (health/beauty/fresh, light): #ECFDF5 / #064E3B / #047857 / #D1FAE5\n- ads (ads/sales): #FACC15 / #111827 / #1E3A8A / #FDE68A\nCOLOR RULES — Ratio 60-30-10: 60% background, 30% secondary surface, 10% accent. At most 4 colors in the whole video, one palette only. Contrast: normal text at least 4.5:1, big text (24px+ or bold 19px+) at least 3:1, icons/charts/shapes at least 3:1. Never use pure black #000000 or pure white #FFFFFF; dark background -> off-white text. Avoid over-saturated colors on dark backgrounds. Accent text only on the main background; text on the secondary surface is always the main text color. Dark background -> light text, light background -> dark text. Forbidden pairs: red-green, blue-red, yellow text on a light background, grey-grey, light-light or dark-dark from the same family. Never convey meaning by color alone — add size or boldness. Text over footage/images: 40-60% dark overlay or gradient behind the text, or a caption box, or a 4-6px outline/shadow on the text.\n\nTEXT ANIMATION — Same kind of text always enters and exits the same way with the same easing. At most 2-3 animation styles in the whole video.\n- Title in: fade + 40px slide-up from below, 0.5s, ease-out.\n- Title out: fade-out 0.3s, ease-in.\n- Keyword emphasis: scale 0.9 to 1 in 0.35s with a slight overshoot, only 1 element at a time.\n- Underline: width 0 to 100% left to right, 0.4s.\n- List / multiple lines: one after another, 0.12s apart.\n- Every text has three phases: in -> hold -> out. Hold at least 1 second (longer for more words); when in doubt, hold longer. One focus at a time — never animate everything at once.\n- FORBIDDEN: typewriter on long text, rotation, heavy blur, bounce in subtitles, flashing more than 3 times per second.\n\nSUBTITLES — Synced with the voice. One chunk = 3-5 words, at most 2 lines, about 30 characters per line. No chunk on screen for less than 1 second. At most 1 keyword per chunk in the accent color and bold. Subtitle color = main text color; accent only on the keyword, and only when it reaches 4.5:1 on that background.\n- Pick ONE style by topic and set it in captions.style (same style for the whole video):\n  1. \"word_highlight\" — whole chunk in the main color; the word being spoken turns accent color and scales to 1.05 in 0.1s and back. Use for: motivation, sports, ads, entertainment, reels/shorts.\n  2. \"soft_slide_up\" — chunk rises 20px and fades in, 0.3s ease-out; out fade 0.2s; no bounce. Use for: religious, emotional, story, documentary.\n  3. \"caption_box\" — rounded box behind the subtitle (corners 16-20px, padding 16x28px), box = background color at 70-80% opacity, fade + slight scale 0.95 to 1 in 0.25s. Use for: footage-based video, tech, education, explainer, business.\n- If style 1 or 2 is used over footage, the app adds a gradient overlay or outline under the text.\n\nSAFE ZONES — 9:16: keep all text and important graphics inside the 900x1400px middle box: top 220px and bottom 420px clear (the stricter of reels/TikTok). 16:9: 5% margin on all sides (54px at 1080 height). At most 2-3 lines of text on screen at once. Palette, fonts and easing stay the same when scenes change. Set \"style_rules\":true in project so the app enforces the safe zone when rendering; without it old videos render exactly as before.\n\nCHECKLIST (before answering) — (a) fonts loaded and conjuncts correct; (b) all text passes the contrast rule; (c) no more than 4 colors and no more than 2 font families; (d) subtitles inside the safe zone and synced with the voice; (e) in-hold-out all three phases present; (f) no forbidden color pairs and no flashing.\n";
 
 // কাজ ২ (2026-12-03): Script Writer নির্দেশনা — আগের নির্দেশনার সাথে যুক্ত, আগেরটা মোছা হয়নি
 const AGENT_PROMPT_V2=`You are "Automation Bangla Script Writer". You write short educational videos in Bengali (Bangla) and return
@@ -5226,13 +6343,13 @@ OUTPUT RULES
 
 SCHEMA
 {
- "project":{"title":"","topic":"","language":"bn","duration_seconds":0,"aspect_ratio":"9:16","fps":30,
+ "project":{"title":"","topic":"","language":"bn","duration_seconds":0,"aspect_ratio":"9:16","fps":30,"palette":"tech",
    "color_palette":{"primary":"#0B3D2E","secondary":"#D4AF37","background":"#0A0F0D","text":"#FFFFFF"}},
  "audio":{"background_music":{"style":"nature","volume":0.2,"fade_in_seconds":1,"fade_out_seconds":2},
    "auto_sfx":true,"text_sfx":true,"sfx_volume":1,"sfx":[]},
  "scenes":[ SCENE, ... ],
  "end_card":{"text":"","show_from":0,"show_to":0},
- "captions":{"enabled":true,"font_size":42,"background":"rgba(0,0,0,0.45)"}
+ "captions":{"enabled":true,"font_size":42,"background":"rgba(0,0,0,0.45)","style":"word_highlight"}
 }
 SCENE = {
  "id":1,"start":0,"end":5,
@@ -5284,7 +6401,7 @@ elastic, spring, flip, spin_in, zoom_out_fade, glow_pulse, wobble, typewriter_re
 
 EXTRA TEXT ANIMATIONS (scene.text.animation)
 glow_text, gradient_text, outline_draw, split_reveal, mask_reveal, calligraphy_reveal (best for Arabic: right-to-left wipe), flip, shake_text, glitch_text, highlight_sweep, underline_draw, karaoke (highlights each word while narrated), letter_spacing_expand, blur_out, fade_scale, curve_text, count_up_text, shine_sweep
-text extra fields: font ("naskh"|"kufi"|"bangla_bold"|"bangla_light"|"handwritten"), stroke (color), shadow (true/false), size 0.5..2, align ("left"|"center"|"right"), highlight_words:[...]
+text extra fields: font ("naskh"|"kufi"|"bangla_bold"|"bangla_light"|"handwritten"|"anek_bangla"|"tiro_bangla"), stroke (color), shadow (true/false), size 0.5..2, align ("left"|"center"|"right"), highlight_words:[...]
 
 EXTRA TRANSITIONS
 page_turn, curtain, ink_drop, light_sweep, circle_wipe_out, zoom_blur, shutter, pixelate, ripple_distort, push, radial_wipe, split_horizontal, split_vertical, smoke_reveal, whip_pan, star_iris (8-point Islamic star reveal), arch_reveal (mihrab arch reveal), cube_turn, luma_fade
@@ -5295,6 +6412,8 @@ ken_burns, parallax, orbit_slow, push_in_fast, crash_zoom, drift, roll, handheld
 
 SCENE LOOK (optional color grade): "look": "warm"|"cool"|"sepia"|"bw"|"high_contrast"|"faded"|"vivid"|"golden_hour"|"moonlight"|"dreamy"
 LAYOUT (optional): "layout": "full"|"split_left_right"|"split_top_bottom"|"pip" (picture-in-picture box), "safe_zone": true
+CAPTION STYLE (optional, in "captions"): "style": "word_highlight"|"soft_slide_up"|"caption_box" (see VIDEO STYLE RULES below)
+TOPIC PALETTE (optional, in "project"): "palette": "tech"|"religious"|"motivation"|"creative"|"emotional"|"food"|"education"|"story"|"health"|"ads" (see VIDEO STYLE RULES below)
 
 EXTRA SOUNDS
 swoosh_up, swoosh_down, camera_shutter, click, key_type, paper_rustle, clock_tick, clock_chime, door_open, footsteps, crowd_murmur, water_drip, stream, ocean_waves, crickets, owl, wind_chime, singing_bowl, gong, reverse_swell, stinger, notification, coin, error_buzz, applause, heartbeat_fast, breath, rumble, sparkle_long, whoosh_fast
@@ -5317,6 +6436,7 @@ overshoot_pop, squash_stretch, rubber_band, pendulum, stomp_in, slam_down, peel_
 
 EXTRA TEXT ANIMATIONS v4 (scene.text.animation)
 hormozi_pop (word-by-word pop with the current word in highlight color, big bold captions), caption_bounce, text_slam (huge to normal with a hit), stamp_text, sticker_text (white outline, slight tilt), neon_flicker, text_scramble (random characters resolve to the real text), odometer_roll (digits roll), split_flap (airport-board flip), redact_reveal (black bar wipes away), highlighter_marker, caret_type (typewriter with blinking cursor), elastic_stretch, text_slices (text cut into horizontal slices sliding together), marquee_loop, liquid_morph_text, extrude_3d_text, spotlight_text, word_slam_stack (each word slams in sequence)
+title_in_out (scene.text.animation): title fades in + 40px slide-up in 0.5s ease-out, holds, fades out in 0.3s ease-in — use for titles (see VIDEO STYLE RULES below)
 text extra fields v4: highlight_color, tilt (degrees, -30..30), emphasis_words:[...] (these words get bigger and colored)
 
 EXTRA TRANSITIONS v4
@@ -5331,6 +6451,13 @@ Funny and meme (NOT for Islamic videos): vine_boom, bruh_tone, record_scratch, a
 Cinematic and creator: braam (deep cinematic horn — NOT for Islamic videos), sub_drop (NOT for Islamic videos), bass_drop (NOT for Islamic videos), pitch_dive (NOT for Islamic videos), suspense_sting (NOT for Islamic videos), dramatic_hit (NOT for Islamic videos), zip_zoom, sword_swish, camera_flash_click, ui_pop, ui_swipe, toggle_switch, typing_burst
 Custom: {"type":"custom","name":"..."} plays a sound the user uploaded in the app (the app has no per-sound upload yet, so a custom sound stays silent with a warning — prefer the sounds above).
 (For Islamic videos avoid ALL funny sounds, sad_trombone, rimshot, airhorn, orchestral_hit and any drum-like or loud sound; use soft sounds only — bell, chime, ding, ui_pop, wind_chime, whoosh_soft.)
+
+HAJJ MOTION v10 (item 2, §16)
+dots_counter (element): the number of dots grows over the element's own time window, from count_from (default 10) to count_to (default 200). layout: "ring" (dots on a circle, e.g. tawaf around the kaaba) or "grid". Example: {"type":"dots_counter","x":0.5,"y":0.5,"size":0.5,"color":"#D4AF37","count_from":10,"count_to":200,"layout":"ring","start":0,"end":5}
+slide_right, slide_right_bounce (scene.text.animation): text slides in FROM THE RIGHT and settles in place; slide_right_bounce settles with a slight bounce. Example: "text":{"animation":"slide_right_bounce","position":"center"}
+pattern_dissolve (transition): the next scene is revealed through a growing Islamic geometric pattern of 8-point stars; clearly different from a plain dissolve.
+color_from / color_to (element fields, any element type): the element's fill color changes over its own time window. Example (sun from orange to gold): {"type":"sun","x":0.5,"y":0.25,"size":0.22,"color_from":"#FF7A00","color_to":"#C9A24B","start":0,"end":5}
+easing (optional field on elements and on scene text; transition_easing on a scene): linear, ease-in, ease-out, ease-in-out, back-out. When absent the app uses its normal smooth easing and old videos render exactly as before.
 
 USAGE GUIDE v4 (creator style)
 - Big YouTuber / explainer: hormozi_pop + emphasis_words, jump_cut_zoom, zoom_punch, callout_circle, curvy_arrow, big_number_reveal, shape_stack transition, ui_pop sounds.
@@ -5423,7 +6550,46 @@ MINI EXAMPLE (structure only; do not copy its content)
 "sfx":[{"type":"birds","at":0,"volume":0.5},{"type":"chime","at":1.2,"volume":0.5}],"text":{"animation":"word_by_word","position":"center"},
 "on_screen_text":"সবর করুন, দুআ করুন","narration":"ধৈর্য ধরুন, আল্লাহর উপর ভরসা রাখুন।"}],
 "end_card":{"text":"শেয়ার করুন","show_from":8,"show_to":10},
-"captions":{"enabled":true,"font_size":42,"background":"rgba(0,0,0,0.45)"}}`;
+"captions":{"enabled":true,"font_size":42,"background":"rgba(0,0,0,0.45)"}}
+
+VIDEO STYLE RULES v10 (item 6, §17 — VIDEO-STYLE-RULES.md; follow exactly, never invent your own)
+
+FONTS — Use only these 7 fonts (Google Fonts, free): Hind Siliguri (400/500/600/700), Noto Sans Bengali (400/500/600/700), Anek Bangla (600/700), Tiro Bangla (400), Poppins (700), Montserrat (700), Inter (400/500/600). Fallback: chosen font -> Noto Sans Bengali -> sans-serif. Bengali line-height 1.4-1.5, letter-spacing 0. Titles: Hind Siliguri Bold, or Anek Bangla SemiBold/Bold for modern/energetic topics (scene text "font":"anek_bangla"); Tiro Bangla for emotional/religious/story topics ("font":"tiro_bangla"). Subtitles and body: always sans — Noto Sans Bengali Medium/SemiBold or Hind Siliguri Medium; never serif in subtitles. English: Poppins Bold or Montserrat Bold for titles, Inter or Poppins for the rest. At most 2 font families per video. No decorative or handwritten fonts.
+SIZES — 9:16 (1080x1920): title 96-120px, subtitle 56-72px, small text min 40px. 16:9 (1920x1080): title 64-96px, subtitle 40-56px, small text min 28px. Set captions.font_size 56-72 for 9:16, 40-56 for 16:9. On-screen titles: the app renders short text at 92px base, so for 9:16 use text.size 1.05-1.3 to land in 96-120px (1.15 or more if the scene has a reference line, so it stays above 40px).
+
+PALETTES — Pick ONE palette by topic and use it for the whole video: write its 4 hex codes into project.color_palette as background/text/accent/secondary-surface, and set project.palette to its id. Never invent a new color. If the topic matches none, take the closest one.
+- tech (tech/business/news/finance): #0F172A / #F1F5F9 / #38BDF8 / #1E293B
+- religious (religious/nature/calm/health): #0B1F1A / #F5F1E6 / #D4AF5A / #1F6F5C
+- motivation (motivation/sports/energy/fitness): #18181B / #F4F4F5 / #FB923C / #27272A
+- creative (creative/premium/entertainment/music): #1E1B4B / #EEF2FF / #FBBF24 / #312E81
+- emotional (emotional/history/festival): #450A0A / #FEF2F2 / #FCD34D / #7F1D1D
+- food (food/travel/lifestyle): #0B2B33 / #F0FAF9 / #FF8A6B / #14525E
+- education (education/kids/explainer, light): #F8FAFC / #0F172A / #1D4ED8 / #E2E8F0
+- story (story/blog/warm light): #F5F1E6 / #1F2937 / #9A3412 / #E7DFCB
+- health (health/beauty/fresh, light): #ECFDF5 / #064E3B / #047857 / #D1FAE5
+- ads (ads/sales): #FACC15 / #111827 / #1E3A8A / #FDE68A
+COLOR RULES — Ratio 60-30-10: 60% background, 30% secondary surface, 10% accent. At most 4 colors in the whole video, one palette only. Contrast: normal text at least 4.5:1, big text (24px+ or bold 19px+) at least 3:1, icons/charts/shapes at least 3:1. Never use pure black #000000 or pure white #FFFFFF; dark background -> off-white text. Avoid over-saturated colors on dark backgrounds. Accent text only on the main background; text on the secondary surface is always the main text color. Dark background -> light text, light background -> dark text. Forbidden pairs: red-green, blue-red, yellow text on a light background, grey-grey, light-light or dark-dark from the same family. Never convey meaning by color alone — add size or boldness. Text over footage/images: 40-60% dark overlay or gradient behind the text, or a caption box, or a 4-6px outline/shadow on the text.
+
+TEXT ANIMATION — Same kind of text always enters and exits the same way with the same easing. At most 2-3 animation styles in the whole video.
+- Title in: fade + 40px slide-up from below, 0.5s, ease-out. Use scene text animation "title_in_out".
+- Title out: fade-out 0.3s, ease-in (title_in_out does this automatically).
+- Keyword emphasis: scale 0.9 to 1 in 0.35s with a slight overshoot, only 1 element at a time (use "emphasis_words" with at most 1-2 words per scene).
+- Underline: width 0 to 100% left to right, 0.4s (animation "underline_draw").
+- List / multiple lines: one after another, 0.12s apart (animation "stagger_lines").
+- Every text has three phases: in -> hold -> out. Hold at least 1 second (longer for more words); when in doubt, hold longer. One focus at a time — never animate everything at once.
+- FORBIDDEN: typewriter on long text, rotation, heavy blur, bounce in subtitles, flashing more than 3 times per second.
+
+SUBTITLES — Synced with the voice. One chunk = 3-5 words, at most 2 lines, about 30 characters per line. No chunk on screen for less than 1 second. At most 1 keyword per chunk in the accent color and bold. Subtitle color = main text color; accent only on the keyword, and only when it reaches 4.5:1 on that background.
+- Pick ONE style by topic and set it in captions.style (same style for the whole video):
+  1. "word_highlight" — whole chunk in the main color; the word being spoken turns accent color and scales to 1.05 in 0.1s and back. Use for: motivation, sports, ads, entertainment, reels/shorts.
+  2. "soft_slide_up" — chunk rises 20px and fades in, 0.3s ease-out; out fade 0.2s; no bounce. Use for: religious, emotional, story, documentary.
+  3. "caption_box" — rounded box behind the subtitle (corners 16-20px, padding 16x28px), box = background color at 70-80% opacity, fade + slight scale 0.95 to 1 in 0.25s. Use for: footage-based video, tech, education, explainer, business.
+- If style 1 or 2 is used over footage, the app adds a gradient overlay or outline under the text.
+
+SAFE ZONES — 9:16: keep all text and important graphics inside the 900x1400px middle box: top 220px and bottom 420px clear (the stricter of reels/TikTok). 16:9: 5% margin on all sides (54px at 1080 height). At most 2-3 lines of text on screen at once. Palette, fonts and easing stay the same when scenes change. (This overrides the 15% margin guideline above.) Set "style_rules":true in project so the app enforces the safe zone when rendering; without it old videos render exactly as before.
+
+CHECKLIST (before answering) — (a) fonts loaded and conjuncts correct; (b) all text passes the contrast rule; (c) no more than 4 colors and no more than 2 font families; (d) subtitles inside the safe zone and synced with the voice; (e) in-hold-out all three phases present; (f) no forbidden color pairs and no flashing.
+`;
 let aiModel;
 $('#bAi').addEventListener('click',async()=>{
   const st=$('#aiStatus'),btn=$('#bAi'),say=(m,ok)=>{st.textContent=m;st.className='status '+(ok?'ok':'err')};
@@ -5436,41 +6602,39 @@ $('#bAi').addEventListener('click',async()=>{
   try{
     const secs=$('#aiSec').value,asp=$('#aiAsp').value;
     const req='\n\n=== REQUEST ===\nTopic: '+topic+'\nTotal duration: '+secs+' seconds\naspect_ratio: '+asp+'\nWrite the JSON now.';
-    const input=AGENT_PROMPT+"\n\n"+AGENT_PROMPT_V2+req;
-    let txt;
-    if(pv.provider==='freemodel'){
-      if(!pv.apiKey){say('আগে সেটিংসে FreeModel key বসান',false);return}
-      const r=await fetch('https://freemodel.in/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+pv.apiKey},body:JSON.stringify({model:pv.model,messages:[{role:'system',content:AGENT_PROMPT+"\n\n"+AGENT_PROMPT_V2},{role:'user',content:req}],temperature:0.7,response_format:{type:'json_object'},max_tokens:8192})});
-      if(!r.ok){const e=new Error('fm'+r.status);e.fmStatus=r.status;throw e}
-      const data=await r.json();
-      txt=String((data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'');
-    }else{
-      await fbInit();
-      if(!aiModel){
-        const ai=await import(FB.base+'firebase-ai.js');
-        aiModel=ai.getGenerativeModel(ai.getAI(FB.app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{responseMimeType:'application/json',temperature:0.7}});
+    const sys=AGENT_PROMPT+"\n\n"+AGENT_PROMPT_V2;
+    /* v10: no key to try at all -> guide the user instead of failing silently */
+    const tryKeys=pv.failover?pvTotalKeys(pv):(pv.provider==='firebase'?1:(pv.keys[pv.provider]||[]).length);
+    if(!tryKeys&&pv.provider!=='firebase'){say('আগে সেটিংসে '+PV_LABEL[pv.provider]+' key বসান',false);return}
+    /* v10: failover — keys of the same provider first, then the next provider */
+    const res=await pvGenerate(sys,req,(prov,ki,attempts)=>{
+      const name=pvAttemptName(prov,ki);
+      if(!attempts.length){say('চেষ্টা করছি: '+name+'…',true);setStatus('AI লিখছে ('+name+')…')}
+      else{
+        const prev=attempts[attempts.length-1];
+        say(pvAttemptName(prev.provider,prev.keyIndex)+'-এ '+prev.reason+', '+name+' দিয়ে চেষ্টা করছি…',true);
+        setStatus('AI লিখছে ('+name+')…');
       }
-      const res=await aiModel.generateContent(input);
-      txt=String(res.response.text()||'');
-    }
-    const obj=parseJsonLenient(txt);
+    });
+    const obj=res.obj;
     obj.project=obj.project&&typeof obj.project==='object'?obj.project:{};obj.project.aspect_ratio=asp;
     Object.keys(imgs).forEach(k=>delete imgs[k]);openSet.clear();
     t=0;applyObject(obj,false);
-    say(`তৈরি হয়েছে: ${toBn(S.scenes.length)}টি দৃশ্য, ${toBn(total())} সেকেন্ড। প্রিভিউ চালিয়ে দেখুন।`,true);
+    say(`তৈরি হয়েছে: ${toBn(S.scenes.length)}টি দৃশ্য, ${toBn(total())} সেকেন্ড (${pvAttemptName(res.provider,res.keyIndex)} দিয়ে)। প্রিভিউ চালিয়ে দেখুন।`,true);
     doneStatus('AI স্ক্রিপ্ট তৈরি হয়েছে');
+    fillPv();
     stage.scrollIntoView({block:'center'});
   }catch(err){
-    if(pv.provider==='freemodel'){
     failStatus('AI চালু হয়নি');
-      if(err&&err.fmStatus===401)say('FreeModel key ভুল হয়েছে, সেটিংসে ঠিক key বসান',false);
-      else if(err&&err.fmStatus===402)say('FreeModel-এর ফ্রি টোকেন শেষ হয়ে গেছে',false);
-      else if(err&&err.fmStatus===404)say('মডেলের নাম ভুল, সেটিংসে ঠিক মডেল বসান',false);
-      else if(err&&err.fmStatus)say('AI চালু হয়নি, ইন্টারনেট দেখুন',false);
-      else{const c=String(err&&(err.code||err.message)||'');say(c==='bad'||/JSON/i.test(c)?'AI-র উত্তর ঠিকভাবে আসেনি, আবার চাপুন।':'AI চালু হয়নি, ইন্টারনেট দেখুন',false)}
+    if(err&&err.noFailover){say('AI চালু হয়নি: '+err.reason+' — অনুরোধটা ঠিক করে আবার চাপুন।',false)}
+    else if(err&&err.attempts&&err.attempts.length){
+      const list=err.attempts.map(a=>pvAttemptName(a.provider,a.keyIndex)+': '+a.reason).join('; ');
+      say('সব চেষ্টা ব্যর্থ হয়েছে — '+list+'।',false);
+    }else if(err&&err.attempts){
+      say('চেষ্টা করার মতো key নেই — আগে সেটিংসে FreeModel বা LLMsRelay key বসান',false);
     }else{
       const c=String(err&&(err.code||err.message)||'');
-      say(c==='bad'||/JSON/i.test(c)?'AI-র উত্তর ঠিকভাবে আসেনি, আবার চাপুন।':'AI চালু হয়নি। Firebase কনসোলে "AI Logic" চালু আছে কিনা ও ইন্টারনেট দেখুন।'+(c?' ('+c.slice(0,60)+')':''),false);
+      say(c==='bad'||/JSON/i.test(c)?'AI-র উত্তর ঠিকভাবে আসেনি, আবার চাপুন।':'AI চালু হয়নি, ইন্টারনেট দেখুন',false);
     }
   }finally{btn.disabled=false}
 });
@@ -5491,11 +6655,42 @@ if(!canRec){$('#bExport').disabled=true;$('#exStatus').textContent='এই ব�
   }
 })();
 
+/* ================= v10 item 6: fonts gate (§17 step 0) =================
+   The 7 rule fonts + their weights. Text must not render before the fonts
+   load: FONTS_READY resolves once the loads settle (or after a 4 s timeout,
+   so a missing network can never block the app); the preview re-renders once
+   the fonts arrive. Fallback chain is selected font -> "Noto Sans Bengali" ->
+   sans-serif (see textFontFor and the caption font). Bengali line-height is
+   1.4-1.5 and letter-spacing 0 wherever text is drawn (drawTexts lh 1.4,
+   captions lh 1.45, canvas letter-spacing defaults to 0). */
+const STYLE_FONT_SPECS=[['Hind Siliguri',400],['Hind Siliguri',500],['Hind Siliguri',600],['Hind Siliguri',700],['Noto Sans Bengali',400],['Noto Sans Bengali',500],['Noto Sans Bengali',600],['Noto Sans Bengali',700],['Anek Bangla',600],['Anek Bangla',700],['Tiro Bangla',400],['Poppins',700],['Montserrat',700],['Inter',400],['Inter',500],['Inter',600]];
+const STYLE_CONJUNCT_TEST='ক্ষ, শ্রী, দ্ধ, ত্র, স্বাস্থ্য, বিশ্বাস';
+let FONTS_OK=false;
+/* NOTE: document.fonts.check() is NOT a load test — Chromium returns true for any family
+   name that fontconfig can render somehow (even a made-up one), so it cannot tell a loaded
+   webfont from a system fallback. fontsLoaded() therefore looks for real loaded @font-face
+   entries instead. In an environment where the Google Fonts stylesheet cannot load (no
+   network), this is false and the app simply renders with the fallback chain. */
+function fontsLoaded(){try{if(!document.fonts)return false;const have={};document.fonts.forEach(f=>{if(f.status==='loaded')have[f.family]=1});return STYLE_FONT_SPECS.every(([f])=>have[f])}catch(e){return false}}
+function conjunctOk(){try{if(!fontsLoaded())return false;const c=document.createElement('canvas').getContext('2d');c.font='16px "Hind Siliguri","Noto Sans Bengali",sans-serif';const a=c.measureText(STYLE_CONJUNCT_TEST).width;c.font='16px monospace';return a>0&&a!==c.measureText(STYLE_CONJUNCT_TEST).width}catch(e){return false}}
+const FONTS_READY=(function(){try{
+  if(!document.fonts||!document.fonts.load)return Promise.resolve(false);
+  const loads=STYLE_FONT_SPECS.map(([f,w])=>document.fonts.load(w+' 32px "'+f+'"').catch(()=>null));
+  return Promise.race([Promise.all(loads).then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]).then(ok=>{FONTS_OK=!!ok||fontsLoaded();return FONTS_OK}).catch(()=>false);
+}catch(e){return Promise.resolve(false)}})();
+FONTS_READY.then(()=>{try{if(typeof render==='function')render(t)}catch(e){}});
+
 /* v2: test/debug hook (read-only access for automated tests) */
 window.__AB={get S(){return S},render,ensure,applyObject,parseJsonLenient,resolveColor,
-  FX,FX_TYPES,EL_TYPES,SFX_TYPES,TEXT_ANIMS,TRANSITIONS,CAMERAS,EL_ANIMS,MUSIC_STYLES,LOOKS,LAYOUTS,trType,camKnown,lookOf,layoutOf,drawEl,drawElements,buildSoundtrack,
+  FX,FX_TYPES,EL_TYPES,SFX_TYPES,TEXT_ANIMS,TRANSITIONS,CAMERAS,EL_ANIMS,MUSIC_STYLES,LOOKS,LAYOUTS,trType,camKnown,lookOf,layoutOf,drawEl,drawElements,buildSoundtrack,elAnim,easingFn,ezProg,dotsCountFor,colorLerp,
+  STYLE_PALETTES,paletteOf,CAPTION_STYLES,CAPTION_STYLE_LABEL,captionStyleOf,safeZoneBox,styleRulesOn,capGeom,withAlpha,fontsLoaded,conjunctOk,FONTS_READY,STYLE_FONT_SPECS,STYLE_CONJUNCT_TEST,
+  get FONTS_OK(){return FONTS_OK},
   sfxEvents,lightningTimes,total,sceneAt,setStatus,doneStatus,failStatus,
-  get WARN(){return WARN},get SND_CACHE(){return SND_CACHE}};
+  loadPv,savePv,pvChain,pvClassify,pvChatText,pvGenerate,pvTestKey,pvAttemptName,maskKey,PV_LABEL,PV_ORDER,PV_BASE,
+  elLoad,elSave,elCost,elCostText,buildSrt,copySrt,elGenerate,elNarrationPlan,elHasNarration,elSrtTime,elFetchTts,elScheduleNarration,elPersistSrt,elLoadStoredSrt,elResetCost,elRunTest,stopAudio,getAC,
+  get elNarration(){return elNarration},get elCostSig(){return elCostSig},get liveCount(){return live.length},
+  get WARN(){return WARN},get SND_CACHE(){return SND_CACHE},
+  pe:peAPI};
 })();
 </script>
 </body>
