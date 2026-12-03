@@ -53,6 +53,8 @@ jobs:
             echo "::warning::DEBUG_KEYSTORE_BASE64 secret is not set — this build will be signed with a fresh debug key, so it will NOT install as an update over the previous APK (Android refuses it: signature mismatch). Set the secret once to fix this."
           else
             echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > android/app/debug.keystore
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
             echo "Fixed debug keystore installed."
           fi
       - name: Allow installing APK updates from inside the app
