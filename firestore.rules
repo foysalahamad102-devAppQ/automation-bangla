@@ -24,6 +24,12 @@ service cloud.firestore {
                  .hasOnly(['uid', 'deviceName', 'boundAt']));
     }
 
+    match /app/version {
+      // অ্যাপের ভেতরের আপডেট চেকের জন্য: সবাই পড়তে পারে, লেখা শুধু সার্ভিস অ্যাকাউন্ট দিয়ে (নিয়মে লেখা বন্ধ)।
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
