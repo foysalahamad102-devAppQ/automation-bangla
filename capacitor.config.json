@@ -1,1 +1,1 @@
-{"appId":"com.automationbangla.app","appName":"অটোমেশন বাংলা","plugins":{"CapacitorHttp":{"enabled":true}},"server":{"androidScheme":"https"},"webDir":"www"}
+{"appId":"com.automationbangla.app","appName":"অটোমেশন বাংলা","server":{"androidScheme":"https"},"webDir":"www"}

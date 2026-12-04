@@ -6116,14 +6116,26 @@ async function licState(){
   if(d.uid!==uid)return{ok:false,form:true,retry:true,msg:'এই ডিভাইসের সাথে লাইসেন্সের সংযোগ নেই। অ্যাডমিন রিসেট করে থাকলে নিচে key আবার দিন। নইলে এটি অন্য ডিভাইসে চালু আছে।'};
   return{ok:true};
 }
+/* v16 net fix: licState ব্যর্থ হলে সর্বোচ্চ ৩ বার চেষ্টা (~৫ সেকেন্ড ব্যবধানে, v14-এর
+   আপডেট-চেক retry-র মতো)। ক্যাশে লাইসেন্স বৈধ থাকলে আগের মতোই সঙ্গে সঙ্গে খুলে যায়
+   (অফলাইনে খোলা আটকায় না); ক্যাশ না থাকলে ৩ বার চেষ্টার পর বাংলায় বার্তা দেখায়।
+   'আবার যাচাই করুন' বোতাম আগের মতোই আসল licCheck() চালায়। */
 async function licCheck(){
   lock('লাইসেন্স যাচাই করা হচ্ছে…');
-  let st;
-  try{st=await licState()}
-  catch(e){
-    const c=(e&&e.code)||'';
+  let st=null,lastErr=null;
+  for(let a=0;a<3;a++){
+    try{st=await licState();lastErr=null;break}
+    catch(e){
+      lastErr=e;
+      const c=(e&&e.code)||'';
+      if(c==='config')break; /* সেটআপ ভুল — আবার চেষ্টা করে লাভ নেই */
+      if(lsGet(HASHKEY)&&Date.now()-(+lsGet(OKKEY)||0)<GRACE){LICENSED=true;unlock();if(window.AB&&AB.home)AB.home.onUnlock();return}
+      if(a<2){lock('লাইসেন্স যাচাই করা হচ্ছে… (আবার চেষ্টা '+(a+2)+'/৩)');await new Promise(r=>setTimeout(r,5000))}
+    }
+  }
+  if(lastErr){
+    const e=lastErr,c=(e&&e.code)||'';
     if(c==='config'){lock('Firebase সেটিংস বসানো হয়নি। www/firebase-config.js ফাইলে নিজের সেটিংস দিন।',{retry:true});return}
-    if(lsGet(HASHKEY)&&Date.now()-(+lsGet(OKKEY)||0)<GRACE){LICENSED=true;unlock();if(window.AB&&AB.home)AB.home.onUnlock();return}
     const hint=c.includes('operation-not-allowed')?'Firebase Authentication-এ Anonymous সাইন-ইন চালু করুন।':c.includes('permission-denied')?'Firestore rules ঠিকমতো বসানো হয়নি।':'ইন্টারনেট চেক করে আবার চেষ্টা করুন।';
     lock('যাচাই করা যায়নি। '+hint+(c?' ('+c+')':''),{retry:true});return;
   }
@@ -6720,6 +6732,31 @@ function pvErrFromResponse(r,body){
   try{const j=JSON.parse(body||'');if(j&&j.error&&j.error.message)e.body=String(j.error.message)}catch{}
   return e;
 }
+/* v16 net fix: প্রোভাইডার API কল নেটিভ CapacitorHttp দিয়ে সরাসরি পাঠানো হয়
+   (নেটিভ HTTP CORS বাইপাস করে, কিন্তু গ্লোবাল fetch/XHR প্যাচ করে না — v12-এর
+   গ্লোবাল প্যাচ Firebase JS SDK-এর WebChannel ভেঙে দিত, তাই ওটা সরানো হয়েছে)।
+   প্লাগইন না থাকলে (ব্রাউজার/টেস্ট) WebView fetch fallback চলে। fetch-এর মতো
+   {ok,status,json(),text()} ফেরায়। Firebase/ElevenLabs/Cartesia এখানে আসে না —
+   ওরা WebView fetch-এই থাকে। */
+async function pvHttp(url,opts){
+  opts=opts||{};
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
+  if(P&&P.request){
+    let p=P.request({url:url,method:opts.method||'GET',headers:opts.headers||{},data:opts.body,responseType:'text'});
+    if(opts.signal){
+      p=Promise.race([p,new Promise((_,rej)=>{
+        const onA=()=>{const e=new Error('timeout');e.name='AbortError';rej(e)};
+        if(opts.signal.aborted)onA();
+        else opts.signal.addEventListener('abort',onA,{once:true});
+      })]);
+    }
+    const res=await p;
+    const status=res.status|0;
+    const txt=typeof res.data==='string'?res.data:(res.data==null?'':JSON.stringify(res.data));
+    return{ok:status>=200&&status<300,status:status,json:async()=>JSON.parse(txt),text:async()=>txt};
+  }
+  return fetch(url,opts);
+}
 /* v10: one chat-completion attempt with one key of one provider (OpenAI-compatible) */
 /* v10: one chat-completion attempt with one key of one provider (OpenAI-compatible).
    jsonMode=true keeps the old JSON behaviour (response_format json_object, 8192 tokens);
@@ -6730,7 +6767,7 @@ async function pvChatTextMsgs(prov,key,model,messages,jsonMode){
   try{
     const body={model,messages,temperature:0.7,max_tokens:jsonMode?8192:2048};
     if(jsonMode)body.response_format={type:'json_object'};
-    const r=await fetch(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body),signal:c.signal});
+    const r=await pvHttp(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body),signal:c.signal});
     if(!r.ok)throw pvErrFromResponse(r,await r.text().catch(()=> ''));
     const data=await r.json().catch(()=>null);
     const txt=String((data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'');
@@ -6862,8 +6899,10 @@ async function pvTestKey(kind,key,model){
   const modelsUrl=kind==='elevenlabs'?base+'/v1/models':kind==='cartesia'?base+'/voices':pvJoin(base,'/models');
   const headers=kind==='elevenlabs'?{'xi-api-key':key}:kind==='cartesia'?{'X-API-Key':key,'Cartesia-Version':'2024-06-10'}:{'Authorization':'Bearer '+key};
   const{c,t}=pvFetchTimeout(PV_KEY_TIMEOUT_MS);
+  /* v16 net fix: শুধু AI প্রোভাইডার টেস্ট নেটিভ পথে; ElevenLabs/Cartesia টেস্ট WebView fetch-এই থাকে */
+  const http=(kind==='elevenlabs'||kind==='cartesia')?fetch:pvHttp;
   try{
-    const r=await fetch(modelsUrl,{method:'GET',headers,signal:c.signal});
+    const r=await http(modelsUrl,{method:'GET',headers,signal:c.signal});
     if(r.ok){
       let models=null; /* v12 item 29: return the list so the caller can save it per key */
       if(kind!=='elevenlabs'&&kind!=='cartesia'){
@@ -6878,7 +6917,7 @@ async function pvTestKey(kind,key,model){
     if(r.status===404&&kind!=='elevenlabs'&&kind!=='cartesia'){
       const m=String(model||'');
       if(!m)return{ok:false,reason:'মডেল দেওয়া হয়নি',at,status:404};
-      const r2=await fetch(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:m,messages:[{role:'user',content:'hi'}],max_tokens:1}),signal:c.signal});
+      const r2=await http(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:m,messages:[{role:'user',content:'hi'}],max_tokens:1}),signal:c.signal});
       if(r2.ok)return{ok:true,reason:'',at,status:200,models:null}; /* v12 item 29: no list from the 1-token fallback */
       const cl=pvClassify(pvErrFromResponse(r2,await r2.text().catch(()=> '')));
       return{ok:false,reason:cl.reason,at,status:r2.status};
@@ -7606,7 +7645,7 @@ $('#voiceProv')&&$('#voiceProv').addEventListener('change',()=>{voiceProviderSav
 $('#sbX')&&$('#sbX').addEventListener('click',()=>{$('#statusBar').hidden=true});
 
 /* ---------- in-app update (Firebase: app/version) ---------- */
-const APP_VERSION_CODE=15;
+const APP_VERSION_CODE=1;
 const UPD_APK='automation-bangla-update.apk';
 let UPD_REMOTE=null;
 function updBadge(){
@@ -8575,6 +8614,8 @@ window.__AB={get S(){return S},render,ensure,applyObject,parseJsonLenient,resolv
   parseSrt,srtToProject,srtTimeToSec,srtLayoutOf,SRT_LAYOUTS,drawSrtLayoutBg,stripVoiceTags,buildSrt,SRT_RE,
   /* v14 update-check fix: test hook — আপডেট চেকের অবস্থা ও মক FB (শুধু টেস্টের জন্য) */
   get FB(){return FB},checkUpdate,
+  /* v16 net fix: test hook — লাইসেন্স retry + নেটিভ HTTP রাউটিং (শুধু টেস্টের জন্য) */
+  licCheck,licState,pvHttp,
   get UPD_REMOTE(){return UPD_REMOTE},get UPD_CHECKING(){return UPD_CHECKING},
   get UPD_LAST_CHECK(){return UPD_LAST_CHECK},set UPD_LAST_CHECK(v){UPD_LAST_CHECK=v},
   proLayout:(o)=>AB.proLayout(o),get lastLayoutReport(){return AB.lastLayoutReport},
