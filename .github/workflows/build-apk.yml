@@ -30,8 +30,8 @@ jobs:
         run: npx cap add android
       - name: Keep screen on while the app is open (needed while recording)
         run: |
-          cat > android/app/src/main/java/com/automationbangla/app/MainActivity.java <<'JAVA'
-          package com.automationbangla.app;
+          cat > android/app/src/main/java/com/bornomotion/app/MainActivity.java <<'JAVA'
+          package com.bornomotion.app;
 
           import android.os.Bundle;
           import android.view.WindowManager;
@@ -45,22 +45,21 @@ jobs:
             }
           }
           JAVA
-      - name: Use fixed debug keystore (so updates install over the old APK)
+      - name: Use release keystore (so updates install over the previous BornoMotion APK)
         env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "::warning::DEBUG_KEYSTORE_BASE64 secret is not set — this build will be signed with a fresh debug key, so it will NOT install as an update over the previous APK (Android refuses it: signature mismatch). Set the secret once to fix this."
-          else
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > android/app/debug.keystore
-            mkdir -p ~/.android
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
-            echo "Fixed debug keystore installed."
-            echo "Keystore certificate fingerprint (must be F6:04:1D:56...):"
-            keytool -list -v -keystore android/app/debug.keystore -storepass android 2>&1 | grep -i "SHA256"
-            keytool -list -v -keystore android/app/debug.keystore -storepass android 2>&1 | grep -q "F6:04:1D:56" || { echo "::error::Keystore fingerprint is NOT the fixed key — the DEBUG_KEYSTORE_BASE64 secret value is wrong or mangled. Re-set the secret from the correct base64."; exit 1; }
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 secret is not set — the release build cannot be signed. Set the four RELEASE_* secrets (see release-keystore/README.md in the workspace)."
+            exit 1
           fi
-      - name: Pin debug signing to the fixed keystore
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          echo "Release keystore installed."
+          echo "Keystore certificate fingerprint (must be 56:DE:DF:45...):"
+          keytool -list -v -keystore android/app/release.keystore -storepass "$RELEASE_KEYSTORE_PASSWORD" 2>&1 | grep -i "SHA256"
+          keytool -list -v -keystore android/app/release.keystore -storepass "$RELEASE_KEYSTORE_PASSWORD" 2>&1 | grep -q "56:DE:DF:45" || { echo "::error::Keystore fingerprint is NOT the BornoMotion release key — the RELEASE_KEYSTORE_BASE64 secret value is wrong or mangled. Re-set the secret from the correct base64."; exit 1; }
+      - name: Pin release signing to the release keystore
         run: |
           python3 - <<'PY'
           p='android/app/build.gradle'
@@ -69,22 +68,23 @@ jobs:
           a1='android {\n'
           assert a1 in s, 'android { anchor not found'
           s=s.replace(a1, a1 + """    signingConfigs {
-              debug {
-                  storeFile file('debug.keystore')
-                  storePassword 'android'
-                  keyAlias 'androiddebugkey'
-                  keyPassword 'android'
+              release {
+                  storeFile file('release.keystore')
+                  storeType 'PKCS12'
+                  storePassword System.getenv('RELEASE_KEYSTORE_PASSWORD')
+                  keyAlias System.getenv('RELEASE_KEY_ALIAS')
+                  keyPassword System.getenv('RELEASE_KEY_PASSWORD')
               }
           }
           """, 1)
           a2='    buildTypes {\n'
           assert a2 in s, 'buildTypes anchor not found'
-          s=s.replace(a2, a2 + """        debug {
-              signingConfig signingConfigs.debug
+          s=s.replace(a2, a2 + """        release {
+              signingConfig signingConfigs.release
           }
           """, 1)
           open(p,'w').write(s)
-          print('debug signing pinned to android/app/debug.keystore')
+          print('release signing pinned to android/app/release.keystore')
           PY
       - name: Allow installing APK updates from inside the app
         run: |
@@ -100,14 +100,18 @@ jobs:
           PY
       - name: Sync web files
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Build release APK
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
       - name: Copy APK to GitHub Pages (so the app can download it in-app)
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk docs/app-debug.apk
+          cp android/app/build/outputs/apk/release/app-release.apk docs/app-debug.apk
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/app-debug.apk www/index.html
@@ -115,19 +119,19 @@ jobs:
           git push
       - uses: actions/upload-artifact@v4
         with:
-          name: automation-bangla-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: bornomotion-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
       - name: Publish release
         if: steps.bump.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.bump.outputs.tag }}
-          APK: android/app/build/outputs/apk/debug/app-debug.apk
+          APK: android/app/build/outputs/apk/release/app-release.apk
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" "$APK" --title "$TAG" --notes "অটোমেশন বাংলা $TAG — অ্যাপের ভেতর থেকেই আপডেট করুন।"
+            gh release create "$TAG" "$APK" --title "$TAG" --notes "বর্ণ মোশন $TAG — অ্যাপের ভেতর থেকেই আপডেট করুন।"
           fi
       - name: Write version to Firestore
         if: steps.bump.outputs.code != ''
