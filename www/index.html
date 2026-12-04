@@ -213,7 +213,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     </div>
     <div class="dr-sec">প্রধান</div>
     <button type="button" data-nav="tabA">হোম / নতুন ভিডিও</button>
-    <button type="button" data-nav="soon" data-soon="আমার প্রজেক্ট">আমার প্রজেক্ট</button>
+    <button type="button" data-nav="projects" data-soon="আমার প্রজেক্ট">আমার প্রজেক্ট</button>
     <button type="button" data-nav="tabA" data-focus="aiInput">AI চ্যাট</button>
     <div class="dr-sec">টুলস</div>
     <button type="button" data-nav="soon" data-soon="ছবি থেকে ভিডিও">ছবি থেকে ভিডিও</button>
@@ -6545,11 +6545,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#v
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('#drawer [data-nav]');if(!b)return;
   const nav=b.dataset.nav;
-  if(nav==='soon'){setStatus(b.dataset.soon+' — শীঘ্রই আসছে');closeDrawer();return}
+  if(nav==='projects'){closeDrawer();if(window.AB&&AB.home)AB.home.show('projects');else failStatus('প্রজেক্ট খোলা যায়নি');return} /* v14 my-projects fix: আসল প্রজেক্ট স্ক্রিন খোলে (আগে "শীঘ্রই আসছে" দেখাত) */
+  if(nav==='soon'){doneStatus(b.dataset.soon+' — শীঘ্রই আসছে');closeDrawer();return} /* v14 my-projects fix: doneStatus — স্পিনার থামে, ২.৫ সেকেন্ডে বার মিলিয়ে যায় (আগে setStatus-এ স্পিনার চিরকাল ঘুরত) */
   if(nav==='licence'){closeDrawer();const ok=localStorage.getItem('abng-lic')&&localStorage.getItem('abng-ok');v12ShowModal('লাইসেন্স',ok?'লাইসেন্স সক্রিয় আছে। একটি key শুধু একটি ডিভাইসে চলে।':'এখনো লাইসেন্স সক্রিয় করা হয়নি। অ্যাডমিনের কাছ থেকে key নিয়ে লাইসেন্স স্ক্রিনে দিন।');return}
   if(nav==='help'){closeDrawer();v12ShowModal('সাহায্য','JSON দিন বা AI দিয়ে স্ক্রিপ্ট বানান, প্রিভিউ দেখে এডিট করুন, তারপর "ভিডিও তৈরি করো" চাপুন।');return}
   if(nav==='about'){closeDrawer();v12ShowModal('অ্যাপ সম্পর্কে','অটোমেশন বাংলা — JSON দিয়ে ভিডিও বানান।\nভার্সন: v12');return}
-  if(nav==='update'){closeDrawer();const u=$('#bUpdate');if(u)u.click();else setStatus('আপডেট চেক করা যাচ্ছে না');return}
+  if(nav==='update'){closeDrawer();checkUpdate({force:true,verbose:true});return} /* v14 update-check fix: মেনু থেকে আসল চেক চলে (আগে ধূসর ব্যাজে click করত, কিছু হতো না) */
   showTab(nav);closeDrawer();
   if(b.dataset.focus){const f=document.getElementById(b.dataset.focus);if(f){f.focus();try{f.scrollIntoView({block:'center'})}catch{}}}
 });
@@ -7604,7 +7605,7 @@ $('#voiceProv')&&$('#voiceProv').addEventListener('change',()=>{voiceProviderSav
 $('#sbX')&&$('#sbX').addEventListener('click',()=>{$('#statusBar').hidden=true});
 
 /* ---------- in-app update (Firebase: app/version) ---------- */
-const APP_VERSION_CODE=13;
+const APP_VERSION_CODE=1;
 const UPD_APK='automation-bangla-update.apk';
 let UPD_REMOTE=null;
 function updBadge(){
@@ -7618,19 +7619,39 @@ function updBadge(){
     b.textContent='v'+APP_VERSION_CODE;b.title='';
   }
 }
-async function checkUpdate(){
+/* v14 update-check fix: ধীর নেটে FB.db দেরিতে তৈরি হলেও চেক হবে (৩০ সেকেন্ড অপেক্ষা + Firestore read-এ ৩ বার চেষ্টা); শেষে ব্যর্থ হলে বাংলায় জানাবে — চুপচাপ থামবে না */
+let UPD_CHECKING=false,UPD_LAST_CHECK=0;
+async function checkUpdate(opts){
+  opts=opts||{};
+  if(UPD_CHECKING)return false;
+  if(!opts.force&&Date.now()-UPD_LAST_CHECK<60000)return false; /* foreground চেক: ৬০ সেকেন্ডে সর্বোচ্চ ১ বার */
+  UPD_CHECKING=true;UPD_LAST_CHECK=Date.now();
+  const failMsg=opts.verbose?'চেক করা যায়নি — ইন্টারনেট দেখুন':'আপডেট চেক করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন';
   try{
-    /* fbInit() লাইসেন্স চেকের ভেতরেও চলে, তাই ডবল initializeApp এড়াতে FB তৈরি হওয়া পর্যন্ত অপেক্ষা করি। */
-    for(let i=0;i<150&&!FB.db;i++)await new Promise(r=>setTimeout(r,100));
-    if(!FB.db)return;
-    const snap=await FB.fs.getDoc(FB.fs.doc(FB.db,'app','version'));
-    if(!snap.exists())return;
+    /* fbInit() লাইসেন্স চেকের ভেতরেও চলে, তাই ডবল initializeApp এড়াতে FB তৈরি হওয়া পর্যন্ত অপেক্ষা করি। (v14: ১৫ → ৩০ সেকেন্ড) */
+    for(let i=0;i<300&&!FB.db;i++)await new Promise(r=>setTimeout(r,100));
+    if(!FB.db){setStatus(failMsg);return false}
+    let snap=null,lastErr=null;
+    for(let a=0;a<3;a++){
+      try{snap=await FB.fs.getDoc(FB.fs.doc(FB.db,'app','version'));break}
+      catch(e){lastErr=e;if(a<2)await new Promise(r=>setTimeout(r,5000))}
+    }
+    if(!snap)throw lastErr||new Error('upd-read-failed');
+    if(!snap.exists()){if(opts.verbose)setStatus('কোনো নতুন আপডেট নেই');return false}
     const d=snap.data()||{};
-    if(typeof d.code!=='number'||!d.apkUrl)return;
+    if(typeof d.code!=='number'||!d.apkUrl){if(opts.verbose)setStatus('কোনো নতুন আপডেট নেই');return false}
     UPD_REMOTE={code:d.code,apkUrl:String(d.apkUrl),notes:String(d.notes||'')};
     updBadge();
-  }catch{/* নেট নেই বা version ডক নেই: চুপচাপ বর্তমান ভার্সনই দেখাবে */}
+    if(opts.verbose){
+      if((UPD_REMOTE.code|0)>(APP_VERSION_CODE|0))setStatus('নতুন আপডেট আছে: v'+UPD_REMOTE.code+' — উপরের সোনালি ব্যাজে চাপ দিন');
+      else setStatus('কোনো নতুন আপডেট নেই');
+    }
+    return true;
+  }catch(e){setStatus(failMsg);return false}
+  finally{UPD_CHECKING=false}
 }
+/* v14 update-check fix: অ্যাপ foreground-এ ফিরলে আবার চেক (throttle: ৬০ সেকেন্ডে সর্বোচ্চ ১ বার) */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function doUpdate(){
   const b=$('#bUpdate');
   if(!UPD_REMOTE||(UPD_REMOTE.code|0)<=(APP_VERSION_CODE|0))return;
@@ -8551,6 +8572,10 @@ window.__AB={get S(){return S},render,ensure,applyObject,parseJsonLenient,resolv
   get WARN(){return WARN},get SND_CACHE(){return SND_CACHE},
   get chatHist(){return chatHist},get chatState(){return chatState},get chatPendingFile(){return chatPendingFile},get chatSrtPending(){return chatSrtPending},parseDurationBn,syncAiSec,chatSend,chatAdd,chatRender,chatLoad,chatMakeVideo,CHAT_PLAN_SYS,chatAddImg,chatUseImageAsLogo,chatDownscaleImage,chatPickScheme,chatRouteSrt,chatLoadPdfJs,chatExtractPdfText,chatOnAttachFile,routePastedText,srtBuild,
   parseSrt,srtToProject,srtTimeToSec,srtLayoutOf,SRT_LAYOUTS,drawSrtLayoutBg,stripVoiceTags,buildSrt,SRT_RE,
+  /* v14 update-check fix: test hook — আপডেট চেকের অবস্থা ও মক FB (শুধু টেস্টের জন্য) */
+  get FB(){return FB},checkUpdate,
+  get UPD_REMOTE(){return UPD_REMOTE},get UPD_CHECKING(){return UPD_CHECKING},
+  get UPD_LAST_CHECK(){return UPD_LAST_CHECK},set UPD_LAST_CHECK(v){UPD_LAST_CHECK=v},
   proLayout:(o)=>AB.proLayout(o),get lastLayoutReport(){return AB.lastLayoutReport},
   pe:peAPI};
 })();
