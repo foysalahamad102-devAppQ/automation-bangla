@@ -30,6 +30,7 @@ SCENE = {
  "sfx":[{"type":"...","at":1.2,"volume":0.6}],
  "text":{"animation":"...","position":"top|center|bottom","color":"#hex"},
  "on_screen_text":"short Bangla text"  OR  {"arabic":"","bangla":"","reference":""},
+"text_overlay": alias for on_screen_text (accepted when pasting JSON from other tools),
  "narration":"natural spoken Bangla"
 }
 Coordinates x,y are 0..1 of the screen. size is a fraction of the shorter screen side. start/end/at are seconds
@@ -40,7 +41,13 @@ background style: dawn, warm, emerald, night, sunset, plain   (or give "colors")
 camera: zoom_in, zoom_out, pan_left_to_right, pan_right_to_left, tilt_up, tilt_down, static
         (may add shake and/or rotate, e.g. "zoom_in shake")
 transition (how the scene is entered): fade, dissolve, slide_left, slide_right, slide_up, slide_down, zoom, wipe,
-        iris, flash, blinds, spin, glitch, cut
+        iris, flash, blinds, spin, glitch, cut, fade_to_black
+
+WHEN TO USE WHAT (by video type) — these features work for ANY video, not only Hajj:
+- text_overlay: only an alias for pasted JSONs from other tools. When YOU write a script, always write the big title in on_screen_text, never in text_overlay.
+- fade_to_black ("ফেড টু ব্ল্যাক"): use only for a solemn or emotional scene change — a big jump in time or place, the end of a reflective or sad part, or a respectful pause (e.g. Hajj, remembrance, dua, history). At most 1-2 times per video. NEVER use it in light, funny, fast, or children's videos, and never between every scene — it makes the video feel slow and heavy.
+- fade_out_at: set it only when the music must end BEFORE the video ends (e.g. the last scene is voice-only or silent, or a dua ends in silence). fade_out_at = the second when the fade starts; the fade lasts fade_out_seconds. If the music should play to the end, leave fade_out_at out and use fade_out_seconds only.
+- Top-level vs project: always write title, duration_seconds and aspect_ratio inside "project" only — never also write video_title / duration_seconds / aspect_ratio at the top level.
 effects (24): geometric, rays, stars, bokeh, dust, sparkles, rain, snow, fireflies, glow, grain, confetti, bubbles,
         lightning, shooting_stars, clouds, waves, lanterns, petals, mist, light_leak, ripples, embers, vignette_pulse
 elements (22): circle, ring, rect, line, star, crescent, text, counter, progress_bar, heart, star5, cloud, sun,
@@ -83,6 +90,7 @@ DESIGN RULES (make every video look different and professional)
 - The first scene is a hook (a question or striking line). Middle scenes explain. The last scene closes with a
   reflective question or a short dua and shows the end_card.
 - Put the key phrase of each scene in on_screen_text; the full spoken sentence goes in narration.
+- VOICE MUST SPEAK THE FULL CAPTION: the app shows captions from narration and speaks narration as the voiceover. Every word shown in the captions must be spoken in the voice, word for word — never skip, shorten, or paraphrase any caption word in the narration. The on_screen_text is only a short title and is never spoken; the full caption sentence always goes in narration.
 
 ISLAMIC CONTENT RULES
 - Do not depict Allah, any prophet or any companion. Show people only from behind, from the side or as hands.
