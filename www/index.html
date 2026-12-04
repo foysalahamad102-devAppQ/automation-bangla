@@ -131,7 +131,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 #logoPanel{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:10px}
 #logoPanel h3{margin:0;font-size:15px}
 /* v12 item 22: hamburger drawer — same dark green-black + gold theme (theme vars only, no hardcoded colours) */
-#bMenu{flex:none}
+#bBack{flex:none} /* v15: এডিটরের ব্যাক বাটন (আগে #bMenu ছিল) */
 #menuOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 #menuOverlay.open{opacity:1;visibility:visible}
 #drawer{position:fixed;top:0;left:0;bottom:0;width:min(280px,84vw);background:var(--surface);border-right:1px solid var(--line);z-index:61;display:flex;flex-direction:column;padding:14px 12px;gap:2px;overflow-y:auto;transform:translateX(-102%);visibility:hidden;transition:transform .25s ease,visibility .25s}
@@ -194,15 +194,14 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 
 <div class="wrap">
   <header class="top">
-    <button id="bMenu" class="btn icon" type="button" aria-label="মেনু">☰</button>
+    <button id="bBack" class="btn icon" type="button" aria-label="ফিরে যান">←</button> <!-- v15: হোমে ফেরার ব্যাক বাটন (আগে ☰ #bMenu ছিল — ☰ শুধু হোম পেজে দেখাবে) -->
     <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor" stroke="none"/></g></svg>
     <div>
       <h1 id="appname">অটোমেশন বাংলা</h1>
       <p>JSON দিন, ভিডিও পান। দৃশ্য, লেখা, রং, সময়, সবকিছু নিজের মতো এডিট করুন।</p>
     </div>
     <button id="bUpdate" class="upd" type="button" disabled>v1</button>
-    <button id="bHome" class="btn" type="button">← হোম</button>
-  </header>
+  </header> <!-- v15: #bHome ("← হোম") সরানো — ব্যাক বাটনই (#bBack) ওর কাজ করবে -->
 
   <div id="menuOverlay"></div>
   <nav id="drawer" aria-label="মেনু">
@@ -315,8 +314,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
         <button class="tab" role="tab" id="tabS" aria-selected="false" aria-controls="pS" type="button">দৃশ্য</button>
         <button class="tab" role="tab" id="tabP" aria-selected="false" aria-controls="pP" type="button">প্রজেক্ট</button>
         <button class="tab" role="tab" id="tabJ" aria-selected="false" aria-controls="pJ" type="button">JSON</button>
-        <button class="tab" role="tab" id="tabG" aria-selected="false" aria-controls="pG" type="button">সেটিংস</button>
-      </div>
+      </div> <!-- v15: সেটিংস ট্যাব বোতাম (#tabG) সরানো — Settings শুধু ☰ মেনুর ভিতরে থাকবে; pG প্যানেল + showTab('tabG') আছে -->
 
       <div id="pA" role="tabpanel" aria-labelledby="tabA">
         <div class="stack">
@@ -6164,11 +6162,12 @@ wrapEl.inert=true;
 if(window.AB&&AB.home)AB.home.init({
   status:m=>sbShow(m),
   openSettings:()=>showTab('tabG'),
+  openMenu:()=>openDrawer(), /* v15: হোম স্ক্রিনের ☰ থেকে ড্রয়ার খোলে */
   newProject:()=>showTab('tabJ'),
   load:o=>{try{applyObject(o)}catch(e){warn('প্রজেক্ট খোলা যায়নি')}},
   thumb:()=>{const cv=document.querySelector('#cv');return cv?AB.home.thumbFrom(cv):''}
 });
-$('#bHome').addEventListener('click',()=>{if(window.AB&&AB.home)AB.home.show('home')});
+$('#bBack').addEventListener('click',()=>{if(window.AB&&AB.home)AB.home.show('home')}); /* v15: ব্যাক বাটন — হোম স্ক্রিনে ফেরে (#bHome সরানো হয়েছে) */
 licCheck();
 
 /* ---------- controls ---------- */
@@ -6178,6 +6177,8 @@ $('#scrub').addEventListener('input',e=>seek(e.target.value/1000*total()));
 function showTab(id){
   $$('.tab').forEach(x=>{const on=x.id===id;x.setAttribute('aria-selected',on);$('#'+x.getAttribute('aria-controls')).hidden=!on});
   if(id==='tabJ')jsonEl.value=JSON.stringify(S,null,2);
+  /* v15: সেটিংস ট্যাব বোতাম নেই — ড্রয়ার থেকে showTab('tabG') চাপলে pG নিজে খুলতে হবে (নইলে .tab লুপে pG কখনো unhide হয় না) */
+  if(id==='tabG'&&!document.getElementById('tabG')){$$('[role="tabpanel"]').forEach(p=>{p.hidden=p.id!=='pG'})}
 }
 $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.id)));
 
@@ -6537,8 +6538,7 @@ function drawerCurrent(){
 function openDrawer(){drawerLicence();drawerCurrent();$('#menuOverlay').classList.add('open');$('#drawer').classList.add('open')}
 function closeDrawer(){$('#menuOverlay').classList.remove('open');$('#drawer').classList.remove('open')}
 function v12ShowModal(title,body){$('#v12ModalTitle').textContent=title;$('#v12ModalBody').textContent=body;$('#v12Modal').hidden=false}
-$('#bMenu').addEventListener('click',openDrawer);
-$('#drClose').addEventListener('click',closeDrawer);
+$('#drClose').addEventListener('click',closeDrawer); /* v15: #bMenu সরানো হয়েছে — ড্রয়ার এখন হোম স্ক্রিনের ☰ (openMenu হুক) দিয়ে খোলে */
 $('#menuOverlay').addEventListener('click',closeDrawer);
 $('#v12ModalClose').addEventListener('click',()=>{$('#v12Modal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#v12Modal').hidden=true}});
@@ -6551,6 +6551,7 @@ document.addEventListener('click',e=>{
   if(nav==='help'){closeDrawer();v12ShowModal('সাহায্য','JSON দিন বা AI দিয়ে স্ক্রিপ্ট বানান, প্রিভিউ দেখে এডিট করুন, তারপর "ভিডিও তৈরি করো" চাপুন।');return}
   if(nav==='about'){closeDrawer();v12ShowModal('অ্যাপ সম্পর্কে','অটোমেশন বাংলা — JSON দিয়ে ভিডিও বানান।\nভার্সন: v12');return}
   if(nav==='update'){closeDrawer();checkUpdate({force:true,verbose:true});return} /* v14 update-check fix: মেনু থেকে আসল চেক চলে (আগে ধূসর ব্যাজে click করত, কিছু হতো না) */
+  if(window.AB&&AB.home)AB.home.hide(); /* v15: ড্রয়ার হোম থেকে খুললে এডিটর দেখাতে হবে (নইলে #abHome ওভারলে এডিটর ঢেকে রাখে) */
   showTab(nav);closeDrawer();
   if(b.dataset.focus){const f=document.getElementById(b.dataset.focus);if(f){f.focus();try{f.scrollIntoView({block:'center'})}catch{}}}
 });
@@ -7605,7 +7606,7 @@ $('#voiceProv')&&$('#voiceProv').addEventListener('change',()=>{voiceProviderSav
 $('#sbX')&&$('#sbX').addEventListener('click',()=>{$('#statusBar').hidden=true});
 
 /* ---------- in-app update (Firebase: app/version) ---------- */
-const APP_VERSION_CODE=14;
+const APP_VERSION_CODE=1;
 const UPD_APK='automation-bangla-update.apk';
 let UPD_REMOTE=null;
 function updBadge(){

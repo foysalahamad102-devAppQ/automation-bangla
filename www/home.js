@@ -74,6 +74,10 @@ function frame(inner,navOn){
   if(navOn){const nav=el('div','nav');[['home','হোম'],['projects','প্রজেক্ট']].forEach(([k,t])=>{const b=el('button',H.screen===k?'a':'',t);b.type='button';b.addEventListener('click',()=>H.show(k));nav.append(b)});root.append(nav)}
 }
 
+/* v15: হোম ছাড়া অন্য স্ক্রিনে ☰-এর জায়গায় ব্যাক বাটন — হোম স্ক্রিনে ফেরে */
+function backBtn(){const b=el('button','gear','←');b.type='button';b.setAttribute('aria-label','ফিরে যান');b.addEventListener('click',()=>H.show('home'));return b}
+function topBack(){return el('div','top',null,[backBtn()])}
+
 /* ---------- কার্ড ---------- */
 function thumb(p,isTpl){
   const b=el('button','th');b.type='button';
@@ -101,8 +105,8 @@ function menu(p,isTpl){
 function homeScreen(){
   const all=list(),projects=all.filter(p=>!p.userTpl),tpls=H.templates.concat(all.filter(p=>p.userTpl));
   const w=el('div');
-  const gear=el('button','gear','⚙');gear.type='button';gear.setAttribute('aria-label','সেটিংস');gear.addEventListener('click',()=>{H.hide();H.hooks.openSettings&&H.hooks.openSettings()});
-  w.append(el('div','top',null,[el('div',null,null,[el('h2',null,projects.length?'আবার স্বাগতম':'স্বাগতম'),el('div','mut',projects.length?'কোথা থেকে শুরু করবেন?':'আজ কী বানাবেন?')]),gear]));
+  const menu=el('button','gear','☰');menu.type='button';menu.setAttribute('aria-label','মেনু');menu.addEventListener('click',()=>{H.hooks.openMenu&&H.hooks.openMenu()}); /* v15: হোমে ☰ (আগে ⚙ গিয়ার ছিল — Settings আর ওখান দিয়ে খুলবে না, শুধু ☰ মেনুর ভিতরে) */
+  w.append(el('div','top',null,[el('div',null,null,[el('h2',null,projects.length?'আবার স্বাগতম':'স্বাগতম'),el('div','mut',projects.length?'কোথা থেকে শুরু করবেন?':'আজ কী বানাবেন?')]),menu]));
   const np=el('button','newp','＋ নিউ প্রজেক্ট');np.type='button';np.append(el('small',null,'Claude-এর JSON পেস্ট করে শুরু করুন'));np.addEventListener('click',()=>H.newProject());w.append(np);
   const s1=el('div','sec',null,[el('span',null,'আগের প্রজেক্ট')]);
   if(projects.length>4){const m=el('button',null,'সবগুলো ›');m.type='button';m.addEventListener('click',()=>H.show('projects'));s1.append(m)}
@@ -115,7 +119,7 @@ function homeScreen(){
 }
 function projectsScreen(){
   const projects=list().filter(p=>!p.userTpl),w=el('div');
-  w.append(el('h2',null,'সব প্রজেক্ট'),el('div','mut',bnCount(projects.length)));
+  w.append(topBack(),el('h2',null,'সব প্রজেক্ট'),el('div','mut',bnCount(projects.length)));
   if(projects.length){const g=el('div','grid');g.style.marginTop='16px';projects.forEach(p=>g.append(thumb(p)));w.append(g)}
   else w.append(el('div','empty','এখনো কোনো প্রজেক্ট নেই'));
   frame(w,true);
@@ -123,7 +127,7 @@ function projectsScreen(){
 const bnCount=n=>bn(n)+'টি প্রজেক্ট';
 
 function activatedScreen(info){
-  const w=el('div','center');w.append(el('div','big','✓'),el('h2',null,'লাইসেন্স সক্রিয় হয়েছে'));
+  const w=el('div','center');w.append(topBack(),el('div','big','✓'),el('h2',null,'লাইসেন্স সক্রিয় হয়েছে'));
   const rows=[['ডিভাইস',(info&&info.deviceName)||(AB.deviceName?AB.deviceName():'এই ডিভাইস')]];
   const exp=info&&info.expiresAt&&info.expiresAt.toMillis?info.expiresAt.toMillis():0;
   rows.push(['মেয়াদ',exp?bn(Math.max(0,Math.ceil((exp-Date.now())/864e5)))+' দিন বাকি':'সীমাহীন']);
@@ -135,7 +139,7 @@ function activatedScreen(info){
 const INTRO_CARDS=[['⌘','কোড পেস্ট করুন','Claude থেকে ভিডিওর JSON কপি করে এখানে পেস্ট দিন'],['✎','ইচ্ছামতো এডিট করুন','লেখা, রং, শব্দ, সময়, ইফেক্ট, সবকিছু নিজের মতো বদলান'],['⬇','MP4 নামান','এক চাপে ভিডিও তৈরি করে ফোনে সংরক্ষণ করুন']];
 function introScreen(i=0){
   const c=INTRO_CARDS[i],w=el('div','center');
-  w.append(el('div','card',null,[el('div','ic',c[0]),el('div',null,null,[el('h4',null,c[1]),el('p',null,c[2])])]));
+  w.append(topBack(),el('div','card',null,[el('div','ic',c[0]),el('div',null,null,[el('h4',null,c[1]),el('p',null,c[2])])]));
   w.append(el('div','dots',null,INTRO_CARDS.map((_,k)=>el('i',k===i?'a':''))));
   const last=i===INTRO_CARDS.length-1,nx=el('button','btn',last?'শুরু করুন':'পরের ধাপ');nx.type='button';
   nx.addEventListener('click',()=>{if(last){ls.set(INTRO,true);H.show('home')}else introScreen(i+1)});w.append(nx);
