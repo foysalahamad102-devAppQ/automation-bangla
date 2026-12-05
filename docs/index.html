@@ -61,6 +61,8 @@ button:disabled{opacity:.5}
       <div class="a" style="justify-content:space-between;align-items:center"><strong id="st">key তালিকা</strong><button id="out" type="button">সাইন আউট</button></div>
       <div id="list"><p class="m">লোড হচ্ছে…</p></div>
     </div>
+    <!-- v18 Phase H (G12): নোটিশ — সাইন-ইন থাকলেই JS দিয়ে বানানো হয় (সাইন-ইন না থাকলে ফর্ম রেন্ডার হয় না) -->
+    <div id="noticesSec"></div>
   </div>
 </div>
 
@@ -74,7 +76,7 @@ const newKey=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return'AB
 const show=k=>[k.slice(0,4),k.slice(4,8),k.slice(8,12),k.slice(12,16)].join('-');
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const say=(id,m,ok)=>{const e=$(id);e.textContent=m||'';e.className='s '+(ok?'ok':'bad')};
-let A,F,auth,db,unsub=null;
+let A,F,auth,db,unsub=null,unsubN=null;
 
 async function start(){
   const cfg=window.FIREBASE_CONFIG;
@@ -83,7 +85,7 @@ async function start(){
   A=au;F=fs;const app=a.initializeApp(cfg);auth=au.getAuth(app);db=fs.getFirestore(app);
   au.onAuthStateChanged(auth,u=>{
     if(u&&!u.isAnonymous){$('#login').hidden=true;$('#panel').hidden=false;listen()}
-    else{if(unsub){unsub();unsub=null}$('#panel').hidden=true;$('#login').hidden=false}
+    else{if(unsub){unsub();unsub=null}if(unsubN){unsubN();unsubN=null}const ns=$('#noticesSec');if(ns)ns.innerHTML='';$('#panel').hidden=true;$('#login').hidden=false}
   });
 }
 $('#login').addEventListener('submit',async e=>{
@@ -97,6 +99,52 @@ function listen(){
   if(unsub)return;
   const q=F.query(F.collection(db,'licenses'),F.orderBy('createdAt','desc'));
   unsub=F.onSnapshot(q,s=>draw(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{$('#list').innerHTML='<p class="m bad">তালিকা আনা যায়নি। Firestore rules-এ অ্যাডমিন UID ঠিক আছে কিনা দেখুন।</p>'});
+  listenNotices();
+}
+/* v18 Phase H (G12): নোটিশ লেখা + তালিকা + মোছা — শুধু সাইন-ইন করা অ্যাডমিনের
+   জন্য; ফর্মটা এখানেই (listenNotices-এ) বানানো হয়, সাইন-ইন না থাকলে থাকে না।
+   লেখা যায় শুধু firestore.rules-এর isAdmin() নিয়মে — app/notices। */
+function listenNotices(){
+  if(unsubN)return;
+  const sec=$('#noticesSec');
+  sec.innerHTML=`<div class="p">
+    <strong>নোটিশ পাঠান</strong>
+    <div class="f"><label for="ntT">শিরোনাম</label><input id="ntT" type="text"></div>
+    <div class="f"><label for="ntB">লেখা</label><textarea id="ntB" rows="3"></textarea></div>
+    <div class="f"><label for="ntY">ধরন</label><select id="ntY"><option value="notice">নোটিশ</option><option value="update">আপডেট</option></select></div>
+    <button class="pr" id="ntSend" type="button">পাঠান</button>
+    <p class="s" id="ntS" role="status"></p>
+    <div id="ntList"><p class="m">লোড হচ্ছে…</p></div>
+  </div>`;
+  const q=F.query(F.collection(db,'app/notices'),F.orderBy('createdAt','desc'));
+  unsubN=F.onSnapshot(q,s=>drawNotices(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{const l=$('#ntList');if(l)l.innerHTML='<p class="m bad">নোটিশ আনা যায়নি। Firestore rules-এ app/notices দেখুন।</p>'});
+  $('#ntSend').addEventListener('click',async()=>{
+    const t=$('#ntT').value.trim(),b=$('#ntB').value.trim();
+    if(!t||!b){say('#ntS','শিরোনাম আর লেখা — দুটোই লিখুন।',false);return}
+    $('#ntSend').disabled=true;
+    try{await F.addDoc(F.collection(db,'app/notices'),{title:t,body:b,type:$('#ntY').value,createdAt:F.serverTimestamp()});$('#ntT').value='';$('#ntB').value='';say('#ntS','নোটিশ পাঠানো হয়েছে।',true)}
+    catch{say('#ntS','পাঠানো যায়নি। rules-এ অ্যাডমিন UID দেখুন।',false)}
+    finally{$('#ntSend').disabled=false}
+  });
+  sec.addEventListener('click',async e=>{
+    const btn=e.target.closest('button[data-a="del"]');if(!btn)return;
+    if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='নিশ্চিত? আবার চাপুন';return}
+    btn.disabled=true;
+    try{await F.deleteDoc(F.doc(db,'app/notices',btn.closest('.k').dataset.h))}
+    catch{say('#ntS','মোছা যায়নি, আবার চেষ্টা করুন।',false);btn.disabled=false}
+  });
+}
+function drawNotices(rows){
+  const box=$('#ntList');if(!box)return;
+  if(!rows.length){box.innerHTML='<p class="m">এখনো কোনো নোটিশ নেই।</p>';return}
+  box.innerHTML=rows.map(r=>{
+    const when=r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleString('bn-BD'):'';
+    return `<div class="k" data-h="${esc(r.id)}">
+      <div><strong>${esc(r.title||'(শিরোনাম নেই)')}</strong><span class="pill">${esc(r.type==='update'?'আপডেট':'নোটিশ')}</span></div>
+      <div class="m">${esc(r.body||'')}</div>
+      <div class="m">${esc(when)}</div>
+      <div class="a"><button class="dg" data-a="del">মুছুন</button></div></div>`;
+  }).join('');
 }
 function draw(rows){
   const used=rows.filter(r=>r.uid).length,rev=rows.filter(r=>r.status!=='active').length;
