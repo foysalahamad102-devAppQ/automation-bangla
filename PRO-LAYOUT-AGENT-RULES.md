@@ -36,7 +36,7 @@
   বিষয়ের সাথে মেলাও: রাত→stars/fireflies; ভোর→rays/dust; কান্না/কষ্ট→rain/mist; আনন্দ→confetti/sparkles; ইসলামিক→geometric/lanterns/sparkles।
 - "camera": zoom_in | zoom_out | pan_left_to_right | pan_right_to_left | tilt_up | tilt_down | static। পরপর দুই দৃশ্যে একই নয়। হুকে zoom_in, শেষে zoom_out।
 - "transition" (পরের দৃশ্যে যাওয়ার): fade, dissolve, slide_left, slide_right, slide_up, slide_down, zoom, wipe, iris, flash, blinds, spin, glitch, cut
-  নিয়ম: বেশিরভাগ fade/dissolve/slide; সর্বোচ্চ ১–২টি নাটকীয় (flash/glitch/spin/iris); একই ট্রানজিশন পরপর নয়; শেষ দৃশ্যে fade।
+  নিয়ম: বেশিরভাগ fade/dissolve/slide; সর্বোচ্চ ১–২টি নাটকীয় (flash/glitch/spin/iris); একই ট্রানজিশন পরপর নয়; একই ট্রানজিশন ভিডিওতে সর্বোচ্চ ২ বার (slide_left+slide_right মিলিয়ে সর্বোচ্চ ২ বার); কমপক্ষে ৩টা আলাদা ট্রানজিশন; শেষ দৃশ্যে fade।
 - "elements"-এর animation: fade, pop, pulse, rotate, float, draw, slide_up, slide_down, slide_left, slide_right, bounce, shake, swing, blink, grow, none। start ০.৩–১.৫ সেকেন্ডের মধ্যে, প্রতিটির আলাদা start (একসাথে নয়), end = দৃশ্যের শেষ।
 
 ═══ নিয়ম ৪: সাউন্ড ডিজাইন ═══

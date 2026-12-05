@@ -30,6 +30,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /app/notices/{noticeId} {
+      // v18 Phase H (G12): অ্যাডমিনের নোটিশ — সবাই পড়তে পারবে, লিখতে (বানানো/বদলানো/মোছা)
+      // পারবে শুধু সাইন-ইন করা অ্যাডমিন (isAdmin)। অ্যাপে "নোটিশ লিখুন"ও শুধু অ্যাডমিন
+      // সাইন-ইন থাকলেই দেখায়; এই নিয়ম সার্ভার দিক থেকে লেখা আটকায়।
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
