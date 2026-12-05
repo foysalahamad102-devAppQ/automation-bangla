@@ -281,6 +281,7 @@ function toolsScreen(){
   const r6=rowBtn('ভিডিও তৈরি করো','এক্সপোর্ট — MP4 নামান','tools.export');r6.addEventListener('click',()=>go('tabA','bExport'));w.append(r6);
   /* v18 Phase H (G13): ব্যাকআপ/ফেরান — বোতাম Settings-এর স্টোরেজ ক্যাটাগরিতে (এক জায়গায়), এখান থেকে সেখানে যায় */
   const r7=rowBtn('ব্যাকআপ / ফেরান','সব প্রজেক্ট এক ফাইলে — ডাউনলোড / ফেরান','tools.backup');r7.addEventListener('click',()=>go('tabG','bBackupDownload'));w.append(r7);
+  const r8=rowBtn('Multi-AI Workspace','একাধিক AI মডেলের চ্যাট, Arena ও তুলনা','tools.multiAi');r8.addEventListener('click',()=>{if(window.AB&&AB.multiAi)AB.multiAi.open();else say('Multi-AI Workspace লোড হয়নি',false)});w.append(r8);
   frame(w,true);
 }
 function moreScreen(){

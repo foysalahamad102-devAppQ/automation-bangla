@@ -6275,7 +6275,7 @@ function resetDefaults(){
   p.aspect_ratio='16:9';p.fps=30;p.language='bn';
   const q=$('#quality');if(q)q.value='1080';
   bindProject();syncQualityUI();saveExDef({q:'1080',fps:30});applyExDef();edited();
-  setStatus('সব সেটিং ডিফল্টে ফিরেছে — ভিডিওর কাজ অক্ষত আছে');
+  doneStatus('সব সেটিং ডিফল্টে ফিরেছে — ভিডিওর কাজ অক্ষত আছে'); /* সমস্যা ৬ ফলো-আপ (v19): শেষ-মেসেজ — bare setStatus স্পিনার ঘোরাতো */
 }
 $('#bResetDefaults').addEventListener('click',()=>{
   if(!confirm('সব সেটিং ডিফল্টে ফিরবে, ভিডিওর কাজ মুছবে না — নিশ্চিত?'))return;
@@ -6751,10 +6751,11 @@ const Nav={
   exitArmedAt:0, /* রুটে প্রথম ব্যাকের সময় (মিলিসেকেন্ড) */
   exitRequested:false, /* "হ্যাঁ" চাপা হয়েছে / দ্বিতীয় ব্যাক নিশ্চিত হয়েছে */
   histOk:true, /* History API চলছে কি না (না চললে স্ট্যাক-শুধু fallback) */
-  key(e){return e.kind==='home'?'home:'+(e.screen||'home'):'tab:'+(e.id||'tabA')},
+  key(e){return e.kind==='home'?'home:'+(e.screen||'home'):e.kind==='multiAi'?'multi-ai':'tab:'+(e.id||'tabA')},
   entryFromKey(k){
     if(typeof k==='string'&&k.indexOf('tab:')===0)return{kind:'tab',id:k.slice(4)||'tabA'};
     if(typeof k==='string'&&k.indexOf('home:')===0)return{kind:'home',screen:k.slice(5)||'home'};
+    if(k==='multi-ai')return{kind:'multiAi'};
     return{kind:'home',screen:'home'};
   },
   guardOn(){try{const s=history.state;return !!(s&&s.guard)}catch(e){return false}},
@@ -6794,9 +6795,13 @@ const Nav={
     const e=Nav.stack[Nav.stack.length-1];if(!e)return;
     Nav.applying=true;
     try{
-      if(e.kind==='home'){if(window.AB&&AB.home)AB.home.show(e.screen)}
-      else if(e.kind==='tab'){showTab(e.id)}
-      else if(e.kind==='drawer'){openDrawer()}
+      if(e.kind==='multiAi'){if(window.AB&&AB.multiAi)AB.multiAi.open({fromNav:true})}
+      else{
+        if(window.AB&&AB.multiAi)AB.multiAi.close({fromNav:true});
+        if(e.kind==='home'){if(window.AB&&AB.home)AB.home.show(e.screen)}
+        else if(e.kind==='tab'){showTab(e.id)}
+        else if(e.kind==='drawer'){openDrawer()}
+      }
     }finally{Nav.applying=false}
   },
   syncToState(st){
@@ -7322,8 +7327,9 @@ const peAPI={
 /* ---------- provider settings (v10: FreeModel / LLMsRelay / Firebase Gemini + failover + multi-key + key test) ---------- */
 const PV_KEY='automation-bangla-provider-v1';
 /* v10: provider roster — ONE entry per provider; a new provider appends here only.
-   12 providers (verified 2026-12-03 ~22:55, NEXT-UPDATE.md §1). Order = default
-   failover chain (§3 rule 1): free first, paid later, Firebase Gemini last.
+   Original 12 providers (verified 2026-12-03 ~22:55, NEXT-UPDATE.md §1) keep
+   their order. Multi-AI Workspace ধাপ ২ (2026-12-05): Venice/OpenAI/xAI paid
+   direct providers append after them, exactly once.
    base = FULL base URL (never assume a /v1 suffix); chat = base + '/chat/completions',
    models = base + '/models' (the base already carries its version segment). */
 const PV_DEFS=[
@@ -7339,6 +7345,9 @@ const PV_DEFS=[
   {id:'llmsrelay',label:'LLMsRelay',opt:'LLMsRelay (পেইড)',base:'https://api.llmsrelay.com/v1',model:'',modelPh:'key অনুযায়ী মডেল ID, যেমন claude-sonnet-5',hint:'api.llmsrelay.com — একবারের ইউসেজ প্যাক কিনে key বানান (পেইড)',paid:true},
   {id:'mistral',label:'Mistral',opt:'Mistral (পেইড)',base:'https://api.mistral.ai/v1',model:'mistral-small-latest',modelPh:'mistral-small-latest',hint:'console.mistral.ai থেকে key নিন — ফ্রি API নেই (পেইড)',paid:true},
   {id:'firebase',label:'Firebase Gemini',opt:'Firebase Gemini',base:null,model:'gemini-2.5-flash',modelPh:'gemini-2.5-flash (বদলানো যায় না)',hint:'আলাদা key লাগে না — Firebase প্রজেক্টের সেটিংস দিয়েই চলে।',keyless:true},
+  {id:'venice',label:'Venice AI',opt:'Venice AI (পেইড)',base:'https://api.venice.ai/api/v1',model:'zai-org-glm-5-2',modelPh:'zai-org-glm-5-2',hint:'venice.ai/settings/api থেকে key নিন — ব্যালান্স/ক্রেডিট লাগে (পেইড); টেস্টে মডেল তালিকা আসবে',paid:true},
+  {id:'openai',label:'OpenAI',opt:'OpenAI (পেইড)',base:'https://api.openai.com/v1',model:'gpt-6-luna',modelPh:'gpt-6-luna',hint:'platform.openai.com/api-keys থেকে key নিন — API পেইড; ChatGPT সাবস্ক্রিপশন আলাদা',paid:true},
+  {id:'xai',label:'xAI Grok',opt:'xAI Grok (পেইড)',base:'https://api.x.ai/v1',model:'latest',modelPh:'latest',hint:'console.x.ai থেকে key নিন — API পেইড; টেস্টে মডেল তালিকা আসবে',paid:true},
 ];
 const PV_ORDER=PV_DEFS.map(d=>d.id);
 const PV_LABEL=Object.fromEntries(PV_DEFS.map(d=>[d.id,d.label]));
@@ -7372,6 +7381,7 @@ function loadPv(){
     PV_ORDER.forEach(pr=>{s.keys[pr]=pvNormKeys(srcKeys[pr])});
     if(typeof p.apiKey==='string'&&p.apiKey.trim()&&!s.keys.freemodel.length)s.keys.freemodel=[p.apiKey.trim()];
     const srcModels=(p.models&&typeof p.models==='object')?p.models:{};
+    PV_ORDER.forEach(pr=>{if(typeof srcModels[pr]==='string')s.models[pr]=srcModels[pr]});
     s.models.freemodel=String(srcModels.freemodel||p.model||PV_DEFAULT_MODEL.freemodel);
     s.models.llmsrelay=String(srcModels.llmsrelay||'');
     s.models.firebase=PV_DEFAULT_MODEL.firebase;
@@ -7484,12 +7494,15 @@ async function pvHttp(url,opts){
 /* v10: one chat-completion attempt with one key of one provider (OpenAI-compatible).
    jsonMode=true keeps the old JSON behaviour (response_format json_object, 8192 tokens);
    jsonMode=false is free text for the chatbox (v12 item 20, 2048 tokens). */
-async function pvChatTextMsgs(prov,key,model,messages,jsonMode){
+async function pvChatTextMsgs(prov,key,model,messages,jsonMode,signal){
   const base=PV_BASE[prov];
   const{c,t}=pvFetchTimeout(PV_REQ_TIMEOUT_MS);
+  const onAbort=()=>{try{c.abort()}catch{}};
+  if(signal){if(signal.aborted)onAbort();else signal.addEventListener('abort',onAbort,{once:true})}
   try{
     const body={model,messages,temperature:0.7,max_tokens:jsonMode?8192:2048};
     if(jsonMode)body.response_format={type:'json_object'};
+    if(prov==='openai'){body.max_completion_tokens=body.max_tokens;delete body.max_tokens;delete body.temperature} /* Multi-AI ধাপ ২: নতুন OpenAI reasoning model-এ temperature নয় */
     const r=await pvHttp(pvJoin(base,'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body),signal:c.signal});
     if(!r.ok)throw pvErrFromResponse(r,await r.text().catch(()=> ''));
     const data=await r.json().catch(()=>null);
@@ -7497,10 +7510,10 @@ async function pvChatTextMsgs(prov,key,model,messages,jsonMode){
     if(!txt.trim()){const e=new Error('empty');e.code='empty';throw e}
     return txt;
   }catch(err){
-    if(err&&err.name==='AbortError'){const e=new Error('timeout');e.code='timeout';throw e}
+    if(err&&err.name==='AbortError'){const e=new Error(signal&&signal.aborted?'cancelled':'timeout');e.code=signal&&signal.aborted?'cancelled':'timeout';throw e}
     if(err&&(err.code||err.status))throw err;
     const e=new Error('network');e.code='network';throw e;
-  }finally{clearTimeout(t)}
+  }finally{clearTimeout(t);if(signal)signal.removeEventListener('abort',onAbort)}
 }
 async function pvChatText(prov,key,model,sys,req){
   return pvChatTextMsgs(prov,key,model,[{role:'system',content:sys},{role:'user',content:req}],true);
@@ -7627,15 +7640,17 @@ async function pvTestKey(kind,key,model){
   try{
     const r=await http(modelsUrl,{method:'GET',headers,signal:c.signal});
     if(r.ok){
-      let models=null; /* v12 item 29: return the list so the caller can save it per key */
+      let models=null,modelDetails=null; /* v12 item 29: return the list so the caller can save it per key */
       if(kind!=='elevenlabs'&&kind!=='cartesia'){
         try{
           const j=await r.json();
           const arr=Array.isArray(j)?j:(j&&Array.isArray(j.data)?j.data:[]);
           models=[...new Set(arr.map(m=>String(m&&(m.id||m.name||''))).filter(Boolean))].slice(0,200);
+          /* Multi-AI ধাপ ৪: provider নিজে metadata দিলেই রাখা হয়; না দিলে null (বানানো নয়) */
+          modelDetails=arr.map(m=>{const id=String(m&&(m.id||m.name||''));if(!id)return null;const spec=(m&&m.model_spec&&typeof m.model_spec==='object')?m.model_spec:{};const pricing=(m&&m.pricing)||spec.pricing||((m&&(m.prompt_text_token_price!=null||m.completion_text_token_price!=null))?{prompt_text_token_price:m.prompt_text_token_price,completion_text_token_price:m.completion_text_token_price}:null);return{id,context:(m&&(m.context_length||m.context_window))||spec.context_length||spec.context_window||null,description:(m&&m.description)||spec.description||null,pricing:pricing||null,capabilities:(m&&m.capabilities)||spec.capabilities||null,ownedBy:(m&&m.owned_by)||null}}).filter(Boolean).slice(0,200);
         }catch{models=null}
       }
-      return{ok:true,reason:'',at,status:200,models};
+      return{ok:true,reason:'',at,status:200,models,modelDetails};
     }
     if(r.status===404&&kind!=='elevenlabs'&&kind!=='cartesia'){
       const m=String(model||'');
@@ -8368,7 +8383,7 @@ $('#voiceProv')&&$('#voiceProv').addEventListener('change',()=>{voiceProviderSav
 $('#sbX')&&$('#sbX').addEventListener('click',()=>{$('#statusBar').hidden=true});
 
 /* ---------- in-app update (Firebase: app/version) ---------- */
-const APP_VERSION_CODE=18;
+const APP_VERSION_CODE=1;
 const UPD_APK='automation-bangla-update.apk';
 let UPD_REMOTE=null;
 function updBadge(){
@@ -8393,24 +8408,24 @@ async function checkUpdate(opts){
   try{
     /* fbInit() লাইসেন্স চেকের ভেতরেও চলে, তাই ডবল initializeApp এড়াতে FB তৈরি হওয়া পর্যন্ত অপেক্ষা করি। (v14: ১৫ → ৩০ সেকেন্ড) */
     for(let i=0;i<300&&!FB.db;i++)await new Promise(r=>setTimeout(r,100));
-    if(!FB.db){setStatus(failMsg);return false}
+    if(!FB.db){failStatus(failMsg);return false} /* সমস্যা ৬ ফলো-আপ (v19): শেষ-মেসেজে স্পিনার থামাতে হবে — bare setStatus নয় */
     let snap=null,lastErr=null;
     for(let a=0;a<3;a++){
       try{snap=await FB.fs.getDoc(FB.fs.doc(FB.db,'app','version'));break}
       catch(e){lastErr=e;if(a<2)await new Promise(r=>setTimeout(r,5000))}
     }
     if(!snap)throw lastErr||new Error('upd-read-failed');
-    if(!snap.exists()){if(opts.verbose)setStatus('কোনো নতুন আপডেট নেই');return false}
+    if(!snap.exists()){if(opts.verbose)doneStatus('কোনো নতুন আপডেট নেই');return false}
     const d=snap.data()||{};
-    if(typeof d.code!=='number'||!d.apkUrl){if(opts.verbose)setStatus('কোনো নতুন আপডেট নেই');return false}
+    if(typeof d.code!=='number'||!d.apkUrl){if(opts.verbose)doneStatus('কোনো নতুন আপডেট নেই');return false}
     UPD_REMOTE={code:d.code,apkUrl:String(d.apkUrl),notes:String(d.notes||'')};
     updBadge();
     if(opts.verbose){
-      if((UPD_REMOTE.code|0)>(APP_VERSION_CODE|0))setStatus('নতুন আপডেট আছে: v'+UPD_REMOTE.code+' — উপরের সোনালি ব্যাজে চাপ দিন');
-      else setStatus('কোনো নতুন আপডেট নেই');
+      if((UPD_REMOTE.code|0)>(APP_VERSION_CODE|0))doneStatus('নতুন আপডেট আছে: v'+UPD_REMOTE.code+' — উপরের সোনালি ব্যাজে চাপ দিন');
+      else doneStatus('কোনো নতুন আপডেট নেই');
     }
     return true;
-  }catch(e){setStatus(failMsg);return false}
+  }catch(e){failStatus(failMsg);return false}
   finally{UPD_CHECKING=false}
 }
 /* v14 update-check fix: অ্যাপ foreground-এ ফিরলে আবার চেক (throttle: ৬০ সেকেন্ডে সর্বোচ্চ ১ বার) */
@@ -9018,7 +9033,7 @@ $('#bAi').addEventListener('click',async()=>{
     const sys=AGENT_PROMPT+"\n\n"+AGENT_PROMPT_V2;
     /* v10: no key to try at all -> guide the user instead of failing silently */
     const tryKeys=pv.failover?pvTotalKeys(pv):(pv.provider==='firebase'?1:(pv.keys[pv.provider]||[]).length);
-    if(!tryKeys&&pv.provider!=='firebase'){say('আগে সেটিংসে '+PV_LABEL[pv.provider]+' key বসান',false);return}
+    if(!tryKeys&&pv.provider!=='firebase'){say('আগে সেটিংসে '+PV_LABEL[pv.provider]+' key বসান',false);failStatus('আগে সেটিংসে '+PV_LABEL[pv.provider]+' key বসান');return} /* সমস্যা ৬ ফলো-আপ (v19): key ছাড়া early return-এও স্পিনার থামাতে হবে — নইলে "AI লিখছে…" ঘুরতেই থাকে */
     /* v10: failover — keys of the same provider first, then the next provider */
     const res=await pvGenerate(sys,req,(prov,ki,attempts,model)=>{
       const name=pvAttemptName(prov,ki)+(model?' ('+model+')':'');
@@ -9325,7 +9340,7 @@ async function chatOnAttachFile(file){
       setStatus('PDF পড়া হচ্ছে…');
       let text='';
       try{text=await chatExtractPdfText(await file.arrayBuffer())}catch(e){text=''}
-      if(!text){chatAdd('a','PDF-এর লেখা পড়া যায়নি — হয় ইন্টারনেট নেই, নয় স্ক্যান করা PDF। PDF খুলে লেখা কপি করে চ্যাটে পেস্ট করুন।');return}
+      if(!text){chatAdd('a','PDF-এর লেখা পড়া যায়নি — হয় ইন্টারনেট নেই, নয় স্ক্যান করা PDF। PDF খুলে লেখা কপি করে চ্যাটে পেস্ট করুন।');failStatus('PDF পড়া যায়নি');return} /* সমস্যা ৬ ফলো-আপ (v19): PDF না-পড়া return-এও স্পিনার থামাতে হবে */
       chatPendingFile={name,kind:'pdf',text};
       chatAdd('u','[ফাইল: '+name+'] — এই PDF-এর লেখা থেকে ভিডিও বানাও');
       routePastedText('[ফাইল: '+name+']\n'+text);
@@ -9439,7 +9454,7 @@ window.__AB={get S(){return S},render,ensure,applyObject,parseJsonLenient,resolv
   nav:Nav, /* v18 Phase A (G11): ন্যাভ স্ট্যাক + ব্যাক/এক্সিট — টেস্ট হুক */
   get FONTS_OK(){return FONTS_OK},
   sfxEvents,lightningTimes,total,sceneAt,setStatus,doneStatus,failStatus,
-  loadPv,savePv,pvChain,pvClassify,pvChatText,pvChatTextMsgs,pvChatGenerate,pvGenerate,pvTestKey,pvAttemptName,maskKey,PV_LABEL,PV_ORDER,PV_BASE,
+  loadPv,savePv,pvChain,pvClassify,pvChatText,pvChatTextMsgs,pvChatGenerate,pvGenerate,pvTestKey,pvAttemptName,maskKey,PV_LABEL,PV_ORDER,PV_BASE,PV_DEFS,PV_DEFAULT_MODEL,pvDef,pvIsKeyless,pvJoin,
   pvModelChain,pvIsModelError,PV_MODEL_CHAIN_MAX,
   elLoad,elSave,elCost,elCostText,buildSrt,copySrt,elGenerate,elNarrationPlan,elHasNarration,elSrtTime,elFetchTts,elScheduleNarration,elPersistSrt,elLoadStoredSrt,elResetCost,elRunTest,stopAudio,getAC,
   sceneVoiceBuffer,sceneAudioRestore,showUploadAudioBtn,hideUploadAudioBtn,elSaveMp3,get sceneAudio(){return sceneAudio},
@@ -9465,5 +9480,6 @@ window.__AB={get S(){return S},render,ensure,applyObject,parseJsonLenient,resolv
   pe:peAPI};
 })();
 </script>
+<script src="multi-ai.js"></script>
 </body>
 </html>
